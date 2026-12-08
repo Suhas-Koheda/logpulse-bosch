@@ -7,14 +7,15 @@ The prediction models own the numeric risk scores. The advisor graph explains th
 ```mermaid
 flowchart TB
     A[Raw logs] --> B[Profile parser → canonical events]
-    B --> C[Prediction: frozen models]
-    D[Onboard → train and freeze bundle] --> C
-    B --> E[EDA summaries]
-    C --> F[Correlation + drift]
-    F --> G[LangGraph advisor tools]
+    B --> C[Prediction Agent<br/>frozen models]
+    D[Model Training Agent<br/>onboard → train → freeze] --> C
+    B --> E[EDA Agent<br/>summaries]
+    C --> F[Correlation Agent + drift check]
+    C --> G[LangGraph advisor<br/>LangChain model + evidence tools]
+    F --> G
     G --> H[Validate explanation and recommendation]
-    H -->|Valid| I[LLM explanation + recommendation]
-    H -->|Unavailable or invalid| J[Tree + rules fallback]
+    H -->|Valid| I[Recommendation Agent<br/>LLM recommendation]
+    H -->|Fallback| J[Recommendation Agent<br/>tree + rules]
     I --> K[Dashboard]
     J --> K
     E --> K
