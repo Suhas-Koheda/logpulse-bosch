@@ -4,6 +4,46 @@ The prediction models own the numeric risk scores. The advisor graph explains th
 
 ## Request flow
 
+```mermaid
+flowchart TD
+    A[Raw log or time-range query] --> B[Profile-based parsing and entity selection]
+    B --> C[(Canonical events, entities, and event links)]
+    C --> D[Prediction Agent<br/>point-in-time features + frozen horizon models]
+    D --> E[Risk scores, feature evidence, and tree paths]
+    C --> F[Correlation Agent<br/>nearby entities + shared-template links]
+    C --> G[Drift check<br/>unseen share + template-mix shift]
+    E --> H[LangGraph advisor]
+    F --> H
+    G --> H
+    C --> H
+    H --> I[inspect_prediction]
+    H --> J[inspect_event_sequence]
+    H --> K[inspect_correlations]
+    H --> L[inspect_drift]
+    I --> H
+    J --> H
+    K --> H
+    L --> H
+    H --> M[submit_advisor_answer]
+    M --> N{Schema and citation checks pass?}
+    N -->|Yes| O[LLM explanation + correlation reason + recommendation]
+    N -->|No / provider failure| P[Decision-tree explanation + rules recommendation]
+    O --> Q[Dashboard: scores, evidence, advice, agent activity]
+    P --> Q
+
+    R[User starts onboarding] --> S[Model Training Agent]
+    S --> T[Profile validation + contract build + chronological split]
+    T --> U[Train, calibrate, evaluate, freeze bundle]
+    U --> D
+    V[Canonical data] --> W[EDA Agent tools]
+    W --> Q
+    E --> X[Recommendation Agent]
+    F --> X
+    G --> X
+    O --> X
+    X --> Q
+```
+
 1. The UI submits a time range or pasted event group to the Prediction Agent.
 2. The Prediction Agent parses/selects known entities, loads the frozen bundle, builds point-in-time features, scores each requested horizon and full-trace model, checks drift, and attaches nearby canonical events. It never trains during a query.
 3. The Correlation Agent compares scored entities and nearby entities using start-time proximity and shared uncommon templates. It returns candidate groups, pairwise evidence, and a confidence heuristic. A group is an association candidate, not proof of a common root cause.
