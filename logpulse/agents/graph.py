@@ -107,8 +107,8 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
             value = llm._parse_json_text(text)
             errors = llm.validate(value, schema)
             if not errors:
-            if progress:
-                progress("LangGraph advisor output passed schema validation")
+                if progress:
+                    progress("LangGraph advisor output passed schema validation")
                 return {"result": value, "validation_error": ""}
             error = "; ".join(errors[:5])
         except (ValueError, TypeError) as exc:
