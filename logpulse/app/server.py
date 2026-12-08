@@ -35,6 +35,8 @@ STATIC = Path(__file__).resolve().parent / "static"
 PROFILES = ROOT / "profiles"
 JOBS: dict = {}
 LOCK = threading.Lock()
+EDA_LOCKS: dict[str, threading.Lock] = {}
+EDA_CACHE_VERSION = 2
 
 
 def _profiles():
@@ -106,6 +108,19 @@ def query(body):
         r["seconds"] = round(time.time() - t0, 1)
         return r
     return start_job("query", run)
+
+
+def ask_dataset(body):
+    dataset = str(body.get("dataset", ""))
+    question = str(body.get("question", "")).strip()
+    if dataset not in _profiles():
+        raise KeyError(f"unknown dataset profile: {dataset}")
+    if not question:
+        raise ValueError("enter a question about this dataset's events")
+    if len(question) > 2000:
+        raise ValueError("question is too long (maximum 2,000 characters)")
+    from logpulse.agents.dataset_advisor import DatasetAdvisorAgent
+    return start_job("dataset_advisor", lambda log: DatasetAdvisorAgent(dataset).run(question, progress=log))
 
 
 def events(dataset, entity, limit=300):
@@ -299,10 +314,49 @@ def onboard_job(body):
 
 
 def eda_summary(dataset):
-    from logpulse.agents.workflow_graph import run_workflow
     if dataset not in _profiles():
         raise KeyError(f"unknown dataset profile: {dataset}")
-    return run_workflow(action="eda", dataset=dataset)
+    from logpulse.agents.day2 import EDAAgent
+    from logpulse.core.paths import canonical_dir
+
+    cdir = canonical_dir(dataset)
+    stamp_path = cdir / "fingerprint.json"
+    try:
+        fingerprint = json.loads(stamp_path.read_text()).get("fingerprint")
+    except (OSError, ValueError, TypeError):
+        fingerprint = None
+    if not fingerprint:
+        # The contract may have been created outside onboarding. Key the cache
+        # from the canonical files' metadata in that case.
+        parts = []
+        for name in ("events.parquet", "entities.parquet", "event_entity.parquet"):
+            path = cdir / name
+            stat = path.stat()
+            parts.append((name, stat.st_size, stat.st_mtime_ns))
+        fingerprint = __import__("hashlib").sha256(json.dumps(parts).encode()).hexdigest()[:16]
+
+    cache_path = cdir / f"eda_summary_{fingerprint}.json"
+    with LOCK:
+        cache_lock = EDA_LOCKS.setdefault(f"{dataset}:{fingerprint}", threading.Lock())
+    with cache_lock:
+        if cache_path.is_file():
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            # Reuse only full-table summaries with complete, inspectable tool outputs.
+            if cached.get("eda_cache_version") == EDA_CACHE_VERSION and isinstance(cached.get("tool_calls"), list):
+                cached["eda_cache"] = "reused"
+                return cached
+
+        # This is descriptive, deterministic EDA over canonical training events.
+        # Do not route Model Card loads through the LLM workflow: onboarding's
+        # training-feature EDA is already persisted in each frozen bundle.
+        summary = EDAAgent().run(dataset)
+        summary["fingerprint"] = fingerprint
+        summary["eda_cache_version"] = EDA_CACHE_VERSION
+        summary["eda_cache"] = "computed"
+        tmp_path = cache_path.with_suffix(f".{uuid.uuid4().hex[:8]}.tmp")
+        tmp_path.write_text(json.dumps(summary, ensure_ascii=False, default=str), encoding="utf-8")
+        tmp_path.replace(cache_path)
+        return summary
 
 
 def draft_job(body):
@@ -372,6 +426,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
             if u.path == "/day1":
                 return self._send(200, (ROOT / "reports/dashboard/index.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path == "/presentation":
+                return self._send(200, (ROOT / "reports/day2/8054_PRESENTATION.html").read_bytes(), "text/html; charset=utf-8")
             if u.path.endswith(".html") and "/" not in u.path.strip("/"):
                 f = ROOT / "reports" / "dashboard" / u.path.strip("/")
                 if f.exists():
@@ -422,6 +478,8 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}")
             if u.path == "/api/query":
                 return self._send(200, query(body))
+            if u.path == "/api/ask":
+                return self._send(200, ask_dataset(body))
             if u.path == "/api/parse":
                 return self._send(200, parse_lines(body))
             if u.path == "/api/onboard":

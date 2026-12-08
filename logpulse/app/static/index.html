@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LogPulse console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* ------------------------------------------------------------------ tokens */
 :root{
@@ -31,6 +31,30 @@
   --r-sm:6px;--r-md:10px;--r-lg:14px;
 }
 *{box-sizing:border-box;min-width:0}
+/* VoiceBox editorial treatment for the evidence and EDA surfaces. */
+.root-cause{background:#0a0a0a;color:#fafafa;border:2px solid #0a0a0a;border-top:4px solid #ef4444;border-radius:0;padding:14px 16px;margin-top:10px;box-shadow:none}
+.root-cause summary{font:700 13px "Work Sans",sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.root-cause h3,.root-cause h4{font-family:"Archivo Black",Impact,sans-serif;color:#fafafa;text-transform:uppercase;letter-spacing:-.01em}
+.root-cause .note{color:#d4d4d4}
+.root-cause .graph-nodes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.root-cause .graph-node{border:1px solid #737373;padding:5px 8px;font:12px "Space Mono",monospace;overflow-wrap:anywhere}
+.root-cause .graph-node.predicted{border-color:#ef4444;color:#fff}
+.root-cause .signal{border-left:3px solid #ef4444;padding:7px 10px;margin:6px 0;background:#171717}
+.root-cause details,.eda-tools details{border:1px solid var(--rule);padding:8px 10px;margin:6px 0;border-radius:0;box-shadow:none}
+.root-cause details{border-color:#404040}
+.root-cause pre,.eda-tools pre{max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.eda-tools summary{cursor:pointer}
+.eda-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}
+.eda-chart{border:2px solid #e5e5e5;background:#fafafa;padding:12px}
+.eda-chart h4{margin:0 0 8px;font:700 12px "Work Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.eda-bars{display:grid;gap:6px}.eda-bar-row{display:grid;grid-template-columns:minmax(70px,1fr) 3fr auto;gap:8px;align-items:center;font-size:12px}
+.eda-bar{height:10px;border:1px solid #d4d4d4;background:#f5f5f5}.eda-bar i{display:block;height:100%;background:#ef4444}
+.eda-range{height:12px;position:relative;background:#f5f5f5;border:1px solid #d4d4d4;margin:9px 0}
+.eda-range i{position:absolute;top:2px;height:6px;background:#ef4444}.eda-range b{position:absolute;top:-3px;width:3px;height:16px;background:#0a0a0a}
+:root[data-theme="dark"] .eda-chart{background:#111;border-color:#404040;color:#fafafa}
+:root[data-theme="dark"] .eda-bar{background:#262626;border-color:#525252}
+:root[data-theme="dark"] .eda-range{background:#262626;border-color:#525252}
+:root[data-theme="dark"] .eda-range b{background:#fafafa}
 html{scroll-padding-top:110px}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -175,6 +199,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px s
 @keyframes s{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
 
 .console{font:12px/1.5 "JetBrains Mono",monospace;background:#0f1214;color:#d7dde2;border-radius:var(--r-sm);padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap;margin-top:10px;border:1px solid var(--rule)}
+.trace-filter-label{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--mut);font-size:12px}.trace-filter{font:12px Inter,system-ui,sans-serif;padding:5px 8px;border:1px solid var(--rule-strong);border-radius:var(--r-sm);background:var(--panel);color:var(--ink)}.trace-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;padding:3px 0;border-bottom:1px solid #ffffff14}
 .console::-webkit-scrollbar-thumb{background:#3a424a;border-color:#0f1214}
 
 .pill{display:inline-block;font:11.5px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--rule);border-radius:5px;padding:1px 6px;margin:2px 3px 2px 0;overflow-wrap:anywhere;max-width:100%}
@@ -200,6 +225,42 @@ details.coll[open] summary{margin-bottom:8px}
   .io{gap:12px}.kpi b{font-size:17px}
   th,td{padding:5px 7px}
 }
+/* VoiceBox system-wide tokens: flat surfaces, square geometry, black/white/red. */
+:root{color-scheme:light;--bg:#fafafa;--panel:#fafafa;--soft:#f5f5f5;--ink:#0a0a0a;--mut:#525252;--faint:#a3a3a3;--rule:#e5e5e5;--rule-strong:#0a0a0a;--red:#ef4444;--red-soft:#fef2f2;--amber:#ca8a04;--green:#16a34a;--green-soft:#f0fdf4;--code:#f5f5f5;--blue:#0a0a0a;--blue-soft:#f5f5f5;--shadow:none;--r-sm:0;--r-md:0;--r-lg:0}
+body{font-family:"Work Sans",-apple-system,"Segoe UI",sans-serif;color:#0a0a0a;background:#fafafa;font-size:15px;line-height:1.6}
+h1,h2,h3{font-family:"Archivo Black",Impact,"Arial Black",sans-serif;color:#0a0a0a;letter-spacing:-.02em}
+h1{font-size:32px;line-height:1.1}h2{font-size:24px;line-height:1.2}h3{font-size:16px;line-height:1.25}
+code,.mono,pre{font-family:"Space Mono","Courier New",monospace}
+.card,.kpi,.banner,.expl,.detail{border-radius:0;box-shadow:none}
+.card{border:2px solid #e5e5e5}.card:hover{border-color:#0a0a0a}
+.btn{border:2px solid #0a0a0a;border-radius:0;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.btn:hover{background:#ef4444;border-color:#ef4444;color:#fafafa;opacity:1}
+.btn.ghost{border-color:#0a0a0a}
+input,select,textarea,details,summary,.chip,.pill,nav.tabs a,.seg{border-radius:0!important;box-shadow:none!important}
+.inputs input[type=text],.inputs input[type=number],.inputs textarea,.inputs select{border-width:2px}
+.chip{border-width:2px;text-transform:uppercase;letter-spacing:.03em;font-size:10px}
+nav.tabs a.on{border-bottom:3px solid #ef4444}
+header{background:#fafafa;border-bottom:2px solid #0a0a0a}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a0a0a;--panel:#171717;--soft:#262626;--ink:#fafafa;--mut:#d4d4d4;--faint:#a3a3a3;--rule:#404040;--rule-strong:#fafafa;--red:#ef4444;--red-soft:#2a1614;--amber:#eab308;--amber-soft:#29220c;--green:#22c55e;--green-soft:#102317;--code:#111;--blue:#fafafa;--blue-soft:#202020}
+:root[data-theme="dark"] body{background:#0a0a0a;color:#fafafa}
+:root[data-theme="dark"] header{background:#0a0a0a;border-color:#fafafa}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3{color:#fafafa}
+:root[data-theme="dark"] .card{background:#111;border-color:#404040}
+:root[data-theme="dark"] .card:hover{border-color:#fafafa}
+:root[data-theme="dark"] .kpi,:root[data-theme="dark"] .banner,:root[data-theme="dark"] .expl,:root[data-theme="dark"] .lcard{background:#171717;color:#fafafa}
+:root[data-theme="dark"] .btn{background:#fafafa;color:#0a0a0a;border-color:#fafafa}
+:root[data-theme="dark"] .btn:hover{background:#ef4444;color:#fafafa;border-color:#ef4444}
+:root[data-theme="dark"] .btn.ghost{background:transparent;color:#fafafa;border-color:#fafafa}
+:root[data-theme="dark"] .seg button,:root[data-theme="dark"] .ds-pick select,:root[data-theme="dark"] header select{background:#111;color:#fafafa}
+:root[data-theme="dark"] .seg button.on,:root[data-theme="dark"] nav.tabs a.on{background:#fafafa;color:#0a0a0a}
+:root[data-theme="dark"] nav.tabs{background:#0a0a0a}
+:root[data-theme="dark"] nav.tabs a:not(.on):hover{background:#262626;color:#fafafa}
+:root[data-theme="dark"] a{color:#fafafa}
+:root[data-theme="dark"] .root-cause{background:#050505;color:#fafafa;border-color:#404040;border-top-color:#ef4444}
+:root[data-theme="dark"] .root-cause h3,:root[data-theme="dark"] .root-cause h4{color:#fafafa}
+:root[data-theme="dark"] .root-cause .signal{background:#171717}
+:root[data-theme="dark"] .console{background:#050505;color:#e5e5e5}
 </style>
 </head>
 <body>
@@ -207,9 +268,11 @@ details.coll[open] summary{margin-bottom:8px}
   <div class="brand"><span class="dot" aria-hidden="true"></span><div><h1>LogPulse<span class="mark">.</span></h1><small>predictive incident intelligence over system logs</small></div></div>
   <span class="ds-pick"><label for="ds">dataset</label><select id="ds"></select></span>
   <span id="status"></span>
+  <button type="button" class="btn ghost sm" id="theme-toggle" aria-label="Switch color theme">Dark mode</button>
   <nav class="hlinks" aria-label="related pages">
     <a href="/how-templating-works.html" target="_blank">How templating works ↗</a>
     <a href="/day1" target="_blank">Day 1 report ↗</a>
+    <a href="/presentation" target="_blank">Day 2 presentation ↗</a>
   </nav>
 </header>
 <nav class="tabs">
@@ -225,8 +288,10 @@ details.coll[open] summary{margin-bottom:8px}
 <div class="io">
  <div class="card inputs">
   <h2>Input</h2>
-  <label>analysis screen</label><div class="seg" id="q-screen"><button data-screen="raw">Predict a raw log</button><button data-screen="range" class="on">Analyze a time gap</button></div>
+  <label>analysis screen</label><div class="seg" id="q-screen"><button data-screen="raw">Predict a raw log</button><button data-screen="range" class="on">Analyze a time gap</button><button data-screen="advisor">Ask dataset advisor</button></div>
   <div id="q-rawbox" style="display:none"><label>paste one log or a small related group</label><textarea id="q-raw-lines" placeholder="Paste raw log lines here…"></textarea><p class="note">The selected profile parses these lines, then scores their entity IDs. They must already exist in the onboarded data; for a new source, draft and approve its profile, then onboard it first.</p></div>
+  <div id="q-advisorbox" style="display:none"><label for="q-question">Ask about an event or pattern</label><textarea id="q-question" placeholder="Why is this block's read failing? Include an entity ID or event phrase if you have one."></textarea><button class="btn" id="q-ask" type="button">Ask dataset advisor</button><p class="note">The advisor can inspect this dataset's profile, generated templates, canonical event records, entity timelines, and frozen model metrics when available. It shows the evidence it used and calls out uncertainty.</p></div>
+  <div id="q-controls">
   <label>query mode</label>
   <div class="seg" id="qmode"><button data-m="range" class="on">Time range</button><button data-m="entities">Entity IDs</button></div>
   <div id="q-range"><label>from (log time)</label><input type="text" id="q-from"><label>to</label><input type="text" id="q-to"></div>
@@ -237,6 +302,7 @@ details.coll[open] summary{margin-bottom:8px}
   <label class="check" id="q-llm-label"><input type="checkbox" id="q-llm" checked> Ask the LLM to explain this raw-log prediction</label>
   <button class="btn" id="q-run">Run analysis</button>
   <p class="note">Loads the frozen bundle (never trains), scores every model and checks drift. With LLM on, each displayed prediction gets a plain-language explanation, an LLM reason for its correlation group, and a recommendation using model, correlation, and drift evidence. With it off or unavailable, the UI shows the decision-tree branch and rules-based recommendation.</p>
+  </div>
  </div>
  <div>
    <div class="out-head"><h2>Output</h2></div>
@@ -307,6 +373,16 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = (x, d=3) => (x === null || x === undefined || Number.isNaN(x)) ? '–' : (typeof x === 'number' ? x.toFixed(d) : esc(x));
 let DS = [], ALL_DS = [], cur = null, qmode = 'range', qscreen = 'range', lastQuery = null;
 
+function setTheme(theme){
+  const dark = theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  localStorage.setItem('logpulse-theme', dark ? 'dark' : 'light');
+  const button = $('#theme-toggle');
+  if (button) { button.textContent = dark ? 'Light mode' : 'Dark mode'; button.setAttribute('aria-pressed', String(dark)); }
+}
+setTheme(localStorage.getItem('logpulse-theme') || 'light');
+$('#theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
 async function api(path, body){
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)} : {});
   const j = await r.json();
@@ -358,10 +434,33 @@ $('#qmode').addEventListener('click', e => { const b = e.target.closest('button'
 $('#q-screen').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; qscreen=b.dataset.screen;
   $('#q-screen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   $('#q-rawbox').style.display=qscreen==='raw'?'':'none';
-  $('#q-range').style.display=qscreen==='range'&&qmode==='range'?'':'none';
-  $('#q-ent').style.display=qscreen==='range'&&qmode==='entities'?'':'none';
+  $('#q-advisorbox').style.display=qscreen==='advisor'?'':'none';
+  $('#q-controls').style.display=qscreen==='advisor'?'none':'';
+  $('#q-range').style.display=qscreen!=='raw'&&qscreen!=='advisor'&&qmode==='range'?'':'none';
+  $('#q-ent').style.display=qscreen!=='raw'&&qscreen!=='advisor'&&qmode==='entities'?'':'none';
   $('#qmode').style.display=qscreen==='range'?'':'none';
   $('#q-llm-label').style.display=qscreen==='raw'?'':'none';
+});
+
+$('#q-ask').addEventListener('click', async () => {
+  const question = $('#q-question').value.trim(), btn = $('#q-ask');
+  if (!question) { $('#q-out').innerHTML = '<div class="banner warn">Enter a question first.</div>'; return; }
+  btn.disabled = true; $('#q-out').innerHTML = '<p><span class="spin"></span> Dataset advisor is checking the selected dataset…</p>';
+  try {
+    let job = await api('/api/ask', {dataset: cur.dataset, question});
+    const poll = async () => {
+      job = await api('/api/jobs/' + job.id);
+      const activity = `<details class="banner" open><summary>Dataset advisor activity · ${(job.log||[]).length} steps${job.status === 'running' ? ' · live' : ''}</summary><div class="console">${esc((job.log||[]).join('\n'))}</div>${job.persistent_log_url ? `<p class="note"><a href="${esc(job.persistent_log_url)}" target="_blank" rel="noopener">open persistent tool trace ↗</a></p>` : ''}</details>`;
+      if (job.status === 'running') { $('#q-out').innerHTML = activity; setTimeout(poll, 800); return; }
+      if (job.status !== 'done' || !job.result) { $('#q-out').innerHTML = `${activity}<div class="banner err">${esc((job.log||[]).slice(-3).join('\n') || 'Advisor job failed.')}</div>`; return; }
+      const r = job.result;
+      const tools = (r.tool_outputs||[]).map(t => `<details><summary>${esc(t.tool)}</summary><pre>${esc(t.output)}</pre></details>`).join('');
+      const evidence = (r.evidence||[]).map(x => `<li>${esc(x)}</li>`).join('');
+      $('#q-out').innerHTML = `${activity}<section class="card"><p class="note">${esc(r.dataset)} · ${esc(r.source)}</p><h2>Answer</h2><p>${esc(r.answer)}</p><h3>Evidence</h3>${evidence ? `<ul>${evidence}</ul>` : '<p class="note">No matching event evidence was returned.</p>'}<p class="note"><b>What remains uncertain:</b> ${esc(r.uncertainty)}</p><details class="eda-tools"><summary>Tool outputs (${(r.tool_outputs||[]).length})</summary>${tools || '<p class="note">No tool output.</p>'}</details></section>`;
+    };
+    poll();
+  } catch (err) { $('#q-out').innerHTML = `<div class="banner err">${esc(err.message)}</div>`; }
+  finally { btn.disabled = false; }
 });
 
 $('#q-run').addEventListener('click', async () => {
@@ -399,17 +498,45 @@ $('#q-run').addEventListener('click', async () => {
   } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; btn.disabled = false; }
 });
 
+let agentTraceFilter = 'All agents';
+let latestAgentTrace = [];
 function traceRole(line){
-  if (/LangGraph|advisor|explanation/i.test(line)) return 'LLM advisor';
+  if (/dataset advisor/i.test(line)) return 'Dataset advisor';
+  if (/EDA Agent|\beda\b/i.test(line)) return 'EDA agent';
+  if (/training agent|training tool|train_and_freeze/i.test(line)) return 'Training agent';
   if (/correlation/i.test(line)) return 'Correlation agent';
   if (/recommendation/i.test(line)) return 'Recommendation agent';
   if (/drift/i.test(line)) return 'Drift check';
-  if (/scoring|prediction|features|selected .*entities/i.test(line)) return 'Prediction agent';
+  if (/prediction agent|scoring|prediction|features|selected .*entities/i.test(line)) return 'Prediction agent';
+  if (/LangGraph advisor|LLM advisor|explanation/i.test(line)) return 'LLM advisor';
   return 'Workflow';
 }
+function traceRows(lines){
+  const selected = agentTraceFilter === 'All agents' ? (lines||[]) : (lines||[]).filter(line => traceRole(line) === agentTraceFilter);
+  return selected.map(line => `<div class="trace-row"><span class="chip">${esc(traceRole(line))}</span><span>${esc(line)}</span></div>`).join('') || '<span class="note">No activity for this agent yet.</span>';
+}
+function filterAgentTrace(value){
+  agentTraceFilter = value;
+  const box = document.querySelector('#agent-trace-lines');
+  if (box) box.innerHTML = traceRows(latestAgentTrace);
+}
 function renderAgentTrace(lines, running=false){
-  const rows = (lines||[]).map(line => `<div class="trace-row"><span class="chip">${esc(traceRole(line))}</span><span>${esc(line)}</span></div>`).join('');
-  return `<details class="banner" ${running ? 'open' : ''}><summary>Agent activity · ${(lines||[]).length} steps${running ? ' · live' : ''}</summary><div id="agent-trace-lines" class="console">${rows || 'Waiting for the first agent update…'}</div></details>`;
+  latestAgentTrace = lines || [];
+  const options = ['All agents','EDA agent','Training agent','Prediction agent','Correlation agent','Recommendation agent','LLM advisor','Dataset advisor','Drift check','Workflow'];
+  return `<details class="banner" ${running ? 'open' : ''}><summary>Agent activity · ${(lines||[]).length} steps${running ? ' · live' : ''}</summary><label class="trace-filter-label">Show activity for <select class="trace-filter" onchange="filterAgentTrace(this.value)">${options.map(x=>`<option ${x===agentTraceFilter?'selected':''}>${esc(x)}</option>`).join('')}</select></label><div id="agent-trace-lines" class="console">${traceRows(latestAgentTrace)}</div></details>`;
+}
+
+function evidenceGraphMarkup(g){
+  const graph = g.evidence_graph || {};
+  const ids = graph.entity_nodes || (g.entity_ids || []).slice(0,12);
+  const predicted = new Set(g.predicted_entity_ids || []);
+  const nodes = ids.map(id => `<span class="graph-node ${predicted.has(id) ? 'predicted' : ''}">${predicted.has(id) ? 'PREDICTION · ' : 'RELATED · '}${esc(id)}</span>`).join('');
+  const signals = (graph.candidate_signals || []).map((s, i) => `<div class="signal"><b>${i+1}. ${esc(s.template_id)}</b> · shared across ${s.entity_support} entities / ${s.pair_support} pair links · mean link confidence ${fmt(s.mean_pair_confidence,2)}${s.first_seen_ts ? `<div class="note">First seen: ${new Date(s.first_seen_ts*1000).toISOString().slice(0,19).replace('T',' ')} UTC</div>` : ''}</div>`).join('');
+  const edges = (graph.pair_edges || []).map(p => `<tr><td class="mono">${esc((p.entities||[]).join(' ↔ '))}</td><td>${esc((p.shared_templates||[]).join(', '))}</td><td class="n">${Number(p.time_distance_s).toLocaleString()} s</td><td class="n">${fmt(p.confidence,2)}</td></tr>`).join('');
+  return `<details class="root-cause"><summary>Evidence graph · ${g.entity_count} entities · ${g.pair_evidence?.length || 0} pair links</summary><p class="note">${esc(graph.interpretation || 'Shared timing and event patterns are association evidence, not proof of a common cause.')}</p>
+    <h3>Entities in this view</h3><div class="graph-nodes">${nodes}${graph.omitted_entities ? `<span class="graph-node">+${graph.omitted_entities} more entities omitted</span>` : ''}</div>
+    <h3>Candidate signals to investigate</h3>${signals || '<p class="note">No ranked shared-template signals.</p>'}
+    <details><summary>Pairwise evidence (${(graph.pair_edges||[]).length} displayed links)</summary><div class="scroll"><table><thead><tr><th>entities</th><th>shared event patterns</th><th class="n">time gap</th><th class="n">link score</th></tr></thead><tbody>${edges || '<tr><td colspan="4">No displayed pair links.</td></tr>'}</tbody></table></div></details></details>`;
 }
 
 function renderQuery(r){
@@ -422,7 +549,8 @@ function renderQuery(r){
   const agents = r.agents ? `<div class="banner"><b>Agents:</b> prediction ${esc(r.agents.prediction.status)} · correlation ${r.agents.correlation.groups} group(s) · recommendation ${r.agents.recommendation.entities} row(s). EDA is in Model Card; model training is in Onboard.</div>` : '';
   const corr = (r.correlations || []).length ? `<details class="banner"><summary>${r.correlations.length} related incident group(s) · open to review</summary>${r.correlations.map(g => {
     const shown = g.entity_ids.slice(0,3).map(esc).join(' · ');
-    return `<div style="margin-top:8px"><b>${esc(g.group_id)}</b> · ${g.entity_count} entities · correlation confidence ${fmt(g.confidence,2)}<br><span class="note">${shown}${g.entity_count > 3 ? ` · +${g.entity_count-3} more` : ''}</span><details><summary>Why they were grouped</summary><span class="note">${esc(g.reason || `Within ${g.time_window_s}s with shared event patterns: ${(g.shared_templates||[]).join(', ') || 'similar log events'}.`)} <br>Reason source: ${esc(g.reason_source || 'correlation rules')}.</span></details></div>`;
+    const corrLLM = (g.reason_source || '').toLowerCase().includes('llm');
+    return `<div style="margin-top:8px"><b>${esc(g.group_id)}</b> · ${g.entity_count} entities · correlation confidence ${fmt(g.confidence,2)} <span class="chip ${corrLLM ? 'ok' : ''}">${corrLLM ? 'LLM correlation reason' : 'measured correlation · rules reason'}</span><br><span class="note">${shown}${g.entity_count > 3 ? ` · +${g.entity_count-3} more` : ''}</span><details><summary>Why they were grouped</summary><span class="note">${esc(g.reason || `Within ${g.time_window_s}s with shared event patterns: ${(g.shared_templates||[]).join(', ') || 'similar log events'}.`)} <br>Reason source: ${esc(g.reason_source || 'correlation rules')}.</span></details>${evidenceGraphMarkup(g)}</div>`;
   }).join('')}</details>` : '';
   const rows = r.entities.map((e, i) => `<tr class="click" data-i="${i}"><td class="mono">${esc(e.entity_id)}</td><td class="mono">${new Date(e.start_ts*1000).toISOString().slice(0,19).replace('T',' ')}</td>` +
     models.map(m => { const x = e.models[m]; return x ? `<td class="n">${fmt(x.probability,2)} <span class="risk ${x.risk}">${x.risk}</span></td>` : '<td></td>'; }).join('') +
@@ -450,13 +578,14 @@ async function renderEntity(e){
   const verdictText = {anomalous: 'the pattern looks unusual', normal: 'the pattern looks typical', uncertain: 'the evidence is unclear'}[x.verdict] || '';
   const rec = e.recommendation || {};
   const corrGroup = (lastQuery?.correlations || []).find(g => g.group_id === e.correlation_group);
-  const corrCard = corrGroup ? `<div class="expl"><b>Why these events are correlated</b><p style="margin:6px 0">${esc(corrGroup.reason || 'Shared event patterns occurred close in time.')}</p><div class="note">${esc(corrGroup.reason_source || 'Correlation rules')} · ${corrGroup.entity_count} related entities · shared templates ${(corrGroup.shared_templates||[]).map(esc).join(', ')}</div></div>` : '';
+  const corrLlm = (corrGroup?.reason_source || '').toLowerCase().includes('llm');
+  const corrCard = corrGroup ? `<div class="expl"><b>Why these events are correlated</b> <span class="chip ${corrLlm ? 'ok' : ''}">${corrLlm ? 'LLM reason' : 'rules-based reason'}</span><p style="margin:6px 0">${esc(corrGroup.reason || 'Shared event patterns occurred close in time.')}</p><div class="note">${esc(corrGroup.reason_source || 'Correlation rules')} · ${corrGroup.entity_count} related entities · shared templates ${(corrGroup.shared_templates||[]).map(esc).join(', ')}</div>${evidenceGraphMarkup(corrGroup)}</div>` : '';
   const recCard = `<div class="expl"><b>Recommended next action</b>${rec.source ? ` <span class="chip ${rec.source.startsWith('LLM') ? 'ok' : ''}">${esc(rec.source.startsWith('LLM') ? 'AI recommendation' : 'rules fallback')}</span>` : ''}<p style="margin:6px 0">${esc(rec.action || 'No recommendation available.')}</p>
-    <div class="note">Recommendation reasoning: ${esc(rec.confidence_basis || '')} · Evidence confidence ${fmt(rec.confidence,2)}</div>
+    <div class="note">Recommendation reasoning: ${esc(rec.confidence_basis || '')} · Evidence confidence ${fmt(rec.confidence,2)} · source: ${esc(rec.source || 'rules fallback')}</div>
     <p class="note"><b>Expected impact:</b> ${esc(rec.expected_impact || '')}</p>${rec.evidence && rec.evidence.length ? `<p class="note"><b>Evidence:</b> ${rec.evidence.map(esc).join('; ')}</p>` : ''}</div>`;
   const expl = x.source === 'tree' ? `<div class="expl template"><b>LLM off · decision tree output</b><p style="margin:6px 0">${esc(x.explanation)}</p></div>` : x.source === 'none' ? `<p class="note">${esc(x.note)}</p>` :
     `<div class="expl ${x.source === 'llm' ? '' : 'template'}"><b>${x.source === 'llm' ? 'Plain-language explanation' : 'Decision-tree result'}</b>${verdictText ? ` · <b>${verdictText}</b>` : ''}${x.note ? ` <span class="note">(${esc(x.note)})</span>` : ''}
-      <p style="margin:6px 0">${esc(x.explanation)}</p>${x.tools_used && x.tools_used.length ? `<div class="note"><b>Advisor tools used:</b> ${x.tools_used.map(esc).join(' · ')}</div>` : ''}${(x.cited_event_ids||[]).length ? `<details><summary>Evidence references (${x.cited_event_ids.length})</summary>${x.cited_event_ids.map(c => `<span class="pill">${esc(c)}</span>`).join(' ')}</details>` : ''}
+      <p style="margin:6px 0">${esc(x.explanation)}</p>${x.tools_used && x.tools_used.length ? `<div class="note"><b>Advisor tools used:</b> ${x.tools_used.map(esc).join(' · ')}</div>` : ''}${x.tool_outputs && x.tool_outputs.length ? `<details class="eda-tools"><summary>Advisor tool outputs (${x.tool_outputs.length})</summary>${x.tool_outputs.map(t => `<details><summary>${esc(t.name)}</summary><pre>${esc(t.output)}</pre></details>`).join('')}</details>` : ''}${(x.cited_event_ids||[]).length ? `<details><summary>Evidence references (${x.cited_event_ids.length})</summary>${x.cited_event_ids.map(c => `<span class="pill">${esc(c)}</span>`).join(' ')}</details>` : ''}
       ${x.usage ? `<div class="note">${esc(JSON.stringify(x.usage))}</div>` : ''}</div>`;
   box.innerHTML = `<h2 class="mono">${esc(e.entity_id)}</h2><p class="note">${esc(e.models[e.lead_model].risk)} risk · ${esc(e.lead_model)} model · ${esc(e.split)} split${e.correlation_group ? ` · ${esc(e.correlation_group)}` : ''}</p>${corrCard}${recCard}${expl}<details style="margin-top:12px"><summary>Technical model details</summary><div class="split2" style="margin-top:8px">${cards}</div></details><details style="margin-top:12px"><summary>Raw log evidence</summary><div id="q-log"><span class="spin"></span></div></details>`;
   try {
@@ -492,7 +621,7 @@ $('#p-run').addEventListener('click', async () => {
 // ---------------- onboard
 function metricsTable(d){
   if (!d.models.length) return '<p class="note">No bundle yet.</p>';
-  return `<div class="scroll"><table><thead><tr><th>model</th><th>meaning</th><th class="n">val P</th><th class="n">val R</th><th class="n">val F1</th><th class="n">val PR-AUC</th><th class="n">test P</th><th class="n">test R</th><th class="n">test F1</th><th class="n">test PR-AUC</th><th class="n">val-period F1 spread</th></tr></thead><tbody>${
+  return `<div class="scroll"><table><thead><tr><th>model</th><th>meaning</th><th class="n" title="Validation precision: of entities flagged by the model, the fraction that are labeled positive.">val P</th><th class="n" title="Validation recall: of labeled-positive entities, the fraction the model flagged.">val R</th><th class="n" title="Validation F1: harmonic mean of precision and recall at the selected threshold.">val F1</th><th class="n" title="Validation PR-AUC: area under the precision-recall curve across thresholds; useful when positives are rare.">val PR-AUC</th><th class="n" title="Test precision: fraction of test alerts that are labeled positive. The chronological test split is held out from fitting.">test P</th><th class="n" title="Test recall: fraction of test positives detected by the frozen model.">test R</th><th class="n" title="Test F1: harmonic mean of test precision and recall.">test F1</th><th class="n" title="Test PR-AUC: area under the test precision-recall curve across thresholds.">test PR-AUC</th><th class="n" title="Minimum to maximum F1 across three consecutive validation subperiods; a wider range indicates less stable performance over time.">val-period F1 spread</th></tr></thead><tbody>${
    d.models.map(m => `<tr><td><code>${esc(m.name)}</code></td><td class="note">${esc(m.meaning)}</td><td class="n">${fmt(m.val.precision)}</td><td class="n">${fmt(m.val.recall)}</td><td class="n">${fmt(m.val.f1)}</td><td class="n">${fmt(m.val.pr_auc)}</td>
      <td class="n">${fmt(m.test && m.test.precision)}</td><td class="n">${fmt(m.test && m.test.recall)}</td><td class="n">${fmt(m.test && m.test.f1)}</td><td class="n">${fmt(m.test && m.test.pr_auc)}</td><td class="n">${fmt(m.val_periods.f1_min,2)}–${fmt(m.val_periods.f1_max,2)}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -516,18 +645,13 @@ async function loadModel(){
   const box = $('#m-out'); box.innerHTML = '<p><span class="spin"></span> loading…</p>';
   try {
     const m = await api(`/api/metrics?dataset=${encodeURIComponent(cur.dataset)}`);
-    let eda = null; try { eda = await api(`/api/eda?dataset=${encodeURIComponent(cur.dataset)}`); } catch (_) {}
-    const edaPanel = eda ? `<h2>EDA Agent · ${esc(eda.dataset)}</h2><p class="note">Generic descriptive statistics from a bounded sample of canonical training events. Raw logs and labels are not read by these EDA tools.</p><p class="note">Configured split cutoffs: train before ${esc(cur.split.train_end)} · validation before ${esc(cur.split.valid_end)} · remaining entities are test.</p>
-      <div class="kpis"><div class="kpi"><b>${Number(eda.events).toLocaleString()}</b><span>events</span></div><div class="kpi"><b>${Number(eda.sample_rows).toLocaleString()}</b><span>training rows sampled</span></div>
-      ${Object.entries(eda.entities_by_split || {}).map(([k,v]) => `<div class="kpi"><b>${Number(v).toLocaleString()}</b><span>${esc(k)} entities</span></div>`).join('')}</div>
-      <details><summary>Numeric describe(), mode() and corr()</summary><h4>Numeric describe (count, mean, std, min, quartiles, max)</h4><pre>${esc(JSON.stringify(eda.numeric_describe, null, 2))}</pre><h4>Most frequent numeric value (mode)</h4><pre>${esc(JSON.stringify(eda.numeric_mode || {}, null, 2))}</pre><h4>Numeric correlation matrix</h4><pre>${esc(JSON.stringify(eda.numeric_correlation, null, 2))}</pre></details>
-      <details><summary>Category distributions and missingness</summary><h4>Category profile</h4><pre>${esc(JSON.stringify(eda.categorical_profile, null, 2))}</pre><h4>Missing values per column</h4><pre>${esc(JSON.stringify(eda.missingness, null, 2))}</pre></details>` : '';
+    const edaPanel = '<div id="model-eda" class="banner"><span class="spin"></span> Loading cached EDA summary…</div>';
     const freezeFormula = `<details class="banner"><summary>How this frozen bundle is identified</summary><p>fingerprint = first 16 hex characters of SHA-256 over the sorted JSON of raw path, file size, modified time (ns), parser version, feature version, and profile content hash. Same fingerprint reuses the bundle; a change requires onboarding.</p><p>The bundle is frozen after chronological training/validation, calibration, and readable-tree creation. Test is scored once and never used to fit the model.</p></details>`;
-    if (!m.bundle) { box.innerHTML = `${edaPanel}${freezeFormula}<div class="banner warn">No frozen bundle for this dataset yet. Use the Onboard tab to train one.</div>`; return; }
+    if (!m.bundle) { box.innerHTML = `${edaPanel}${freezeFormula}<div class="banner warn">No frozen bundle for this dataset yet. Use the Onboard tab to train one.</div>`; loadModelEda(cur.dataset, cur.split); return; }
     const fs = Object.entries(m.feature_stats || {}).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td class="n">${esc(v.offset_s ?? 'full')}</td><td class="n">${v.n_features}</td><td class="n">${v.vocab_size}</td><td>${Object.keys(v.clipped_workload_templates||{}).map(t => `<span class="pill">${esc(t)}</span>`).join('') || '–'}</td><td class="n">${fmt(v.gap_p999_s,0)}</td><td class="n">${v.normal_reference_vectors}</td><td class="n">${v.markov_transitions}</td></tr>`).join('');
-    const featureSelection = Object.entries(m.feature_selection || {}).map(([spec, report]) => `<details><summary>${esc(spec)}: ${report.selected_count}/${report.candidate_count} selected from training statistics</summary><p class="note">${esc(report.method)} · ${Number(report.rows).toLocaleString()} training rows. EDA does not receive labels or validation/test rows.</p><p><b>Selected features</b></p><pre>${esc((report.selected_features || []).join('\n'))}</pre><p><b>Feature statistics (mean, mode, standard deviation, nonzero share)</b></p><pre>${esc(JSON.stringify(report.feature_statistics || [], null, 2))}</pre><p><b>High-correlation features removed</b></p><pre>${esc(JSON.stringify(report.high_correlation_pairs_dropped || [], null, 2))}</pre></details>`).join('');
+    const featureSelection = Object.entries(m.feature_selection || {}).map(([spec, report]) => `<details><summary>training_feature_recommendations · ${esc(spec)} · ${report.selected_count}/${report.candidate_count} selected</summary><p class="note">${esc(report.method)} · ${Number(report.rows).toLocaleString()} training rows. EDA does not receive labels or validation/test rows. This is the exact persisted tool result from bundle creation.</p><p><b>Selected features</b></p><pre>${esc((report.selected_features || []).join('\n'))}</pre><p><b>Feature statistics (mean, mode, standard deviation, nonzero share)</b></p><pre>${esc(JSON.stringify(report.feature_statistics || [], null, 2))}</pre><p><b>High-correlation features removed</b></p><pre>${esc(JSON.stringify(report.high_correlation_pairs_dropped || [], null, 2))}</pre><details class="eda-tools"><summary>Full tool output</summary><pre>${esc(JSON.stringify(report, null, 2))}</pre></details></details>`).join('');
     box.innerHTML = `${edaPanel}${freezeFormula}<h2>Model card: ${esc(m.dataset)}</h2><p class="note">bundle <code>${esc(m.bundle)}</code> · fingerprint parts ${esc(JSON.stringify(m.fingerprint_parts))}</p>
-      <h3>EDA feature recommendations used for training</h3><p class="note">Feature columns are selected from training-split variance and correlation summaries, then frozen into each model.</p>${featureSelection || '<p class="note">No EDA feature selection report in this bundle; onboard with the current feature version.</p>'}
+      <h3>EDA feature selection outputs</h3><p class="note">The training_feature_recommendations tool analyzes training-only model features and its output is frozen in this bundle, per horizon.</p>${featureSelection || '<p class="note">No EDA feature selection report in this bundle; onboard with the current feature version.</p>'}
       <h3>Metrics</h3>${metricsTable(cur)}
       <div class="split2"><div><h3>Label check (positive entities per split)</h3><table><thead><tr><th>target</th><th class="n">train (known by cut-off)</th><th class="n">validation</th><th class="n">test</th></tr></thead><tbody>${(m.label_check||[]).map(r => `<tr><td>${esc(r.target)}</td><td class="n">${r.train_known_by_cutoff.toLocaleString()}</td><td class="n">${r.validation.toLocaleString()}</td><td class="n">${r.test.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>
       <div><h3>Drift reference (learned thresholds)</h3>${m.drift_reference ? `<table><thead><tr><th class="n">window</th><th class="n">events (median)</th><th class="n">JS p95</th><th class="n">JS p99</th></tr></thead><tbody>${m.drift_reference.rows.map(r => `<tr><td class="n">${r.duration_s} s</td><td class="n">${r.events_median.toLocaleString()}</td><td class="n">${fmt(r.js_p95)}</td><td class="n">${fmt(r.js_p99)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">not in this bundle (profile threshold used)</p>'}</div></div>
@@ -537,7 +661,42 @@ async function loadModel(){
       <h3>Readable trees (depth 3)</h3><div class="split2">${Object.entries(m.trees).map(([k, t]) => `<div><b>${esc(k)}</b><pre>${esc(t)}</pre></div>`).join('')}</div>`;
     const draw = () => { const q = $('#t-find').value.toLowerCase(); $('#t-body').innerHTML = m.templates.filter(t => !q || (t.text + ' ' + t.description + ' ' + t.template_id).toLowerCase().includes(q)).map(t => `<tr><td class="mono">${esc(t.template_id)}</td><td class="mono">${esc(t.text)}</td><td>${esc(t.description || '')}</td><td class="n">${t.train_cluster_size}</td></tr>`).join(''); };
     $('#t-find').addEventListener('input', draw); draw();
+    loadModelEda(cur.dataset, cur.split);
   } catch (e) { box.innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+}
+function modelEdaMarkup(eda, split){
+  const calls = (eda.tool_calls || []).map(t => `<details><summary>${esc(t.name)} <span class="note">· ${esc(t.description)}</span></summary><pre>${esc(JSON.stringify(t.output, null, 2))}</pre></details>`).join('');
+  const charts = edaChartsMarkup(eda);
+  return `<h2>EDA Agent · ${esc(eda.dataset)}</h2><p class="note">Deterministic statistics over all ${Number(eda.events).toLocaleString()} canonical event rows · ${eda.eda_cache === 'reused' ? 'reused for this data fingerprint' : 'computed and cached for this data fingerprint'}. The sample cap is removed. Feature selection for training remains training-split only; descriptive summaries do not read labels.</p><p class="note">Model split cutoffs: train before ${esc(split?.train_end || '–')} · validation before ${esc(split?.valid_end || '–')} · remaining entities are test.</p>
+    <div class="kpis"><div class="kpi"><b>${Number(eda.events).toLocaleString()}</b><span>events analyzed · full canonical table</span></div>
+    ${Object.entries(eda.entities_by_split || {}).map(([k,v]) => `<div class="kpi"><b>${Number(v).toLocaleString()}</b><span>${esc(k)} entities</span></div>`).join('')}</div>
+    <h3>EDA visual summary</h3>${charts}
+    <div class="eda-tools"><h3>EDA tool calls · ${calls ? (eda.tool_calls || []).length : 0}</h3><p class="note">Each result below is the cached output returned by that registered Python tool for this canonical-data fingerprint.</p>${calls || '<p class="note">No cached tool outputs are available yet.</p>'}</div>
+    <details><summary>Numeric describe(), mode() and corr()</summary><h4>Numeric describe (count, mean, std, min, quartiles, max)</h4><pre>${esc(JSON.stringify(eda.numeric_describe, null, 2))}</pre><h4>Most frequent numeric value (mode)</h4><pre>${esc(JSON.stringify(eda.numeric_mode || {}, null, 2))}</pre><h4>Numeric correlation matrix</h4><pre>${esc(JSON.stringify(eda.numeric_correlation, null, 2))}</pre></details>
+    <details><summary>Category distributions and missingness</summary><h4>Category profile</h4><pre>${esc(JSON.stringify(eda.categorical_profile, null, 2))}</pre><h4>Missing values per column</h4><pre>${esc(JSON.stringify(eda.missingness, null, 2))}</pre></details>`;
+}
+function edaChartsMarkup(eda){
+  const stats = eda.numeric_describe || {};
+  const ranges = Object.entries(stats).map(([name,s]) => {
+    const min=Number(s.min), max=Number(s.max), q1=Number(s['25%']), med=Number(s['50%']), q3=Number(s['75%']);
+    const pos=v => Number.isFinite(v)&&Number.isFinite(min)&&Number.isFinite(max)&&max>min ? Math.max(0,Math.min(100,100*(v-min)/(max-min))) : 50;
+    return `<div class="eda-chart"><h4>${esc(name)} · full-table range</h4><div class="eda-range"><i style="left:${pos(q1)}%;width:${Math.max(1,pos(q3)-pos(q1))}%"></i><b style="left:${pos(med)}%"></b></div><div class="note">min ${fmt(min,2)} · Q1 ${fmt(q1,2)} · median ${fmt(med,2)} · Q3 ${fmt(q3,2)} · max ${fmt(max,2)}</div></div>`;
+  }).join('');
+  const corr = eda.numeric_correlation || {}, cols=Object.keys(corr);
+  const heat = cols.length ? `<div class="eda-chart"><h4>Numeric correlation · Pearson r</h4><div class="scroll"><table><thead><tr><th></th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${cols.map(a=>`<tr><th>${esc(a)}</th>${cols.map(b=>{const v=Number(corr[a][b]);const alpha=Number.isFinite(v)?Math.abs(v):0;return `<td title="Pearson correlation between ${esc(a)} and ${esc(b)}">${Number.isFinite(v)?v.toFixed(3):'–'}<span style="display:block;height:4px;background:rgba(239,68,68,${alpha})"></span></td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
+  const categories = Object.entries(eda.categorical_profile || {}).filter(([,v]) => (v.top_values||[]).length).map(([name,v]) => {
+    const max=Math.max(1,...v.top_values.map(x=>Number(x.count)||0));
+    return `<div class="eda-chart"><h4>${esc(name)} · most common values</h4><div class="eda-bars">${v.top_values.map(x=>`<div class="eda-bar-row"><span title="${esc(x.value)}">${esc(x.value)}</span><div class="eda-bar"><i style="width:${100*Number(x.count)/max}%"></i></div><b>${Number(x.count).toLocaleString()}</b></div>`).join('')}</div></div>`;
+  }).join('');
+  return `<div class="eda-charts">${ranges}${heat}${categories}</div>`;
+}
+async function loadModelEda(dataset, split){
+  try {
+    const eda = await api(`/api/eda?dataset=${encodeURIComponent(dataset)}`);
+    const box = $('#model-eda'); if (box) box.innerHTML = modelEdaMarkup(eda, split);
+  } catch (e) {
+    const box = $('#model-eda'); if (box) box.innerHTML = `<p class="note">EDA summary unavailable: ${esc(e.message)}</p>`;
+  }
 }
 
 // ---------------- new format

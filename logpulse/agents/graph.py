@@ -84,6 +84,7 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
     evidence_tools = [inspect_prediction, inspect_event_sequence, inspect_correlations, inspect_drift]
     tools = evidence_tools + [submit_advisor_answer]
     tool_node = ToolNode(evidence_tools)
+    captured_tool_outputs = []
     try:
         if cfg["provider"] == "groq":
             from langchain_groq import ChatGroq
@@ -127,6 +128,7 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
                 if isinstance(value, list):
                     value = "".join(x.get("text", "") for x in value if isinstance(x, dict))
                 value = str(value)
+                captured_tool_outputs.append({"name": name, "output": value})
                 preview = value[:1800] + (" … [tool output truncated in activity view]" if len(value) > 1800 else "")
                 progress(f"LangGraph executed read-only tool: {name}")
                 progress(f"Tool output [{name}]: {preview}")
@@ -219,6 +221,7 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         prompt_tokens += int(usage.get("input_tokens", 0) or 0)
         completion_tokens += int(usage.get("output_tokens", 0) or 0)
     output["tools_used"] = list(dict.fromkeys(used))
+    output["tool_outputs"] = captured_tool_outputs
     llm._trace({"purpose": purpose, "provider": cfg["provider"], "model": cfg["model"],
                 "prompt_hash": hashlib.sha256(prompt_stamp.encode()).hexdigest()[:16], "cache_hit": False,
                 "latency_ms": round(1000 * (time.monotonic() - start)), "prompt_tokens": prompt_tokens,

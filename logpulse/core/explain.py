@@ -204,6 +204,7 @@ def explain_entity(entity, events, templates, top_features, tree_branch, nearest
             res = {"source": "llm", "verdict": out["verdict"], "explanation": out["explanation"],
                    "cited_event_ids": out["cited_event_ids"],
                    "tools_used": out.get("tools_used", []),
+                   "tool_outputs": out.get("tool_outputs", []),
                    "correlation_reason": out["correlation_reason"],
                    "recommendation": {"action": out["recommended_action"], "confidence": out["recommendation_confidence"],
                                       "confidence_basis": out["recommendation_reason"], "expected_impact": out["expected_impact"],

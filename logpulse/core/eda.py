@@ -5,9 +5,31 @@ split. It never receives labels, validation rows, or test rows.
 """
 from __future__ import annotations
 
+import json
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
+
+
+def _category_value(value):
+    """Make nested canonical payloads safe for generic categorical statistics."""
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, np.ndarray):
+        value = value.tolist()
+    try:
+        missing = pd.isna(value)
+        if isinstance(missing, (bool, np.bool_)) and missing:
+            return None
+    except (TypeError, ValueError):
+        pass
+    if isinstance(value, (dict, list, tuple, set)):
+        if isinstance(value, set):
+            value = sorted(value, key=str)
+        return json.dumps(value, sort_keys=True, ensure_ascii=False,
+                          default=lambda item: item.tolist() if isinstance(item, np.ndarray)
+                          else item.item() if isinstance(item, np.generic) else str(item))
+    return str(value)
 
 
 def describe_frame(frame: pd.DataFrame, *, top_categories: int = 8) -> dict:
@@ -19,7 +41,9 @@ def describe_frame(frame: pd.DataFrame, *, top_categories: int = 8) -> dict:
     corr = numeric.corr().replace({np.nan: None}).to_dict() if numeric.shape[1] > 1 else {}
     categories = {}
     for name in categorical.columns:
-        values = categorical[name].dropna()
+        # Canonical payload columns can contain arrays/lists/dicts; normalize
+        # each cell to a stable scalar before nunique/value_counts hash it.
+        values = categorical[name].astype(object).map(_category_value).dropna()
         nunique = int(values.nunique())
         categories[str(name)] = {
             "distinct": nunique,

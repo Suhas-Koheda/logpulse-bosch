@@ -156,8 +156,8 @@ def run_workflow(*, action: str, dataset: str, raw_path=None, profile_path=None,
     def eda_node(state):
         agent = EDAAgent()
         base = agent.run(state["dataset"])
-        # Role-scoped LangChain tools provide different descriptive views over the same
-        # bounded training-split sample.
+        # Role-scoped LangChain tools provide different descriptive views over the
+        # full canonical event table; model feature selection remains train-only.
         frame = agent._training_frame(state["dataset"])
         tools = []
         def make_eda_tool(name):
@@ -174,7 +174,7 @@ def run_workflow(*, action: str, dataset: str, raw_path=None, profile_path=None,
                                  "findings": {"type": "array", "items": {"type": "string"}}}}
         result, outs = _tool_agent("eda", "Summarize only observed dataset statistics. Do not guess what fields mean. "
                                    "Use all five descriptive tools, then submit JSON with summary and findings.",
-                                   f"Describe the training-split sample for dataset {state['dataset']}.",
+                                   f"Describe all canonical event rows for dataset {state['dataset']}.",
                                    tools, [t.name for t in tools], schema, state.get("progress"))
         base["agent_summary"] = result
         return {"eda_result": base, "tool_outputs": {**state["tool_outputs"], "eda": outs},
