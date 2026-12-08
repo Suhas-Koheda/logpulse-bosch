@@ -165,7 +165,8 @@ def build_messages(entity, runs, templates, top_features, tree_branch, nearest_n
     system = (llm.SYSTEM_GUARD + "\n\n" + INSTRUCTIONS + "\n\n"
               "You are a tool-using incident advisor. Before answering, call inspect_prediction and inspect_event_sequence. "
               "Also call inspect_correlations and inspect_drift before writing the correlation reason or recommendation. "
-              "These are read-only evidence tools. Then return one JSON object matching this schema exactly:\n"
+              "After reviewing all four tool results, call submit_advisor_answer exactly once with the final answer fields. "
+              "Do not write a free-form final response. The submission will be checked against this schema:\n"
               + json.dumps(SCHEMA, ensure_ascii=False))
     msgs = [{"role": "system", "content": system},
             {"role": "user", "content": f"Analyze entity {entity['entity_id']}. Use the registered evidence tools, then explain the prediction, any correlation, and a safe next step."}]

@@ -74,8 +74,16 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         """Read the batch drift check and any reasons to distrust current model coverage."""
         return llm.untrusted(json.dumps(drift or {}, ensure_ascii=False, default=str), "drift_context")
 
-    tools = [inspect_prediction, inspect_event_sequence, inspect_correlations, inspect_drift]
-    tool_node = ToolNode(tools)
+    @tool
+    def submit_advisor_answer(verdict: str, explanation: str, cited_event_ids: list[str],
+                              correlation_reason: str, recommended_action: str, recommendation_reason: str,
+                              recommendation_confidence: float, expected_impact: str) -> str:
+        """Submit the final evidence-grounded answer after inspecting all four evidence tools."""
+        return "Final answer received for schema validation."
+
+    evidence_tools = [inspect_prediction, inspect_event_sequence, inspect_correlations, inspect_drift]
+    tools = evidence_tools + [submit_advisor_answer]
+    tool_node = ToolNode(evidence_tools)
     try:
         if cfg["provider"] == "groq":
             from langchain_groq import ChatGroq
@@ -87,7 +95,7 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
                                temperature=0, max_tokens=2200).bind_tools(tools)
         else:
             raise llm.LLMUnavailable(f"unsupported advisor provider: {cfg['provider']}")
-    except (ImportError, Exception) as exc:
+    except Exception as exc:
         if progress:
             progress(f"LLM provider {cfg['provider']} setup failed ({type(exc).__name__})")
         if _provider_index + 1 < len(providers):
@@ -105,7 +113,10 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
 
     def tool_or_validate(state: AdvisorState):
         last = state["messages"][-1]
-        return "tools" if getattr(last, "tool_calls", None) else "validate"
+        calls = getattr(last, "tool_calls", None) or []
+        if any(call.get("name") == "submit_advisor_answer" for call in calls):
+            return "validate"
+        return "tools" if calls else "validate"
 
     def run_tools(state: AdvisorState):
         result = tool_node.invoke(state)
@@ -128,9 +139,13 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         missing = sorted(required - called)
         if missing:
             return {"result": None, "validation_error": "required evidence tools were not called: " + ", ".join(missing)}
+        final_calls = [call for call in (getattr(state["messages"][-1], "tool_calls", None) or [])
+                       if call.get("name") == "submit_advisor_answer"]
         text = _content(state["messages"][-1])
         try:
-            value = llm._parse_json_text(text)
+            value = final_calls[-1].get("args") if final_calls else llm._parse_json_text(text)
+            if not isinstance(value, dict):
+                raise ValueError("final answer tool did not provide an object")
             errors = llm.validate(value, schema)
             if not errors:
                 if progress:
@@ -139,6 +154,8 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
             error = "; ".join(errors[:5])
         except (ValueError, TypeError) as exc:
             error = f"invalid JSON: {type(exc).__name__}"
+        if progress:
+            progress(f"LangGraph advisor output validation failed: {error[:500]}")
         return {"result": None, "validation_error": error}
 
     def validate_or_repair(state: AdvisorState):

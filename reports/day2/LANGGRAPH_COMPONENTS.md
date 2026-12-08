@@ -24,7 +24,7 @@ Edges: `START → advisor`; tool calls route `advisor → tools → advisor`; a 
 
 ## Registered tools
 
-All tools are defined in `run_advisor_graph` and receive query-scoped data passed by the application. They have no shell, filesystem, database mutation, training, or remediation capability.
+The four evidence tools are defined in `run_advisor_graph`; `submit_advisor_answer` is a schema-shaped final response tool, not an action tool. They receive only query-scoped context passed by the application. No tool can run shell commands, read arbitrary files, mutate a database, train a model, or perform remediation.
 
 | Tool | Read-only input | What the model uses it for |
 |---|---|---|
@@ -32,6 +32,7 @@ All tools are defined in `run_advisor_graph` and receive query-scoped data passe
 | `inspect_event_sequence` | Selected entity's event sequence, descriptions, timestamps, and event IDs | Explain the observed log events in plain language and ground citations |
 | `inspect_correlations` | Candidate group, time/template evidence, confidence, and a bounded set of examples | Explain why entities were grouped and state uncertainty accurately |
 | `inspect_drift` | Query-batch drift summary and thresholds | Qualify the advice if the current data differs from training data |
+| `submit_advisor_answer` | The model's final structured fields | Submit the explanation, citations, correlation reason, and recommendation for schema validation |
 
 The tool node returns actual tool messages to the graph. The UI's **Agent activity** log records each selected tool, a bounded preview of each tool result (up to 1,800 characters), schema validation, provider fallback, and workflow completion. These are local in-memory job logs; credentials are not included. The preview is deliberately bounded to keep the page readable.
 
