@@ -113,3 +113,132 @@ No onboarding, full-data processing, or test suite was run to prepare this
 write-up. The 8054 screen's shown log reaches contract-table construction; it
 does not yet establish whether labels pass or whether feature-selection EDA will
 run for this dataset.
+
+## Full product flow
+
+There are two user journeys: preparing a new source and analyzing a source that
+already has a frozen bundle. They share profiles and canonical tables, but
+analysis never silently starts onboarding.
+
+### A. New source: directory to approved profile
+
+1. The user gives a file or directory in **New log format**.
+2. If given a directory, the file-inspector agent can call
+   `shell_ls_directory` to list child names/types/sizes and
+   `shell_read_context_file` to inspect bounded companion metadata (for example
+   CSV headers or documentation). Raw `.log` and `.txt` contents are blocked
+   from these file-selection tools. It submits a choice via
+   `submit_file_choice`.
+3. The profile-drafting LLM receives bounded samples from the chosen log and
+   relevant companion context as untrusted data. It drafts declarative parsing
+   fields: line regex, named groups, timestamp format, entity grouping/key,
+   masks, and optional label source.
+4. Deterministic validation parses a bounded sample and checks timestamps,
+   entity keys, ordering, and template coverage. The draft remains a draft for
+   human review; it is not executable model-written parser code.
+5. The user approves/edits the profile and starts **Onboard / bundle**.
+
+### B. Onboard: approved profile to frozen bundle
+
+```mermaid
+flowchart TD
+  A[Approved profile + raw log] --> B[Training node: validate inputs]
+  B --> C[Fingerprint input/profile versions]
+  C -->|matching frozen bundle| R[Reuse bundle; no training]
+  C -->|new/forced onboarding| D[Parse lines using profile]
+  D --> E[Mask variable values; mine templates from training period]
+  E --> F[Write canonical Parquet tables and quality/reject report]
+  F --> G[Load labels separately; check positive counts by split]
+  G -->|too few positives or parse guard fails| X[Stop and report reason]
+  G -->|passes| H[Build point-in-time candidate feature matrices]
+  H --> I[EDA selects columns from training rows only]
+  I --> J[Fit horizon and full-trace models]
+  J --> K[Calibrate, choose validation threshold, build readable tree]
+  K --> L[Score test once; save metrics and drift reference]
+  L --> M[Freeze bundle with manifest and hashes]
+```
+
+The fingerprint is a cache/version key (raw path, size, modification time,
+parser version, feature version, profile hash). It is not a successful-ingestion
+or model-ready flag. Contract building has a parse-rate guard; labels have a
+minimum-positive-count guard. Either may stop before feature EDA. A successful
+bundle is stored under `bundles/<dataset>/<fingerprint>/` and includes the
+profile, templates, feature specifications, selected feature columns, models,
+calibrators, trees, metrics, and manifest. Query-time prediction only loads this
+bundle.
+
+### C. Analyze: request to evidence-backed result
+
+1. **Input.** The UI sends either entity IDs/time range or a pasted group of
+   lines. Pasted lines are parsed with the selected approved profile to find
+   entity IDs. The existing query path scores entities that are present in the
+   canonical dataset; pasted text is not appended to canonical tables and does
+   not by itself create a newly trained model.
+2. **Prediction.** The Prediction Agent loads the frozen bundle, builds the
+   applicable point-in-time feature rows, scores each configured horizon and
+   full trace, applies calibration/risk thresholds, and attaches feature
+   contributions and a readable tree branch. It also runs a drift check. It
+   never trains.
+3. **Correlation.** The Correlation Agent receives scored entities plus nearby
+   canonical entity/event evidence. Deterministic pair matching uses the
+   configured time window and shared uncommon templates to produce candidate
+   groups, links, and a confidence heuristic. This is association evidence,
+   not causal proof. It does not alter model probabilities.
+4. **Optional LLM explanation.** If enabled, the advisor graph receives bounded
+   snapshots from the prediction, event-sequence, correlation, and drift
+   context tools. The model calls required tools and submits structured output.
+   The UI shows tool names, bounded tool output previews, and whether output
+   passed schema validation.
+5. **Recommendation.** The Recommendation Agent uses the model evidence,
+   correlation evidence, and drift to produce a cautious action, reason,
+   confidence, and qualitative expected impact. The UI labels LLM output versus
+   deterministic fallback. The advisor has no write, training, remediation, or
+   arbitrary shell tools.
+6. **Display.** The analysis page shows risk-count summaries, ranked entities,
+   plain-language explanation, correlation rationale, recommendation, raw
+   evidence/citations, and expandable technical details (features/tree path).
+   Disabling the LLM leaves numeric scores unchanged and shows the tree and
+   deterministic correlation/recommendation reasons.
+
+### Graph routing and agent boundaries
+
+`logpulse/agents/workflow_graph.py` compiles the top-level LangGraph. It routes
+`action="eda"` to the descriptive EDA node, `action="onboard"` directly to the
+training node, and `action="analysis"` to prediction → correlation →
+recommendation. The EDA node does not precede onboarding in this implementation.
+Training runs the EDA feature-selection tool internally after candidate
+features are built. Role-scoped LangChain `@tool`s expose calculations/context
+to the LLM; `ToolRegistry` Python tools implement deterministic operations.
+They are two connected but distinct tool layers.
+
+In the interactive analysis path, `run_query` performs model scoring, evidence
+attachment, drift, and deterministic correlation/recommendation setup. The
+LangGraph workflow then provides the specialist LLM interpretation over those
+results. Exact tool registration and routing can be inspected in
+`logpulse/agents/workflow_graph.py`, `logpulse/agents/day2.py`, and
+`logpulse/agents/tool_registry.py`.
+
+## Failure and fallback behavior
+
+| Failure point | Expected result |
+| --- | --- |
+| Raw path missing or points to a directory | Input validation stops before contract building; fix the profile path. |
+| Profile regex does not match enough lines | Contract build writes a bounded rejects report and stops at the parse-rate guard. |
+| Contract tables absent for standalone EDA | EDA reports that the dataset must be onboarded first. |
+| Label source missing/invalid or positives below minimum | Onboarding stops before model feature creation and records the label check. |
+| New/changed fingerprint | Rebuild canonical tables and proceed through onboarding; existing bundle may not be reused. |
+| No LLM key/provider or invalid LLM response | Deterministic pipeline result remains; analysis uses tree/rules fallback. |
+| Query asks for an entity not present in canonical data | It cannot be scored from the frozen dataset; onboard the source or query known entities. |
+
+## Quick explanation for a milestone demo
+
+“A profile describes how a log line is parsed and how events are grouped. The
+parser turns the source into canonical event, entity, and link tables. The
+training action then checks labels, builds point-in-time features, uses
+train-only EDA to remove constant/redundant columns, trains and calibrates
+horizon models, evaluates the held-out test split once, and freezes a
+fingerprinted bundle. For analysis, the prediction agent loads that bundle,
+correlation finds nearby entities with matching event patterns, and the
+optional LangGraph advisor calls evidence tools to explain the result and
+recommend a next step. Scores stay from the frozen model; the LLM supplies
+grounded prose and never executes remediation.”
