@@ -213,6 +213,25 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
         correlation_rows = _events_for(ds, context_ids, now_ts) if context_ids else pd.DataFrame()
     else:
         correlation_context, correlation_rows = pd.DataFrame(columns=["entity_id", "start_ts"]), pd.DataFrame()
+    # Prepare batch context before explanations: the LLM should reason over the prediction,
+    # correlations, and drift together, while leaving the frozen model probabilities unchanged.
+    wide = max(plan, key=lambda m: (m["offset"] is None, m["offset"] or 0))
+    ref_path = b["dir"] / "drift_reference.json"
+    ref = json.loads(ref_path.read_text()) if ref_path.exists() else None
+    if progress:
+        progress("checking batch drift")
+    out["drift"] = drift.check(ds, sel, _spec(b, wide["spec"]).template_freq, prof["drift_thresholds"], now_ts,
+                               int(prof.get("drift_min_events", 500)), ref=ref)
+    correlations, group_for = CorrelationAgent().run(
+        details, correlation_rows, context_entities=correlation_context.to_dict("records"))
+    by_group = {g["group_id"]: g for g in correlations}
+    for group in correlations:
+        shared = ", ".join(group.get("shared_templates", [])[:3]) or "similar event patterns"
+        group["reason"] = (f"{group['entity_count']} entities started within {group['time_window_s']} seconds and were linked "
+                           f"through pairwise matches on {shared}. This is a pattern association, not proof of one root cause.")
+        group["reason_source"] = "correlation rules (LLM explanation not requested or unavailable)"
+    for ent in details:
+        ent["correlation_group"] = group_for.get(ent["entity_id"])
     if progress:
         progress(f"attaching evidence for {len(detail_ids)} predictions and nearby events from {len(correlation_context)} entities")
     evs = detail_event_rows if (explain_ids and use_llm and llm.is_enabled()) else None
@@ -252,26 +271,21 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
             {"entity_id": ent["entity_id"], "start_ts": ent["start_ts"], "entity_type": out["entity_type"]}, e_rows, tpl_x,
             lead["top_features"], lead["tree_branch"], nn,
             {"model": ent["lead_model"], "probability": lead["probability"], "risk": lead["risk"]}, lead["reason"],
-            normal_example=normal_example)
+            normal_example=normal_example, correlation_context=by_group.get(ent["correlation_group"]),
+            drift_context=out["drift"])
+        rec_from_llm = ent["explanation"].get("recommendation")
+        if rec_from_llm:
+            ent["recommendation"] = rec_from_llm
         if progress:
             progress(f"explanation complete: {ent['entity_id']} ({ent['explanation']['source']})")
     out["entities"] = details
-    # drift check on the batch, against the training distribution of the widest feature spec
-    wide = max(plan, key=lambda m: (m["offset"] is None, m["offset"] or 0))
-    ref_path = b["dir"] / "drift_reference.json"
-    ref = json.loads(ref_path.read_text()) if ref_path.exists() else None
-    if progress:
-        progress("checking batch drift")
-    out["drift"] = drift.check(ds, sel, _spec(b, wide["spec"]).template_freq, prof["drift_thresholds"], now_ts,
-                               int(prof.get("drift_min_events", 500)), ref=ref)
-    correlations, group_for = CorrelationAgent().run(
-        details, correlation_rows, context_entities=correlation_context.to_dict("records"))
-    by_group = {g["group_id"]: g for g in correlations}
     for ent in details:
-        gid = group_for.get(ent["entity_id"])
-        ent["correlation_group"] = gid
+        gid = ent["correlation_group"]
         ent["recommendation"] = RecommendationAgent().run(
-            ent, by_group.get(gid), out["drift"])
+            ent, by_group.get(gid), out["drift"], ent["explanation"].get("recommendation"))
+        if gid and ent["explanation"].get("correlation_reason"):
+            by_group[gid]["reason"] = ent["explanation"]["correlation_reason"]
+            by_group[gid]["reason_source"] = "LLM using event, prediction, and correlation context"
     out["correlations"] = correlations
     out["agents"] = {"prediction": {"status": "complete", "entities": int(len(sel))},
                      "correlation": {"status": "complete", "groups": len(correlations),

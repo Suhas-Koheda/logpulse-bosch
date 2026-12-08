@@ -2,7 +2,15 @@
 from __future__ import annotations
 
 
-def recommend(entity: dict, correlation_group: dict | None = None, drift: dict | None = None) -> dict:
+def recommend(entity: dict, correlation_group: dict | None = None, drift: dict | None = None,
+              llm_recommendation: dict | None = None) -> dict:
+    if llm_recommendation:
+        return {"action": str(llm_recommendation["action"]),
+                "confidence": round(float(llm_recommendation["confidence"]), 2),
+                "confidence_basis": str(llm_recommendation["confidence_basis"]),
+                "expected_impact": str(llm_recommendation["expected_impact"]),
+                "evidence": llm_recommendation.get("evidence", []),
+                "source": "LLM recommendation using prediction, correlation, and drift context"}
     lead = entity["models"][entity["lead_model"]]
     risk = lead["risk"]
     probability = float(lead["probability"])

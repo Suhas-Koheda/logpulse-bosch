@@ -236,7 +236,7 @@ details.coll[open] summary{margin-bottom:8px}
   <label>show top N entities</label><input type="number" id="q-limit" value="5" min="1" max="20">
   <label class="check" id="q-llm-label"><input type="checkbox" id="q-llm" checked> Ask the LLM to explain this raw-log prediction</label>
   <button class="btn" id="q-run">Run analysis</button>
-  <p class="note">Loads the frozen bundle (never trains), scores every model and checks drift. With LLM on, the top N displayed predictions each get an evidence based explanation; with it off, inspect the decision tree branch.</p>
+  <p class="note">Loads the frozen bundle (never trains), scores every model and checks drift. With LLM on, each displayed prediction gets a plain-language explanation, an LLM reason for its correlation group, and a recommendation using model, correlation, and drift evidence. With it off or unavailable, the UI shows the decision-tree branch and rules-based recommendation.</p>
  </div>
  <div>
    <div class="out-head"><h2>Output</h2></div>
@@ -407,7 +407,7 @@ function renderQuery(r){
   const agents = r.agents ? `<div class="banner"><b>Agents:</b> prediction ${esc(r.agents.prediction.status)} · correlation ${r.agents.correlation.groups} group(s) · recommendation ${r.agents.recommendation.entities} row(s). EDA is in Model Card; model training is in Onboard.</div>` : '';
   const corr = (r.correlations || []).length ? `<details class="banner"><summary>${r.correlations.length} related incident group(s) · open to review</summary>${r.correlations.map(g => {
     const shown = g.entity_ids.slice(0,3).map(esc).join(' · ');
-    return `<div style="margin-top:8px"><b>${esc(g.group_id)}</b> · ${g.entity_count} entities · correlation confidence ${fmt(g.confidence,2)}<br><span class="note">${shown}${g.entity_count > 3 ? ` · +${g.entity_count-3} more` : ''}</span><details><summary>Why they were grouped</summary><span class="note">Within ${g.time_window_s}s and shared event patterns: ${g.shared_templates.map(esc).join(', ') || 'similar log events'}.</span></details></div>`;
+    return `<div style="margin-top:8px"><b>${esc(g.group_id)}</b> · ${g.entity_count} entities · correlation confidence ${fmt(g.confidence,2)}<br><span class="note">${shown}${g.entity_count > 3 ? ` · +${g.entity_count-3} more` : ''}</span><details><summary>Why they were grouped</summary><span class="note">${esc(g.reason || `Within ${g.time_window_s}s with shared event patterns: ${(g.shared_templates||[]).join(', ') || 'similar log events'}.`)} <br>Reason source: ${esc(g.reason_source || 'correlation rules')}.</span></details></div>`;
   }).join('')}</details>` : '';
   const rows = r.entities.map((e, i) => `<tr class="click" data-i="${i}"><td class="mono">${esc(e.entity_id)}</td><td class="mono">${new Date(e.start_ts*1000).toISOString().slice(0,19).replace('T',' ')}</td>` +
     models.map(m => { const x = e.models[m]; return x ? `<td class="n">${fmt(x.probability,2)} <span class="risk ${x.risk}">${x.risk}</span></td>` : '<td></td>'; }).join('') +
@@ -434,14 +434,16 @@ async function renderEntity(e){
   const x = e.explanation || {};
   const verdictText = {anomalous: 'the pattern looks unusual', normal: 'the pattern looks typical', uncertain: 'the evidence is unclear'}[x.verdict] || '';
   const rec = e.recommendation || {};
-  const recCard = `<div class="expl"><b>Recommended next action</b><p style="margin:6px 0">${esc(rec.action || 'No recommendation available.')}</p>
-    <div class="note">Confidence ${fmt(rec.confidence,2)} · ${esc(rec.confidence_basis || '')}</div>
+  const corrGroup = (lastQuery?.correlations || []).find(g => g.group_id === e.correlation_group);
+  const corrCard = corrGroup ? `<div class="expl"><b>Why these events are correlated</b><p style="margin:6px 0">${esc(corrGroup.reason || 'Shared event patterns occurred close in time.')}</p><div class="note">${esc(corrGroup.reason_source || 'Correlation rules')} · ${corrGroup.entity_count} related entities · shared templates ${(corrGroup.shared_templates||[]).map(esc).join(', ')}</div></div>` : '';
+  const recCard = `<div class="expl"><b>Recommended next action</b>${rec.source ? ` <span class="chip ${rec.source.startsWith('LLM') ? 'ok' : ''}">${esc(rec.source.startsWith('LLM') ? 'AI recommendation' : 'rules fallback')}</span>` : ''}<p style="margin:6px 0">${esc(rec.action || 'No recommendation available.')}</p>
+    <div class="note">Recommendation reasoning: ${esc(rec.confidence_basis || '')} · Evidence confidence ${fmt(rec.confidence,2)}</div>
     <p class="note"><b>Expected impact:</b> ${esc(rec.expected_impact || '')}</p>${rec.evidence && rec.evidence.length ? `<p class="note"><b>Evidence:</b> ${rec.evidence.map(esc).join('; ')}</p>` : ''}</div>`;
   const expl = x.source === 'tree' ? `<div class="expl template"><b>LLM off · decision tree output</b><p style="margin:6px 0">${esc(x.explanation)}</p></div>` : x.source === 'none' ? `<p class="note">${esc(x.note)}</p>` :
     `<div class="expl ${x.source === 'llm' ? '' : 'template'}"><b>${x.source === 'llm' ? 'Plain-language explanation' : 'Decision-tree result'}</b>${verdictText ? ` · <b>${verdictText}</b>` : ''}${x.note ? ` <span class="note">(${esc(x.note)})</span>` : ''}
       <p style="margin:6px 0">${esc(x.explanation)}</p>${(x.cited_event_ids||[]).length ? `<details><summary>Evidence references (${x.cited_event_ids.length})</summary>${x.cited_event_ids.map(c => `<span class="pill">${esc(c)}</span>`).join(' ')}</details>` : ''}
       ${x.usage ? `<div class="note">${esc(JSON.stringify(x.usage))}</div>` : ''}</div>`;
-  box.innerHTML = `<h2 class="mono">${esc(e.entity_id)}</h2><p class="note">${esc(e.models[e.lead_model].risk)} risk · ${esc(e.lead_model)} model · ${esc(e.split)} split${e.correlation_group ? ` · ${esc(e.correlation_group)}` : ''}</p>${recCard}${expl}<details style="margin-top:12px"><summary>Technical model details</summary><div class="split2" style="margin-top:8px">${cards}</div></details><details style="margin-top:12px"><summary>Raw log evidence</summary><div id="q-log"><span class="spin"></span></div></details>`;
+  box.innerHTML = `<h2 class="mono">${esc(e.entity_id)}</h2><p class="note">${esc(e.models[e.lead_model].risk)} risk · ${esc(e.lead_model)} model · ${esc(e.split)} split${e.correlation_group ? ` · ${esc(e.correlation_group)}` : ''}</p>${corrCard}${recCard}${expl}<details style="margin-top:12px"><summary>Technical model details</summary><div class="split2" style="margin-top:8px">${cards}</div></details><details style="margin-top:12px"><summary>Raw log evidence</summary><div id="q-log"><span class="spin"></span></div></details>`;
   try {
     const r = await api(`/api/events?dataset=${encodeURIComponent(cur.dataset)}&entity=${encodeURIComponent(e.entity_id)}&limit=100`);
     const cited = new Set(x.cited_event_ids || []);

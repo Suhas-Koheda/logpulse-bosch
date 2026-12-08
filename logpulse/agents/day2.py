@@ -56,6 +56,6 @@ class CorrelationAgent:
 class RecommendationAgent:
     name = "recommendation"
 
-    def run(self, entity, correlation_group=None, drift=None):
+    def run(self, entity, correlation_group=None, drift=None, llm_recommendation=None):
         from logpulse.core.recommendation_agent import recommend
-        return recommend(entity, correlation_group, drift)
+        return recommend(entity, correlation_group, drift, llm_recommendation)

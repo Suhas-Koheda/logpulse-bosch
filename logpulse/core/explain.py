@@ -17,10 +17,16 @@ import json
 
 from . import llm
 
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["verdict", "explanation", "cited_event_ids"],
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["verdict", "explanation", "cited_event_ids",
+          "correlation_reason", "recommended_action", "recommendation_reason", "recommendation_confidence", "expected_impact"],
           "properties": {"verdict": {"type": "string", "enum": ["anomalous", "normal", "uncertain"]},
                          "explanation": {"type": "string", "minLength": 10},
-                         "cited_event_ids": {"type": "array", "items": {"type": "string"}}}}
+                         "cited_event_ids": {"type": "array", "items": {"type": "string"}},
+                         "correlation_reason": {"type": "string", "minLength": 8},
+                         "recommended_action": {"type": "string", "minLength": 8},
+                         "recommendation_reason": {"type": "string", "minLength": 8},
+                         "recommendation_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                         "expected_impact": {"type": "string", "minLength": 8}}}
 
 INSTRUCTIONS = (
     "You explain to an on-call operator how a monitoring model assessed one log entity (a group of related log events). "
@@ -30,7 +36,9 @@ INSTRUCTIONS = (
     "words. Describe what the log says happened, then what expected steps were missing or "
     "extra and why that matters. State plainly when the evidence is weak. Do not mention template IDs, feature names, model "
     "names, decision trees, probabilities, risk labels, or words like 'anomalous'; explain the actual event in ordinary words. "
-    "Do not invent causes. No recommendations or remediation steps; those are supplied separately. Cite 1-5 event ids that "
+    "Do not invent causes. Also explain the correlation evidence and provide a cautious next-step recommendation using the context. "
+    "Correlation is an association, not proof of a shared root cause. Recommendation confidence describes evidence strength, "
+    "not the model probability. Never suggest destructive action. Cite 1-5 event ids that "
     "show the key events; copy ids exactly as they appear in the EVENT SEQUENCE. verdict = your reading: 'anomalous', 'normal' or "
     "'uncertain'.")
 
@@ -104,7 +112,8 @@ def diff_vs_normal(entity_counts: dict, nearest_normal: dict | None) -> tuple[li
     return missing, extra
 
 
-def build_messages(entity, runs, templates, top_features, tree_branch, nearest_normal, model_info, normal_example=None):
+def build_messages(entity, runs, templates, top_features, tree_branch, nearest_normal, model_info, normal_example=None,
+                   correlation_context=None, drift_context=None):
     counts = {}
     for r in runs:
         counts[r["template_id"]] = counts.get(r["template_id"], 0) + r["count"]
@@ -131,12 +140,34 @@ def build_messages(entity, runs, templates, top_features, tree_branch, nearest_n
             f"TEMPLATE DESCRIPTIONS (only the templates involved):\n{tdesc}\n\n"
             f"TOP MODEL FEATURES:\n{feats}\n\n"
             f"DECISION-TREE BRANCH:\n" + "\n".join(tree_branch or ["(none)"]))
+    corr = "No correlation group was found for this entity."
+    if correlation_context:
+        corr_desc = "; ".join(f"{tid}: {_desc(templates, tid)}" for tid in correlation_context.get("shared_templates", []))
+        links = []
+        for pair in correlation_context.get("pair_evidence", [])[:8]:
+            pair_ids = " and ".join(pair.get("entities", []))
+            pair_shared = ", ".join(pair.get("shared_templates", []))
+            links.append(f"{pair_ids}: {pair.get('time_distance_s')}s apart; shared {pair_shared}")
+        corr = (f"Incident group {correlation_context.get('group_id')}: {correlation_context.get('entity_count')} related entities "
+                f"({correlation_context.get('predicted_count', 0)} scored predictions, {correlation_context.get('related_count', 0)} context entities), "
+                f"within {correlation_context.get('time_window_s')} seconds; heuristic confidence {correlation_context.get('confidence')}; "
+                f"shared templates: {corr_desc or ', '.join(correlation_context.get('shared_templates', []))}. "
+                f"Example pairwise links: {'; '.join(links) or 'none recorded'}. "
+                "This is pairwise pattern association and may connect entities transitively; do not claim every member shares every event.")
+    drift = "Drift context unavailable."
+    if drift_context:
+        drift = (f"{drift_context.get('events')} events; unseen-template share {drift_context.get('unseen_share')}; "
+                 f"template-mix divergence {drift_context.get('js_divergence')}; "
+                 f"re-onboarding recommended {drift_context.get('re_onboarding_recommended')}; "
+                 f"reasons: {'; '.join(drift_context.get('reasons', [])) or 'none'}.")
+    context = f"\n\nCORRELATION CONTEXT (association, not proof):\n{corr}\n\nDRIFT CONTEXT:\n{drift}"
     return [{"role": "system", "content": llm.SYSTEM_GUARD + "\n\n" + INSTRUCTIONS},
-            {"role": "user", "content": "Explain this entity.\n" + llm.untrusted(data, "entity_evidence")}]
+            {"role": "user", "content": "Explain this entity, explain the correlation (or say none), and recommend a cautious next step.\n"
+             + llm.untrusted(data + context, "entity_evidence_and_context")}]
 
 
 def explain_entity(entity, events, templates, top_features, tree_branch, nearest_normal, model_info, fallback_reason,
-                   normal_example=None, max_tokens=3000) -> dict:
+                   normal_example=None, correlation_context=None, drift_context=None, max_tokens=3000) -> dict:
     """Returns {source: 'llm'|'template', verdict, explanation, cited_event_ids, note?}.
     Never returns a probability or risk: the caller keeps the model's."""
     fb = {"source": "template", "verdict": None, "explanation": fallback_reason, "cited_event_ids": []}
@@ -144,7 +175,8 @@ def explain_entity(entity, events, templates, top_features, tree_branch, nearest
         return {**fb, "note": "LLM disabled"}
     runs = rle(events)
     valid = {e["event_id"] for e in events}
-    msgs = build_messages(entity, runs, templates, top_features, tree_branch, nearest_normal, model_info, normal_example)
+    msgs = build_messages(entity, runs, templates, top_features, tree_branch, nearest_normal, model_info,
+                          normal_example, correlation_context, drift_context)
     for attempt in (1, 2):
         try:
             out = llm.complete_json(msgs, SCHEMA, purpose="explanation", max_tokens=max_tokens)
@@ -153,7 +185,11 @@ def explain_entity(entity, events, templates, top_features, tree_branch, nearest
         bad = [i for i in out["cited_event_ids"] if i not in valid]
         if not bad and out["cited_event_ids"]:
             res = {"source": "llm", "verdict": out["verdict"], "explanation": out["explanation"],
-                   "cited_event_ids": out["cited_event_ids"]}
+                   "cited_event_ids": out["cited_event_ids"],
+                   "correlation_reason": out["correlation_reason"],
+                   "recommendation": {"action": out["recommended_action"], "confidence": out["recommendation_confidence"],
+                                      "confidence_basis": out["recommendation_reason"], "expected_impact": out["expected_impact"],
+                                      "evidence": [], "source": "LLM using model, correlation, and drift context"}}
             if attempt == 2:
                 res["note"] = "citations corrected on retry"
             return res
