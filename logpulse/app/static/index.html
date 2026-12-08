@@ -7,67 +7,210 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--panel:light-dark(#d5dbe0,#22272b);--soft:light-dark(#eef1f3,#1c2023);--ink:light-dark(#0b0c0d,#eef1f3);
---mut:light-dark(#4a535b,#a9b2ba);--rule:light-dark(#c3cad0,#343a40);--red:light-dark(#d81e12,#ff5c4d);--amber:light-dark(#b26b00,#ffb347);--green:light-dark(#0f7a55,#5fd3a5);
---code:light-dark(#f5f7f8,#0f1214);--blue:light-dark(#1f5fbf,#7fb0ff)}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,system-ui,sans-serif}
+/* ------------------------------------------------------------------ tokens */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fbfbfc,#111315);
+  --panel:light-dark(#ffffff,#1a1d20);
+  --soft:light-dark(#f1f3f5,#202428);
+  --ink:light-dark(#101418,#eef1f3);
+  --mut:light-dark(#5a6470,#9aa4ad);
+  --faint:light-dark(#8a94a0,#6b7680);
+  --rule:light-dark(#e3e7eb,#2c3238);
+  --rule-strong:light-dark(#c9d1d9,#3a424a);
+  --red:light-dark(#cf1f13,#ff5c4d);
+  --red-soft:light-dark(#fdeceb,#2a1614);
+  --amber:light-dark(#a05a00,#ffb347);
+  --amber-soft:light-dark(#fdf3e3,#2a2010);
+  --green:light-dark(#0a7a52,#5fd3a5);
+  --green-soft:light-dark(#e6f4ee,#0f241c);
+  --code:light-dark(#f5f6f8,#0b0d0f);
+  --blue:light-dark(#1f5fbf,#7fb0ff);
+  --blue-soft:light-dark(#eaf1fc,#12203a);
+  --shadow:0 1px 2px light-dark(#1014180a,#0000004d),0 4px 16px light-dark(#1014180a,#00000033);
+  --r-sm:6px;--r-md:10px;--r-lg:14px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:color-mix(in srgb,var(--blue) 30%,transparent)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--rule-strong);border-radius:99px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
-h1{font-size:20px}h2{font-size:18px;margin-bottom:8px}h3{font-size:15px;margin:12px 0 6px}
+h1{font-size:21px}h1 .mark{color:var(--red)}
+h2{font-size:17px;margin-bottom:4px}
+h3{font-size:14px;margin:14px 0 6px;color:var(--ink)}
+h3 .note{font-weight:400}
+p{margin:4px 0 10px}
 code,.mono{font-family:"JetBrains Mono",monospace;font-size:12.5px;overflow-wrap:anywhere}
-header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:var(--panel);position:sticky;top:0;z-index:5}
-header select{font:500 14px Inter,sans-serif;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px}
-.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);margin-right:4px}
-.chip.ok{border-color:var(--green);color:var(--green)}.chip.bad{border-color:var(--red);color:var(--red)}
-nav.tabs{display:flex;gap:4px;padding:8px 18px;border-bottom:1px solid var(--rule);overflow-x:auto;background:var(--bg);position:sticky;top:52px;z-index:4}
-nav.tabs a{flex:none;text-decoration:none;color:inherit;padding:7px 14px;border-radius:6px;font-weight:500}
-nav.tabs a.on{background:var(--ink);color:var(--bg)}nav.tabs a:not(.on):hover{background:var(--soft)}
-main{padding:16px 18px;max-width:1440px;margin:0 auto}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:4px}
+
+/* ------------------------------------------------------------------ header + nav */
+header{
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;
+  padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--rule);
+  position:sticky;top:0;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:10px;margin-right:4px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--red-soft);flex:none}
+.brand small{display:block;font-size:11px;color:var(--mut);font-weight:500;letter-spacing:.02em;margin-top:-1px}
+.ds-pick{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);font-weight:500}
+.ds-pick select{
+  font:500 14px Inter,sans-serif;padding:6px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:var(--r-sm);min-width:170px;
+}
+header select{font:500 14px Inter,sans-serif;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:var(--r-sm)}
+#status{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hlinks{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:13px;font-weight:500}
+.hlinks a{color:var(--mut)}.hlinks a:hover{color:var(--ink);text-decoration:none}
+
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--mut);margin-right:4px;white-space:nowrap}
+.chip.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--rule));color:var(--green);background:var(--green-soft)}
+.chip.bad{border-color:color-mix(in srgb,var(--red) 45%,var(--rule));color:var(--red);background:var(--red-soft)}
+.chip.mono{font-family:"JetBrains Mono",monospace;font-size:11px}
+
+nav.tabs{display:flex;gap:4px;padding:8px 22px;border-bottom:1px solid var(--rule);overflow-x:auto;background:var(--bg);position:sticky;top:57px;z-index:4}
+nav.tabs a{flex:none;text-decoration:none;color:var(--mut);padding:7px 14px;border-radius:var(--r-sm);font-weight:500;font-size:13.5px;border:1px solid transparent}
+nav.tabs a:hover{text-decoration:none}
+nav.tabs a.on{background:var(--ink);color:var(--bg)}
+nav.tabs a:not(.on):hover{background:var(--soft);color:var(--ink)}
+
+/* ------------------------------------------------------------------ layout */
+main{padding:20px 22px 48px;max-width:1440px;margin:0 auto}
 .view{display:none}.view.on{display:block}
-.io{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px}
+.view-head{margin-bottom:14px}.view-head h2{margin-bottom:2px}
+.io{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.io{grid-template-columns:1fr}}
-.card{border:1px solid var(--rule);background:var(--bg);padding:12px 14px;border-radius:8px}
-.inputs label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 3px}
-.inputs input[type=text],.inputs input[type=number],.inputs textarea,.inputs select{width:100%;font:13.5px "JetBrains Mono",monospace;padding:7px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
-.inputs textarea{min-height:90px;resize:vertical}
-.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
-.seg button{flex:1;border:0;padding:7px;background:var(--bg);color:var(--ink);cursor:pointer;font:500 13px Inter,sans-serif}
+.out-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.out-head h2{margin:0;flex:1}
+
+.card{border:1px solid var(--rule);background:var(--panel);padding:14px 16px;border-radius:var(--r-md);box-shadow:var(--shadow)}
+.card.flat{box-shadow:none;background:var(--bg)}
+.card+.card{margin-top:12px}
+.card h2{margin-bottom:8px}
+.section{margin-top:18px}
+
+/* ------------------------------------------------------------------ form */
+.inputs label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px;font-weight:500;letter-spacing:.01em}
+.inputs label:first-child{margin-top:2px}
+.inputs input[type=text],.inputs input[type=number],.inputs textarea,.inputs select{
+  width:100%;font:13px "JetBrains Mono",monospace;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);
+}
+.inputs input::placeholder,.inputs textarea::placeholder{color:var(--faint)}
+.inputs input[type=text]:focus,.inputs input[type=number]:focus,.inputs textarea:focus,.inputs select:focus{border-color:var(--blue)}
+.inputs textarea{min-height:90px;resize:vertical;line-height:1.5}
+.inputs label.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:500;font-size:12.5px;margin-top:12px;letter-spacing:0}
+.inputs label.check input{accent-color:var(--red);width:15px;height:15px;margin:0}
+.seg{display:flex;border:1px solid var(--rule);border-radius:var(--r-sm);overflow:hidden;background:var(--bg);margin-top:4px}
+.seg button{flex:1;border:0;padding:7px;background:var(--bg);color:var(--mut);cursor:pointer;font:500 13px Inter,sans-serif}
+.seg button+button{border-left:1px solid var(--rule)}
 .seg button.on{background:var(--ink);color:var(--bg)}
-.btn{font:600 14px Inter,sans-serif;padding:9px 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer;margin-top:12px}
-.btn.ghost{background:var(--bg);color:var(--ink)}.btn:disabled{opacity:.5;cursor:wait}
+.field-note{font-size:11.5px;color:var(--faint);margin:3px 0 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px;margin-bottom:12px}
-.kpi{border:1px solid var(--rule);border-radius:8px;padding:8px 10px}.kpi b{display:block;font:600 20px "Inter Tight",sans-serif}.kpi span{font-size:12px;color:var(--mut)}
-.banner{border-radius:8px;padding:8px 12px;margin-bottom:12px;border:1px solid var(--rule);background:var(--soft)}
-.banner.warn{border-color:var(--amber)}.banner.err{border-color:var(--red);color:var(--red)}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--bg)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tbody tr.click{cursor:pointer}tbody tr.click:hover,tbody tr.sel{background:var(--soft)}
-.scroll{overflow:auto}.tall{max-height:440px}
-.risk{display:inline-block;min-width:4.4em;text-align:center;font-size:12px;font-weight:600;padding:1px 6px;border-radius:5px;color:#fff}
-.risk.High{background:var(--red)}.risk.Medium{background:var(--amber)}.risk.Low{background:#6b7680}
-.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--red)}
+.row .btn{margin-top:0}
+
+.btn{font:600 13.5px Inter,sans-serif;padding:9px 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:var(--r-sm);cursor:pointer;margin-top:12px;transition:opacity .12s,background .12s}
+.btn:hover{opacity:.88}.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--rule-strong)}
+.btn.ghost:hover{background:var(--soft);opacity:1}
+.btn.sm{padding:5px 10px;font-size:12.5px;margin-top:0}
+
+/* ------------------------------------------------------------------ kpi + banner */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--rule);border-radius:var(--r-md);padding:10px 12px;background:var(--panel);box-shadow:var(--shadow);min-height:58px}
+.kpi b{display:block;font:600 20px "Inter Tight",sans-serif;margin-bottom:1px;overflow-wrap:anywhere}
+.kpi span{font-size:12px;color:var(--mut);display:block;line-height:1.4}
+.kpi .risk{margin-left:4px}
+.kpi.warn b{color:var(--amber)}.kpi.good b{color:var(--green)}
+
+.banner{border-radius:var(--r-md);padding:10px 14px;margin-bottom:12px;border:1px solid var(--rule);background:var(--soft);font-size:13.5px}
+.banner.warn{border-color:color-mix(in srgb,var(--amber) 55%,var(--rule));background:var(--amber-soft)}
+.banner.err{border-color:color-mix(in srgb,var(--red) 55%,var(--rule));background:var(--red-soft);color:var(--red)}
+.banner.ok{border-color:color-mix(in srgb,var(--green) 55%,var(--rule));background:var(--green-soft)}
+.banner .note{margin-top:4px;display:block}
+
+/* ------------------------------------------------------------------ tables */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;letter-spacing:.01em;position:sticky;top:0;background:var(--panel);z-index:1;white-space:nowrap}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.mono,.mono{overflow-wrap:anywhere}
+tbody tr.click{cursor:pointer}tbody tr.click:hover td,tbody tr.sel td{background:var(--blue-soft)}
+tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+.scroll{overflow:auto;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--panel);padding:0}
+.scroll table th{background:var(--panel)}
+.scroll table td,.scroll table th{padding:7px 10px}
+.tall{max-height:440px}
+.scroll.tall{margin-top:10px}
+
+/* ------------------------------------------------------------------ risk + bars */
+.risk{display:inline-block;min-width:4.4em;text-align:center;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;color:#fff;letter-spacing:.01em;vertical-align:1px}
+.risk.High{background:var(--red)}.risk.Medium{background:var(--amber);color:#1b1206}.risk.Low{background:#6b7680}
+@media (prefers-color-scheme:dark){.risk.Medium{color:#1b1206}.risk.Low{background:#4a545e}}
+
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:60px;margin-bottom:4px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:4px}
 .bar.neg i{background:var(--green)}
-.detail{margin-top:14px}
-.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
-.expl{border-left:4px solid var(--blue);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0}
-.expl.template{border-left-color:#6b7680}
-pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--rule);padding:10px;border-radius:6px;overflow:auto;max-height:420px;margin:6px 0}
-.log{font:12px/1.55 "JetBrains Mono",monospace}.log tr.cited td{background:color-mix(in srgb,var(--blue) 16%,transparent)}
-.note{color:var(--mut);font-size:12.5px}.err{color:var(--red)}
+
+/* ------------------------------------------------------------------ detail / explain */
+.detail{margin-top:16px}
+.detail>h2{margin-bottom:2px}
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px;margin-top:12px}
+.expl{border-left:4px solid var(--blue);padding:9px 13px;background:var(--blue-soft);border-radius:0 var(--r-md) var(--r-md) 0;margin-top:8px;font-size:13.5px}
+.expl.template{border-left-color:#6b7680;background:var(--soft)}
+.expl p{margin:6px 0}
+pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--rule);padding:10px;border-radius:var(--r-sm);overflow:auto;max-height:420px;margin:6px 0}
+
+.log{font:12px/1.55 "JetBrains Mono",monospace;font-size:12px}
+.log td{padding:5px 8px}
+.log tr.cited td{background:color-mix(in srgb,var(--blue) 14%,transparent)!important}
+
+/* ------------------------------------------------------------------ misc */
+.note{color:var(--mut);font-size:12.5px}.err{color:var(--red);font-size:13px}
+.empty{padding:26px 14px;text-align:center;color:var(--mut);border:1px dashed var(--rule-strong);border-radius:var(--r-md);margin:10px 0;font-size:13.5px;background:var(--panel)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
-.console{font:12px/1.5 "JetBrains Mono",monospace;background:#0f1214;color:#d7dde2;border-radius:6px;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap}
-.pill{display:inline-block;font:12px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--rule);border-radius:5px;padding:1px 6px;margin:2px 3px 2px 0}
+
+.console{font:12px/1.5 "JetBrains Mono",monospace;background:#0f1214;color:#d7dde2;border-radius:var(--r-sm);padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap;margin-top:10px;border:1px solid var(--rule)}
+.console::-webkit-scrollbar-thumb{background:#3a424a;border-color:#0f1214}
+
+.pill{display:inline-block;font:11.5px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--rule);border-radius:5px;padding:1px 6px;margin:2px 3px 2px 0;overflow-wrap:anywhere;max-width:100%}
+.pills{margin:4px 0}
+
+/* ------------------------------------------------------------------ parse cards */
+.lcard{border:1px solid var(--rule);background:var(--panel);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);font-size:13px}
+.lcard .raw{font-family:"JetBrains Mono",monospace;font-size:12px;background:var(--code);border:1px solid var(--rule);border-radius:var(--r-sm);padding:7px 9px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.lcard table{margin-top:8px}.lcard td:first-child{color:var(--mut);width:12em;font-size:12px;white-space:nowrap}
+.lcard td{border-bottom:1px solid var(--rule);padding:5px 8px}.lcard tr:last-child td{border-bottom:0}
+
+/* ------------------------------------------------------------------ onboard / model */
+.kv-note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.7}
+.kv-note code{background:var(--soft);padding:1px 5px;border-radius:4px}
+details.coll{border:1px solid var(--rule);border-radius:var(--r-md);padding:8px 12px;margin-top:12px;background:var(--panel)}
+details.coll summary{cursor:pointer;font-weight:600;font-size:13px}
+details.coll[open] summary{margin-bottom:8px}
+
+/* mobile */
+@media(max-width:640px){
+  header{padding:10px 14px}nav.tabs{padding:8px 14px}main{padding:14px}
+  .hlinks{margin-left:0;width:100%;justify-content:flex-start}
+  .io{gap:12px}.kpi b{font-size:17px}
+  th,td{padding:5px 7px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>LogPulse console</h1>
-  <label>dataset <select id="ds"></select></label>
+  <div class="brand"><span class="dot" aria-hidden="true"></span><div><h1>LogPulse<span class="mark">.</span></h1><small>predictive incident intelligence over system logs</small></div></div>
+  <span class="ds-pick"><label for="ds">dataset</label><select id="ds"></select></span>
   <span id="status"></span>
-  <a href="/how-templating-works.html" target="_blank" style="margin-left:auto;color:inherit">How templating works ↗</a>
-  <a href="/day1" target="_blank" style="color:inherit">Day 1 report ↗</a>
+  <nav class="hlinks" aria-label="related pages">
+    <a href="/how-templating-works.html" target="_blank">How templating works ↗</a>
+    <a href="/day1" target="_blank">Day 1 report ↗</a>
+  </nav>
 </header>
 <nav class="tabs">
   <a href="#analyze" data-v="analyze">1 · Analyze logs</a>
@@ -82,17 +225,23 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px s
 <div class="io">
  <div class="card inputs">
   <h2>Input</h2>
+  <label>analysis screen</label><div class="seg" id="q-screen"><button data-screen="raw">Predict a raw log</button><button data-screen="range" class="on">Analyze a time gap</button></div>
+  <div id="q-rawbox" style="display:none"><label>paste one log or a small related group</label><textarea id="q-raw-lines" placeholder="Paste raw log lines here…"></textarea><p class="note">The selected profile parses these lines, then scores their entity IDs. They must already exist in the onboarded data; for a new source, draft and approve its profile, then onboard it first.</p></div>
+  <label>query mode</label>
   <div class="seg" id="qmode"><button data-m="range" class="on">Time range</button><button data-m="entities">Entity IDs</button></div>
   <div id="q-range"><label>from (log time)</label><input type="text" id="q-from"><label>to</label><input type="text" id="q-to"></div>
   <div id="q-ent" style="display:none"><label>entity ids (comma or newline separated)</label><textarea id="q-ents"></textarea></div>
   <label>model</label><select id="q-model"></select>
-  <label>events seen so far up to (optional, "now")</label><input type="text" id="q-now" placeholder="YYYY-MM-DD HH:MM:SS">
-  <label>show top N entities</label><input type="number" id="q-limit" value="12" min="1" max="60">
-  <label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" id="q-llm" checked> LLM explanations for Medium / High</label>
+  <label>events seen so far up to <span style="font-weight:400">(optional, "now")</span></label><input type="text" id="q-now" placeholder="YYYY-MM-DD HH:MM:SS">
+  <label>show top N entities</label><input type="number" id="q-limit" value="5" min="1" max="20">
+  <label class="check" id="q-llm-label"><input type="checkbox" id="q-llm" checked> Ask the LLM to explain this raw-log prediction</label>
   <button class="btn" id="q-run">Run analysis</button>
-  <p class="note">Loads the frozen bundle (never trains), builds features from the events up to each entity's horizon, scores every model, explains risky entities and checks drift.</p>
+  <p class="note">Loads the frozen bundle (never trains), scores every model and checks drift. With LLM on, the top N displayed predictions each get an evidence based explanation; with it off, inspect the decision tree branch.</p>
  </div>
- <div><h2>Output</h2><div id="q-out"><p class="note">Choose a time range or entity ids and press <b>Run analysis</b>.</p></div></div>
+ <div>
+   <div class="out-head"><h2>Output</h2></div>
+   <div id="q-out"><div class="empty">Choose a time range or entity ids and press <b>Run analysis</b>.</div></div>
+ </div>
 </div>
 </section>
 
@@ -100,11 +249,15 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px s
 <div class="io">
  <div class="card inputs">
   <h2>Input: raw log lines</h2>
-  <textarea id="p-lines" style="min-height:240px"></textarea>
-  <div class="row"><button class="btn" id="p-run">Parse</button><button class="btn ghost" id="p-sample">Load sample lines</button></div>
+  <label>paste log lines</label>
+  <textarea id="p-lines" style="min-height:240px" placeholder="Paste one or more raw log lines…"></textarea>
+  <div class="row"><button class="btn" id="p-run" style="margin-top:10px">Parse</button><button class="btn ghost" id="p-sample" style="margin-top:10px">Load sample lines</button></div>
   <p class="note">Uses the selected dataset's profile (line regex, timestamp format, grouping) and its training-period templates. Edit a line to see a template turn <code>__unseen__</code> or a line get rejected.</p>
  </div>
- <div><h2>Output: what ingestion makes of each line</h2><div id="p-out"></div></div>
+ <div>
+   <div class="out-head"><h2>Output</h2><span class="note">what ingestion makes of each line</span></div>
+   <div id="p-out"><div class="empty">Paste lines and press <b>Parse</b>.</div></div>
+ </div>
 </div>
 </section>
 
@@ -112,29 +265,37 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px s
 <div class="io">
  <div class="card inputs">
   <h2>Input</h2>
-  <p class="note">Onboarding runs once per dataset: contract tables → templates → label check → features → models → calibration → tree → frozen bundle → test scored once.</p>
+  <label>dataset to onboard</label><select id="o-dataset"></select>
+  <p class="note"><b>Model Training Agent</b>: one-time onboarding builds contract tables, validates labels, fits/calibrates models, freezes a bundle, and scores test once. It reuses an unchanged bundle.</p>
   <button class="btn" id="o-run">Onboard (reuse if unchanged)</button>
   <button class="btn ghost" id="o-force">Force re-onboard (minutes)</button>
-  <div id="o-fp" class="note" style="margin-top:10px"></div>
+  <div id="o-fp" class="kv-note" style="margin-top:12px"></div>
  </div>
- <div><h2>Output</h2><div id="o-job"></div><div id="o-metrics"></div></div>
+ <div>
+   <div class="out-head"><h2>Output</h2></div>
+   <div id="o-job"></div><div id="o-metrics"></div>
+ </div>
 </div>
 </section>
 
-<section class="view" id="v-model"><div id="m-out"><p class="note">Loading…</p></div></section>
+<section class="view" id="v-model"><div id="m-out"><p class="note"><span class="spin"></span> Loading…</p></div></section>
 
 <section class="view" id="v-newformat">
 <div class="io">
  <div class="card inputs">
   <h2>Input: a log the system has never seen</h2>
   <label>raw file</label><select id="n-path"></select>
-  <label>or a custom path</label><input type="text" id="n-custom" placeholder="data/raw/…">
+  <label>or choose from a folder</label><div class="row"><input type="text" id="n-custom" placeholder="HDFS_v1 or path to a log file"><button class="btn ghost" id="n-browse" type="button">Browse</button></div>
+  <div id="n-browser" class="card" style="display:none;margin-top:8px"></div>
   <label>dataset name</label><input type="text" id="n-name" value="new_source">
   <label>label file (optional)</label><input type="text" id="n-labels" placeholder="path to labels, if any">
   <button class="btn" id="n-run">Draft a profile with the LLM</button>
-  <p class="note">The LLM sees ~200 sample lines (as untrusted data) and drafts the parsing rules once. The draft is then checked deterministically on ~5,000 lines: parse rate, timestamps, entity keys, template count. Parsing itself never uses the LLM.</p>
+  <p class="note">Give a dataset folder or a log file. For a folder, the file selection agent lists its contents, chooses the raw log and relevant context files (such as README and label CSV), then samples them. It sends about 200 log lines and bounded context to the drafting LLM; deterministic checks inspect about 5,000 log lines. Labels stay in the label source and never become prediction features.</p>
  </div>
- <div><h2>Output</h2><div id="n-out"></div></div>
+ <div>
+   <div class="out-head"><h2>Output</h2></div>
+   <div id="n-out"><div class="empty">Pick a raw log file and press <b>Draft a profile with the LLM</b>.</div></div>
+ </div>
 </div>
 </section>
 </main>
@@ -144,7 +305,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px s
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (x, d=3) => (x === null || x === undefined || Number.isNaN(x)) ? '–' : (typeof x === 'number' ? x.toFixed(d) : esc(x));
-let DS = [], cur = null, qmode = 'range', lastQuery = null;
+let DS = [], ALL_DS = [], cur = null, qmode = 'range', qscreen = 'range', lastQuery = null;
 
 async function api(path, body){
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)} : {});
@@ -165,6 +326,7 @@ window.addEventListener('hashchange', view);
 
 function setStatus(){
   const d = cur; if (!d) return;
+  $('#q-run').disabled = !d.bundle;
   $('#status').innerHTML = d.bundle
     ? `<span class="chip ok">bundle ready</span><span class="chip">${esc(d.mode)} · ${esc(d.entity_type)}</span><span class="chip mono">fp ${esc(d.fingerprint)}</span><span class="chip">${d.models.length} models</span>`
     : `<span class="chip bad">no bundle: onboard first</span>${d.error ? `<span class="chip bad">${esc(d.error)}</span>` : ''}`;
@@ -174,29 +336,65 @@ function setStatus(){
 
 async function init(){
   const r = await api('/api/datasets');
-  DS = r.datasets;
-  $('#ds').innerHTML = DS.map(d => `<option value="${esc(d.dataset)}">${esc(d.dataset)}${d.bundle ? '' : ' (not onboarded)'}</option>`).join('');
+  ALL_DS = r.datasets;
+  DS = ALL_DS.filter(d => d.bundle || d.dataset === 'bgl' || d.dataset === 'hdfs_v1');
+  $('#ds').innerHTML = DS.length ? DS.map(d => `<option value="${esc(d.dataset)}">${esc(d.dataset)}${d.bundle ? '' : ' · onboarding'}</option>`).join('') : '<option value="">No onboarded datasets</option>';
+  $('#o-dataset').innerHTML = ALL_DS.filter(d => d.dataset !== 'bgl_nonalert').map(d => `<option value="${esc(d.dataset)}">${esc(d.dataset)}${d.bundle ? ' · ready' : ' · needs onboarding'}</option>`).join('');
   $('#n-path').innerHTML = r.draft_sources.map(s => `<option>${esc(s)}</option>`).join('');
-  cur = DS.find(d => d.bundle) || DS[0];
-  $('#ds').value = cur.dataset; setStatus(); view();
+  cur = DS.find(d => d.dataset === 'hdfs_v1') || DS.find(d => d.bundle) || DS[0] || null;
+  if (cur) { $('#ds').value = cur.dataset; setStatus(); }
+  else { $('#status').textContent = 'No onboarded datasets'; $('#q-run').disabled = true; }
+  const ob = ALL_DS.find(d => d.dataset === 'hdfs_v1') || ALL_DS.find(d => d.dataset === (cur && cur.dataset)) || ALL_DS.find(d => !d.bundle) || ALL_DS[0];
+  if (ob) { $('#o-dataset').value = ob.dataset; showFp(); }
+  view();
 }
-$('#ds').addEventListener('change', () => { cur = DS.find(d => d.dataset === $('#ds').value); setStatus(); $('#p-lines').value=''; $('#q-out').innerHTML=''; view(); });
+$('#ds').addEventListener('change', () => { cur = DS.find(d => d.dataset === $('#ds').value); if (!cur) return; setStatus(); $('#p-lines').value=''; $('#q-out').innerHTML=''; view(); });
 
 // ---------------- analyze
 $('#qmode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qmode = b.dataset.m;
   $('#qmode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   $('#q-range').style.display = qmode === 'range' ? '' : 'none'; $('#q-ent').style.display = qmode === 'entities' ? '' : 'none'; });
 
+$('#q-screen').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; qscreen=b.dataset.screen;
+  $('#q-screen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#q-rawbox').style.display=qscreen==='raw'?'':'none';
+  $('#q-range').style.display=qscreen==='range'&&qmode==='range'?'':'none';
+  $('#q-ent').style.display=qscreen==='range'&&qmode==='entities'?'':'none';
+  $('#qmode').style.display=qscreen==='range'?'':'none';
+  $('#q-llm-label').style.display=qscreen==='raw'?'':'none';
+});
+
 $('#q-run').addEventListener('click', async () => {
   const btn = $('#q-run'); btn.disabled = true;
-  const t0 = Date.now(); const tick = setInterval(() => { $('#q-out').innerHTML = `<p><span class="spin"></span> running the pipeline… ${((Date.now()-t0)/1000).toFixed(0)} s</p>`; }, 500);
   try {
-    const r = await api('/api/query', {dataset: cur.dataset, mode: qmode, from: $('#q-from').value, to: $('#q-to').value,
-      entities: $('#q-ents').value.replace(/\n/g, ','), model: $('#q-model').value, now: $('#q-now').value,
-      use_llm: $('#q-llm').checked, limit: +$('#q-limit').value});
-    lastQuery = r; renderQuery(r);
-  } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
-  clearInterval(tick); btn.disabled = false;
+    let body;
+    if (qscreen === 'raw') {
+      const parsed = await api('/api/parse', {dataset: cur.dataset, lines: $('#q-raw-lines').value});
+      const ids = [...new Set((parsed.rows||[]).flatMap(r => r.entities||[]))];
+      if (!ids.length) throw new Error('No entity ID was found in those lines. Check the selected profile or use the folder draft flow for a new format.');
+      body = {dataset:cur.dataset, mode:'entities', entities:ids.join(','), model:$('#q-model').value, now:$('#q-now').value,
+        use_llm:$('#q-llm').checked, limit:Math.min(5,ids.length)};
+    } else {
+      body = {dataset: cur.dataset, mode: qmode, from: $('#q-from').value, to: $('#q-to').value,
+        entities: $('#q-ents').value.replace(/\n/g, ','), model: $('#q-model').value, now: $('#q-now').value,
+        use_llm: false, limit: +$('#q-limit').value};
+    }
+    const job = await api('/api/query', body);
+    const started = Date.now();
+    const poll = async () => {
+      try {
+        const j = await api(`/api/jobs/${job.id}`);
+        if (j.status === 'running') {
+          $('#q-out').innerHTML = `<p><span class="spin"></span> prediction pipeline · ${((Date.now()-started)/1000).toFixed(0)} s</p><div class="console">${esc((j.log||[]).join('\n') || 'Starting prediction agent…')}</div>`;
+          setTimeout(poll, 700); return;
+        }
+        if (j.status !== 'done') throw new Error((j.log||[]).join('\n') || 'Prediction job failed');
+        lastQuery = j.result; renderQuery(j.result);
+      } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+      btn.disabled = false;
+    };
+    poll();
+  } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; btn.disabled = false; }
 });
 
 function renderQuery(r){
@@ -205,12 +403,17 @@ function renderQuery(r){
   const d = r.drift;
   const drift = d ? `<div class="banner ${d.re_onboarding_recommended ? 'warn' : ''}"><b>Drift check</b>: ${d.events.toLocaleString()} events · unseen-template share ${fmt(d.unseen_share)} · template-mix divergence ${fmt(d.js_divergence)} (threshold ${fmt(d.js_threshold_used ?? (d.thresholds||{}).js_divergence)}${d.js_threshold_source ? ', ' + esc(d.js_threshold_source) : ''}) → <b>${d.re_onboarding_recommended ? 're-onboarding recommended' : 'no drift'}</b>${(d.reasons||[]).length ? '<br><span class="note">' + d.reasons.map(esc).join('; ') + '</span>' : ''}</div>` : '';
   const u = r.llm_usage;
+  const agents = r.agents ? `<div class="banner"><b>Agents:</b> prediction ${esc(r.agents.prediction.status)} · correlation ${r.agents.correlation.groups} group(s) · recommendation ${r.agents.recommendation.entities} row(s). EDA is in Model Card; model training is in Onboard.</div>` : '';
+  const corr = (r.correlations || []).length ? `<details class="banner"><summary>${r.correlations.length} related incident group(s) · open to review</summary>${r.correlations.map(g => {
+    const shown = g.entity_ids.slice(0,3).map(esc).join(' · ');
+    return `<div style="margin-top:8px"><b>${esc(g.group_id)}</b> · ${g.entity_count} entities · correlation confidence ${fmt(g.confidence,2)}<br><span class="note">${shown}${g.entity_count > 3 ? ` · +${g.entity_count-3} more` : ''}</span><details><summary>Why they were grouped</summary><span class="note">Within ${g.time_window_s}s and shared event patterns: ${g.shared_templates.map(esc).join(', ') || 'similar log events'}.</span></details></div>`;
+  }).join('')}</details>` : '';
   const rows = r.entities.map((e, i) => `<tr class="click" data-i="${i}"><td class="mono">${esc(e.entity_id)}</td><td class="mono">${new Date(e.start_ts*1000).toISOString().slice(0,19).replace('T',' ')}</td>` +
     models.map(m => { const x = e.models[m]; return x ? `<td class="n">${fmt(x.probability,2)} <span class="risk ${x.risk}">${x.risk}</span></td>` : '<td></td>'; }).join('') +
-    `<td>${e.explanation && e.explanation.source === 'llm' ? '<span class="chip ok">LLM</span>' : (e.explanation && e.explanation.source === 'template' ? '<span class="chip">template</span>' : '')}</td></tr>`).join('');
+    `<td>${e.explanation && e.explanation.source === 'llm' ? '<span class="chip ok">LLM</span>' : (e.explanation && e.explanation.source === 'tree' ? '<span class="chip">decision tree</span>' : (e.explanation && e.explanation.source === 'template' ? '<span class="chip">fallback</span>' : ''))}</td></tr>`).join('');
   $('#q-out').innerHTML = `<div class="kpis"><div class="kpi"><b>${r.selected.toLocaleString()}</b><span>${esc(r.entity_type)} entities selected</span></div>
     <div class="kpi"><b>${fmt(r.seconds,1)} s</b><span>end to end · trained anything: <b>${r.trained_anything ? 'yes' : 'no'}</b></span></div>${sum}</div>${drift}
-    ${r.missing_ids && r.missing_ids.length ? `<div class="banner warn">unknown ids: ${r.missing_ids.map(esc).join(', ')}</div>` : ''}
+    ${agents}${r.missing_ids && r.missing_ids.length ? `<div class="banner warn">unknown ids: ${r.missing_ids.map(esc).join(', ')}</div>` : ''}${corr}
     <p class="note">Top ${r.entities.length} entities by risk. Click a row for the evidence.${u ? ` LLM so far: ${u.calls} calls, ${u.cache_hits} cache hits, ${(u.prompt_tokens + u.completion_tokens).toLocaleString()} tokens.` : ''}</p>
     <div class="scroll tall"><table><thead><tr><th>entity</th><th>start</th>${models.map(m => `<th class="n">${esc(m)}</th>`).join('')}<th>explanation</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="detail" id="q-detail"></div>`;
@@ -222,21 +425,26 @@ function renderQuery(r){
 async function renderEntity(e){
   const box = $('#q-detail');
   const maxc = Math.max(1e-9, ...Object.values(e.models).flatMap(m => m.top_features.map(f => Math.abs(f.contribution))));
-  const cards = Object.entries(e.models).map(([name, m]) => `<div class="card"><h3>${esc(name)} <span class="risk ${m.risk}">${m.risk}</span> <span class="note">p = ${fmt(m.probability,3)}</span></h3>
+  const cards = Object.entries(e.models).map(([name, m]) => `<details class="card"><summary>${esc(name)} score · ${esc(m.risk)} risk · ${fmt(m.probability,2)}</summary>
      <table><thead><tr><th>top features</th><th class="n">value</th><th>pushes</th></tr></thead><tbody>${m.top_features.map(f => `<tr><td><code>${esc(f.feature)}</code><div class="note">${esc(f.phrase || '')}</div></td><td class="n">${fmt(f.value,2)}</td>
        <td><div class="bar ${f.contribution < 0 ? 'neg' : ''}"><i style="width:${(100*Math.abs(f.contribution)/maxc).toFixed(0)}%"></i></div><span class="note">${f.contribution > 0 ? '↑ risk' : '↓ risk'} ${fmt(f.contribution,2)}</span></td></tr>`).join('')}</tbody></table>
      <h3>Decision-tree branch</h3><div>${m.tree_branch.map(s => `<span class="pill">${esc(s)}</span>`).join(' → ')}</div>
-     <p class="note" style="margin-top:6px">${esc(m.reason)}</p></div>`).join('');
+     <p class="note" style="margin-top:6px">${esc(m.reason)}</p></details>`).join('');
   const x = e.explanation || {};
-  const expl = x.source === 'none' ? `<p class="note">${esc(x.note)}</p>` :
-    `<div class="expl ${x.source === 'llm' ? '' : 'template'}"><b>${x.source === 'llm' ? 'LLM explanation' : 'Templated reason'}</b>${x.verdict ? ` · verdict: <b>${esc(x.verdict)}</b>` : ''}${x.note ? ` <span class="note">(${esc(x.note)})</span>` : ''}
-      <p style="margin:6px 0">${esc(x.explanation)}</p>${(x.cited_event_ids||[]).length ? '<div>cited: ' + x.cited_event_ids.map(c => `<span class="pill">${esc(c)}</span>`).join('') + '</div>' : ''}
+  const verdictText = {anomalous: 'the pattern looks unusual', normal: 'the pattern looks typical', uncertain: 'the evidence is unclear'}[x.verdict] || '';
+  const rec = e.recommendation || {};
+  const recCard = `<div class="expl"><b>Recommended next action</b><p style="margin:6px 0">${esc(rec.action || 'No recommendation available.')}</p>
+    <div class="note">Confidence ${fmt(rec.confidence,2)} · ${esc(rec.confidence_basis || '')}</div>
+    <p class="note"><b>Expected impact:</b> ${esc(rec.expected_impact || '')}</p>${rec.evidence && rec.evidence.length ? `<p class="note"><b>Evidence:</b> ${rec.evidence.map(esc).join('; ')}</p>` : ''}</div>`;
+  const expl = x.source === 'tree' ? `<div class="expl template"><b>LLM off · decision tree output</b><p style="margin:6px 0">${esc(x.explanation)}</p></div>` : x.source === 'none' ? `<p class="note">${esc(x.note)}</p>` :
+    `<div class="expl ${x.source === 'llm' ? '' : 'template'}"><b>${x.source === 'llm' ? 'Plain-language explanation' : 'Decision-tree result'}</b>${verdictText ? ` · <b>${verdictText}</b>` : ''}${x.note ? ` <span class="note">(${esc(x.note)})</span>` : ''}
+      <p style="margin:6px 0">${esc(x.explanation)}</p>${(x.cited_event_ids||[]).length ? `<details><summary>Evidence references (${x.cited_event_ids.length})</summary>${x.cited_event_ids.map(c => `<span class="pill">${esc(c)}</span>`).join(' ')}</details>` : ''}
       ${x.usage ? `<div class="note">${esc(JSON.stringify(x.usage))}</div>` : ''}</div>`;
-  box.innerHTML = `<h2 class="mono">${esc(e.entity_id)}</h2><p class="note">lead model <b>${esc(e.lead_model)}</b> · split ${esc(e.split)}</p>${expl}<div class="split2" style="margin-top:12px">${cards}</div><h3>The entity's log lines</h3><div id="q-log"><span class="spin"></span></div>`;
+  box.innerHTML = `<h2 class="mono">${esc(e.entity_id)}</h2><p class="note">${esc(e.models[e.lead_model].risk)} risk · ${esc(e.lead_model)} model · ${esc(e.split)} split${e.correlation_group ? ` · ${esc(e.correlation_group)}` : ''}</p>${recCard}${expl}<details style="margin-top:12px"><summary>Technical model details</summary><div class="split2" style="margin-top:8px">${cards}</div></details><details style="margin-top:12px"><summary>Raw log evidence</summary><div id="q-log"><span class="spin"></span></div></details>`;
   try {
-    const r = await api(`/api/events?dataset=${encodeURIComponent(cur.dataset)}&entity=${encodeURIComponent(e.entity_id)}`);
+    const r = await api(`/api/events?dataset=${encodeURIComponent(cur.dataset)}&entity=${encodeURIComponent(e.entity_id)}&limit=100`);
     const cited = new Set(x.cited_event_ids || []);
-    $('#q-log').innerHTML = `<div class="scroll tall"><table class="log"><thead><tr><th>time</th><th>template</th><th>level</th><th>line</th><th>event id</th></tr></thead><tbody>${r.events.map(v =>
+    $('#q-log').innerHTML = `<p class="note">${r.events.length} related log lines; cited evidence is highlighted.</p><div class="scroll tall"><table class="log"><thead><tr><th>time</th><th>event</th><th>level</th><th>message</th><th>reference</th></tr></thead><tbody>${r.events.map(v =>
       `<tr class="${cited.has(v.event_id) ? 'cited' : ''}" title="${esc(v.template_text + (v.description ? ' — ' + v.description : ''))}"><td>${esc(v.time)}</td><td>${esc(v.template_id)}</td><td>${esc(v.severity_raw)}</td><td>${esc(v.body)}</td><td>${esc(v.event_id)}</td></tr>`).join('')}</tbody></table></div>
       <p class="note">Hover a line for its template and plain-language description. Highlighted lines were cited by the explanation.</p>`;
   } catch (err) { $('#q-log').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
@@ -270,7 +478,7 @@ function metricsTable(d){
    d.models.map(m => `<tr><td><code>${esc(m.name)}</code></td><td class="note">${esc(m.meaning)}</td><td class="n">${fmt(m.val.precision)}</td><td class="n">${fmt(m.val.recall)}</td><td class="n">${fmt(m.val.f1)}</td><td class="n">${fmt(m.val.pr_auc)}</td>
      <td class="n">${fmt(m.test && m.test.precision)}</td><td class="n">${fmt(m.test && m.test.recall)}</td><td class="n">${fmt(m.test && m.test.f1)}</td><td class="n">${fmt(m.test && m.test.pr_auc)}</td><td class="n">${fmt(m.val_periods.f1_min,2)}–${fmt(m.val_periods.f1_max,2)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function showFp(){ $('#o-fp').innerHTML = `profile <code>${esc(cur.profile)}</code><br>raw <code>${esc(cur.raw_path)}</code><br>fingerprint <code>${esc(cur.fingerprint)}</code>`; $('#o-metrics').innerHTML = '<h3>Bundle metrics</h3>' + metricsTable(cur); }
+function showFp(){ const d = ALL_DS.find(x => x.dataset === $('#o-dataset').value) || cur; if (!d) return; $('#o-fp').innerHTML = `profile <code>${esc(d.profile)}</code><br>raw <code>${esc(d.raw_path)}</code><br>fingerprint <code>${esc(d.fingerprint || 'not built yet')}</code>`; $('#o-metrics').innerHTML = '<h3>Bundle metrics</h3>' + metricsTable(d); }
 async function runJob(path, body, box, done){
   let j = await api(path, body);
   const poll = async () => {
@@ -280,18 +488,26 @@ async function runJob(path, body, box, done){
   };
   poll();
 }
-$('#o-run').addEventListener('click', () => runJob('/api/onboard', {dataset: cur.dataset, force: false}, $('#o-job'), refresh));
-$('#o-force').addEventListener('click', () => { $('#o-job').innerHTML = '<p class="note">Re-onboarding rebuilds everything (HDFS ≈ 2–3 min, BGL longer)…</p>'; runJob('/api/onboard', {dataset: cur.dataset, force: true}, $('#o-job'), refresh); });
-async function refresh(){ const r = await api('/api/datasets'); DS = r.datasets; cur = DS.find(d => d.dataset === cur.dataset); setStatus(); showFp(); }
+$('#o-dataset').addEventListener('change', showFp);
+$('#o-run').addEventListener('click', () => runJob('/api/onboard', {dataset: $('#o-dataset').value, force: false}, $('#o-job'), refresh));
+$('#o-force').addEventListener('click', () => { $('#o-job').innerHTML = '<p class="note">Re-onboarding rebuilds everything (HDFS ≈ 2–3 min, BGL longer)…</p>'; runJob('/api/onboard', {dataset: $('#o-dataset').value, force: true}, $('#o-job'), refresh); });
+async function refresh(){ const r = await api('/api/datasets'); ALL_DS = r.datasets; DS = ALL_DS.filter(d => (d.bundle || d.dataset === 'bgl' || d.dataset === 'hdfs_v1') && d.dataset !== 'bgl_nonalert'); cur = DS.find(d => d.dataset === (cur && cur.dataset)) || DS.find(d => d.dataset === 'hdfs_v1') || DS[0] || null; $('#ds').innerHTML = DS.map(d => `<option value="${esc(d.dataset)}">${esc(d.dataset)}${d.bundle ? '' : ' · onboarding'}</option>`).join(''); if (cur) { $('#ds').value = cur.dataset; setStatus(); } $('#o-dataset').innerHTML = ALL_DS.filter(d => d.dataset !== 'bgl_nonalert').map(d => `<option value="${esc(d.dataset)}">${esc(d.dataset)}${d.bundle ? ' · ready' : ' · needs onboarding'}</option>`).join(''); showFp(); }
 
 // ---------------- model card
 async function loadModel(){
   const box = $('#m-out'); box.innerHTML = '<p><span class="spin"></span> loading…</p>';
   try {
     const m = await api(`/api/metrics?dataset=${encodeURIComponent(cur.dataset)}`);
-    if (!m.bundle) { box.innerHTML = '<div class="banner warn">No bundle for this dataset yet: onboard it first.</div>'; return; }
+    let eda = null; try { eda = await api(`/api/eda?dataset=${encodeURIComponent(cur.dataset)}`); } catch (_) {}
+    const edaPanel = eda ? `<h2>EDA Agent · ${esc(eda.dataset)}</h2><p class="note">Computed from existing canonical event/entity tables; raw logs and labels were not reread.</p><p class="note">Configured split cutoffs: train before ${esc(cur.split.train_end)} · validation before ${esc(cur.split.valid_end)} · remaining entities are test.</p>
+      <div class="kpis"><div class="kpi"><b>${eda.events.toLocaleString()}</b><span>events</span></div><div class="kpi"><b>${eda.templates.toLocaleString()}</b><span>distinct templates</span></div>
+      ${Object.entries(eda.entities_by_split).map(([k,v]) => `<div class="kpi"><b>${v.toLocaleString()}</b><span>${esc(k)} entities</span></div>`).join('')}</div>
+      <p class="note">Severity counts are descriptive only: ${esc(JSON.stringify(eda.severity_counts_descriptive_only))}</p>
+      <div class="scroll"><table><thead><tr><th>frequent template</th><th class="n">events</th></tr></thead><tbody>${eda.top_templates.map(t => `<tr><td><code>${esc(t.template_id)}</code></td><td class="n">${t.events.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const freezeFormula = `<details class="banner"><summary>How this frozen bundle is identified</summary><p>fingerprint = first 16 hex characters of SHA-256 over the sorted JSON of raw path, file size, modified time (ns), parser version, feature version, and profile content hash. Same fingerprint reuses the bundle; a change requires onboarding.</p><p>The bundle is frozen after chronological training/validation, calibration, and readable-tree creation. Test is scored once and never used to fit the model.</p></details>`;
+    if (!m.bundle) { box.innerHTML = `${edaPanel}${freezeFormula}<div class="banner warn">No frozen bundle for this dataset yet. Use the Onboard tab to train one.</div>`; return; }
     const fs = Object.entries(m.feature_stats || {}).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td class="n">${esc(v.offset_s ?? 'full')}</td><td class="n">${v.n_features}</td><td class="n">${v.vocab_size}</td><td>${Object.keys(v.clipped_workload_templates||{}).map(t => `<span class="pill">${esc(t)}</span>`).join('') || '–'}</td><td class="n">${fmt(v.gap_p999_s,0)}</td><td class="n">${v.normal_reference_vectors}</td><td class="n">${v.markov_transitions}</td></tr>`).join('');
-    box.innerHTML = `<h2>Model card: ${esc(m.dataset)}</h2><p class="note">bundle <code>${esc(m.bundle)}</code> · fingerprint parts ${esc(JSON.stringify(m.fingerprint_parts))}</p>
+    box.innerHTML = `${edaPanel}${freezeFormula}<h2>Model card: ${esc(m.dataset)}</h2><p class="note">bundle <code>${esc(m.bundle)}</code> · fingerprint parts ${esc(JSON.stringify(m.fingerprint_parts))}</p>
       <h3>Metrics</h3>${metricsTable(cur)}
       <div class="split2"><div><h3>Label check (positive entities per split)</h3><table><thead><tr><th>target</th><th class="n">train (known by cut-off)</th><th class="n">validation</th><th class="n">test</th></tr></thead><tbody>${(m.label_check||[]).map(r => `<tr><td>${esc(r.target)}</td><td class="n">${r.train_known_by_cutoff.toLocaleString()}</td><td class="n">${r.validation.toLocaleString()}</td><td class="n">${r.test.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>
       <div><h3>Drift reference (learned thresholds)</h3>${m.drift_reference ? `<table><thead><tr><th class="n">window</th><th class="n">events (median)</th><th class="n">JS p95</th><th class="n">JS p99</th></tr></thead><tbody>${m.drift_reference.rows.map(r => `<tr><td class="n">${r.duration_s} s</td><td class="n">${r.events_median.toLocaleString()}</td><td class="n">${fmt(r.js_p95)}</td><td class="n">${fmt(r.js_p99)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">not in this bundle (profile threshold used)</p>'}</div></div>
@@ -310,10 +526,40 @@ $('#n-run').addEventListener('click', () => {
   runJob('/api/draft', {path, dataset: $('#n-name').value.trim() || 'new_source', label_file: $('#n-labels').value.trim()}, $('#n-out'), j => {
     if (j.status !== 'done' || !j.result) return;
     const v = j.result.validation || {};
+    const prof = j.result.profile || {};
+    const canTrain = Boolean(prof.draft_meta && prof.draft_meta.onboardable_with_current_ingest);
     $('#n-out').insertAdjacentHTML('beforeend', `<div class="kpis" style="margin-top:12px">${[['parse rate', v.parse_rate], ['timestamps parsed', v.ts_rate], ['timestamps plausible', v.ts_plausible_rate], ['lines with an entity key', v.key_coverage]].map(([k, x]) => `<div class="kpi"><b>${x === undefined ? '–' : (100*x).toFixed(1) + '%'}</b><span>${k}</span></div>`).join('')}
       <div class="kpi"><b>${esc(v.drain_templates ?? '–')}</b><span>templates (Drain3 dry run)</span></div><div class="kpi"><b>${esc(v.revisions ?? 0)}</b><span>LLM revisions</span></div></div>
-      <p class="note">Saved to <code>${esc(j.result.path)}</code>, status: ${esc(j.result.profile && j.result.profile.status)}</p><pre>${esc(JSON.stringify(j.result.profile, null, 1))}</pre>`);
+      <p class="note">Saved to <code>${esc(j.result.path)}</code>, status: ${esc(prof.status)}. Selected context files: ${esc((v.selected_context_files || []).join(', ') || 'none')}.</p>
+      ${canTrain ? '<button type="button" class="btn" id="n-approve">Approve profile and add this dataset</button><p class="note">After approval, choose this dataset in Onboard / bundle to build its model, then use Analyze logs for predictions.</p>' : '<div class="banner warn">This draft needs a usable label source and human review before the supervised prediction model can be trained.</div>'}
+      <details><summary>Review generated profile</summary><pre>${esc(JSON.stringify(prof, null, 1))}</pre></details>`);
+    if (canTrain) $('#n-approve').addEventListener('click', async ev => {
+      const btn = ev.currentTarget; btn.disabled = true;
+      try {
+        const a = await api('/api/approve-profile', {dataset: prof.dataset});
+        $('#n-out').insertAdjacentHTML('afterbegin', `<div class="banner">${esc(a.profile)} approved. ${esc(a.next_step)}</div>`);
+        await refresh();
+      } catch (err) {
+        $('#n-out').insertAdjacentHTML('afterbegin', `<div class="banner err">${esc(err.message)}</div>`); btn.disabled = false;
+      }
+    });
   });
+});
+
+async function browseLogs(path='') {
+  const box = $('#n-browser'); box.style.display = ''; box.innerHTML = '<span class="spin"></span> opening folder…';
+  try {
+    const r = await api(`/api/browse?path=${encodeURIComponent(path)}`);
+    box.innerHTML = `<div class="row" style="justify-content:space-between"><b>Folder: <code>${esc(r.current || '.')}</code></b><div>${r.parent !== null ? `<button type="button" class="btn ghost" data-browse="${esc(r.parent)}">Up</button>` : ''} <button type="button" class="btn" data-folder="${esc(r.current || '')}">Use folder; let agent inspect</button></div></div>
+      <div class="scroll" style="max-height:220px;margin-top:8px">${r.entries.map(e => `<button type="button" class="btn ghost" data-${e.kind === 'directory' ? 'browse' : 'file'}="${esc(e.path)}" style="display:block;width:100%;text-align:left;margin:3px 0">${e.kind === 'directory' ? '📁' : '📄'} ${esc(e.name)}${e.bytes ? ` · ${(e.bytes/1048576).toFixed(1)} MB` : ''}</button>`).join('') || '<p class="note">No folders or supported log files here.</p>'}</div>`;
+  } catch (e) { box.innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+}
+$('#n-browse').addEventListener('click', () => browseLogs($('#n-custom').value.trim()));
+$('#n-browser').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.browse !== undefined) browseLogs(b.dataset.browse);
+  if (b.dataset.file !== undefined) { $('#n-custom').value = b.dataset.file; $('#n-browser').style.display = 'none'; }
+  if (b.dataset.folder !== undefined) { $('#n-custom').value = b.dataset.folder; $('#n-browser').style.display = 'none'; }
 });
 
 init().catch(e => { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; });

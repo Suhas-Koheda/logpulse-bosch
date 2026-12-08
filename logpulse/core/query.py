@@ -1,6 +1,4 @@
-"""Phase 2: a query arrives. Load the frozen bundle (never onboard, never train), build features from events seen
-so far, score with every model in the plan (or one), attach risk level, top features, tree branch and a templated
-reason; explain Medium/High entities with the LLM when available; run the drift check on the batch."""
+"""Prediction agent: query a frozen bundle, score entities and attach evidence without training."""
 from __future__ import annotations
 
 import json
@@ -12,6 +10,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from logpulse.agents.day2 import CorrelationAgent, RecommendationAgent
 from . import drift, explain, llm, profile as P, train as T
 from .onboard import find_bundle
 from .paths import canonical_dir
@@ -123,7 +122,7 @@ def _normal_example(ds, sel, X, spec, ref, risk_arr, now_ts, cache):
 
 
 def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None, model=None, now=None,
-              use_llm=True, limit=20) -> dict:
+              use_llm=True, limit=20, progress=None) -> dict:
     b = load_bundle(profile_path, raw_path)
     prof, ds = b["prof"], b["dataset"]
     ents = pd.read_parquet(canonical_dir(ds) / "entities.parquet")
@@ -139,6 +138,8 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
     else:
         raise ValueError("give --entities or --from/--to")
     sel = sel.sort_values(["start_ts", "entity_id"]).reset_index(drop=True)
+    if progress:
+        progress(f"selected {len(sel):,} entities; loading frozen bundle (no training)")
     now_ts = P.to_epoch(now) if now else None
     plan = [m for m in b["plan"] if model is None or m["name"] == model]
     if not plan:
@@ -152,11 +153,15 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
     feats = {}
     for m in plan:
         if m["spec"] not in feats:
+            if progress:
+                progress(f"building point-in-time features: {m['spec']}")
             spec = _spec(b, m["spec"])
             X, names, info = spec.build(ds, sel[["entity_id", "start_ts"]], now_ts=now_ts)
             feats[m["spec"]] = (X, names, spec)
     probs, risks = {}, {}
     for m in plan:
+        if progress:
+            progress(f"scoring with model {m['name']}")
         mod = _model(b, m["name"])
         X = feats[m["spec"]][0]
         p = mod["calibrator"].predict(mod["booster"].predict(X))
@@ -192,11 +197,25 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
         span = {m["name"]: (m["offset"] is None, m["offset"] or 0) for m in plan}
         lead = max(ent["models"], key=lambda k: (rank.get(ent["models"][k]["risk"], 0), span[k], ent["models"][k]["probability"]))
         ent["lead_model"] = lead
-        if ent["models"][lead]["risk"] in ("High", "Medium"):
+        # When requested, explain every displayed prediction, including Low-risk rows.
+        # `limit` bounds the detail set (and therefore the number of provider calls).
+        if use_llm:
             explain_ids.append(row.entity_id)
         details.append(ent)
-    # explanations (Medium/High only)
-    evs = _events_for(ds, explain_ids, now_ts) if (explain_ids and use_llm and llm.is_enabled()) else None
+    # Keep LLM prompts bounded to displayed predictions; correlate them against nearby entities from the whole log.
+    detail_ids = [e["entity_id"] for e in details]
+    detail_event_rows = _events_for(ds, detail_ids, now_ts) if detail_ids else pd.DataFrame()
+    if details:
+        context_lo = min(e["start_ts"] for e in details) - 600
+        context_hi = max(e["start_ts"] for e in details) + 600
+        correlation_context = ents[(ents.start_ts >= context_lo) & (ents.start_ts <= context_hi)][["entity_id", "start_ts"]]
+        context_ids = correlation_context.entity_id.tolist()
+        correlation_rows = _events_for(ds, context_ids, now_ts) if context_ids else pd.DataFrame()
+    else:
+        correlation_context, correlation_rows = pd.DataFrame(columns=["entity_id", "start_ts"]), pd.DataFrame()
+    if progress:
+        progress(f"attaching evidence for {len(detail_ids)} predictions and nearby events from {len(correlation_context)} entities")
+    evs = detail_event_rows if (explain_ids and use_llm and llm.is_enabled()) else None
     tpl_x = explain.with_descriptions(ds, b["templates"]) if evs is not None else b["templates"]
     lead_risk = {}
     for m in plan:
@@ -205,11 +224,17 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
     for ent in details:
         lead = ent["models"][ent["lead_model"]]
         if ent["entity_id"] not in explain_ids:
-            ent["explanation"] = {"source": "none", "note": "Low risk: no explanation requested"}
+            branch = " → ".join(lead.get("tree_branch", [])) or "No decision-tree branch available."
+            ent["explanation"] = {"source": "tree", "verdict": None, "explanation": branch,
+                                  "cited_event_ids": [], "note": "LLM explanations are off; showing the decision-tree branch."}
+            if progress:
+                progress(f"decision-tree explanation attached: {ent['entity_id']}")
             continue
         if evs is None:
-            note = "LLM disabled" if not llm.is_enabled() else "LLM not requested (--no-llm)"
+            note = "LLM disabled" if not llm.is_enabled() else "LLM explanation unavailable"
             ent["explanation"] = {"source": "template", "verdict": None, "explanation": lead["reason"], "cited_event_ids": [], "note": note}
+            if progress:
+                progress(f"template fallback attached: {ent['entity_id']}")
             continue
         mspec = [m for m in plan if m["name"] == ent["lead_model"]][0]
         X, _, spec = feats[mspec["spec"]]
@@ -228,13 +253,34 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
             lead["top_features"], lead["tree_branch"], nn,
             {"model": ent["lead_model"], "probability": lead["probability"], "risk": lead["risk"]}, lead["reason"],
             normal_example=normal_example)
+        if progress:
+            progress(f"explanation complete: {ent['entity_id']} ({ent['explanation']['source']})")
     out["entities"] = details
     # drift check on the batch, against the training distribution of the widest feature spec
     wide = max(plan, key=lambda m: (m["offset"] is None, m["offset"] or 0))
     ref_path = b["dir"] / "drift_reference.json"
     ref = json.loads(ref_path.read_text()) if ref_path.exists() else None
+    if progress:
+        progress("checking batch drift")
     out["drift"] = drift.check(ds, sel, _spec(b, wide["spec"]).template_freq, prof["drift_thresholds"], now_ts,
                                int(prof.get("drift_min_events", 500)), ref=ref)
+    correlations, group_for = CorrelationAgent().run(
+        details, correlation_rows, context_entities=correlation_context.to_dict("records"))
+    by_group = {g["group_id"]: g for g in correlations}
+    for ent in details:
+        gid = group_for.get(ent["entity_id"])
+        ent["correlation_group"] = gid
+        ent["recommendation"] = RecommendationAgent().run(
+            ent, by_group.get(gid), out["drift"])
+    out["correlations"] = correlations
+    out["agents"] = {"prediction": {"status": "complete", "entities": int(len(sel))},
+                     "correlation": {"status": "complete", "groups": len(correlations),
+                                     "scope": "displayed predictions plus related entities/events within ten minutes"},
+                     "recommendation": {"status": "complete", "entities": len(details)}}
+    if progress:
+        progress(f"correlation complete: {len(correlations)} incident group(s)")
+        progress(f"recommendations complete: {len(details)} prediction(s)")
+        progress("analysis complete")
     if llm.is_enabled():
         out["llm_usage"] = llm.usage_summary()
     return out

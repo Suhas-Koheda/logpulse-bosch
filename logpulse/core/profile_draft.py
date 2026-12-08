@@ -70,6 +70,13 @@ DRAFT_SCHEMA = {
             "positive_values": {"type": "array", "items": {"type": "string"}}, "note": STR_OR_NULL}},
         "notes": {"type": "string"}}}
 
+DIRECTORY_SCHEMA = {"type": "object", "additionalProperties": False,
+                    "required": ["log_file", "context_files", "label_file"],
+                    "properties": {"log_file": {"type": "string", "minLength": 1},
+                                   "context_files": {"type": "array", "maxItems": 4,
+                                                     "items": {"type": "string", "minLength": 1}},
+                                   "label_file": {"type": ["string", "null"]}}}
+
 INSTRUCTIONS = """You write the parsing profile for an unknown log format. Parsing will be done by deterministic code
 using your rules, so be exact. Fill this JSON:
 
@@ -99,7 +106,13 @@ label_source
   "line_field" if a captured field marks each line normal/abnormal (give field and the values meaning normal in
   negative_values); "file" only if a label file sample is supplied and is a CSV with a header (give key_column,
   label_column, positive_values); otherwise "TODO" with a note: labels are a human decision.
+Use supplied companion-file context to identify label files and entity identifiers, but never treat labels as features.
 notes: anything a human reviewer should check."""
+
+DIRECTORY_INSTRUCTIONS = ("You are choosing files for a log-profile drafting agent. From the supplied directory listing, "
+    "choose exactly one raw log file to parse. Then choose up to four small text/CSV/README/metadata files that help "
+    "identify the log format, entity keys, timestamps, or labels. Choose a label CSV only when its header/data clearly "
+    "contains labels. Return paths exactly as listed. Do not choose binary files or treat companion files as log input.")
 
 
 class DraftError(RuntimeError):
@@ -302,11 +315,14 @@ def diverse_subset(lines, n=LLM_LINES, head=LLM_HEAD):
     return out
 
 
-def _messages(sample, label_sample=None):
+def _messages(sample, label_sample=None, context_files=None):
     sub = diverse_subset(sample)
     user = "Sample lines from the log file (one per line):\n" + llm.untrusted("\n".join(l[:LLM_CHARS] for l in sub), "log_sample")
     if label_sample:
         user += "\n\nFirst lines of the label file supplied by the user:\n" + llm.untrusted("\n".join(label_sample), "label_file")
+    if context_files:
+        for name, content in context_files:
+            user += f"\n\nSelected companion file {name}:\n" + llm.untrusted(content, "companion_file")
     return [{"role": "system", "content": llm.SYSTEM_GUARD + "\n\n" + INSTRUCTIONS}, {"role": "user", "content": user}]
 
 
@@ -336,15 +352,55 @@ def draft_profile(raw_path, dataset, label_file=None, out=None, report_dir=None,
     raw_path = Path(raw_path)
     if not llm.is_enabled():
         raise DraftError("drafting a profile needs the LLM (set LLM_PROVIDER and the key in .env)")
+    context_files = []
+    directory_root = None
+    if raw_path.is_dir():
+        from logpulse.agents.file_inspector import FileInspector
+        directory_root = raw_path.resolve()
+        inspector = FileInspector(raw_path)
+        inventory = inspector.ls()
+        readable = [f for f in inventory if f["readable_text"]]
+        if not readable:
+            raise DraftError(f"no readable log or context files found in {raw_path}")
+        chooser_messages = [
+            {"role": "system", "content": llm.SYSTEM_GUARD + "\n\n" + DIRECTORY_INSTRUCTIONS},
+            {"role": "user", "content": "Choose files from this directory inventory.\n" +
+             llm.untrusted(json.dumps(readable, ensure_ascii=False), "directory_inventory")},
+        ]
+        choice = llm.complete_json(chooser_messages, DIRECTORY_SCHEMA, purpose="profile_file_selection", max_tokens=700)
+        allowed = {f["path"] for f in readable}
+        log_file = choice["log_file"]
+        selected_context = list(dict.fromkeys(choice["context_files"]))
+        if log_file not in allowed or Path(log_file).suffix.lower() not in {".log", ".txt"}:
+            raise DraftError("file-selection agent chose a log path that is not an available .log/.txt file")
+        if any(p not in allowed for p in selected_context):
+            raise DraftError("file-selection agent chose a context path outside the supplied directory listing")
+        label_name = choice.get("label_file")
+        if label_name is not None and label_name not in allowed:
+            raise DraftError("file-selection agent chose a label path outside the supplied directory listing")
+        if label_name and label_name not in selected_context:
+            selected_context.append(label_name)
+        for rel in selected_context:
+            context_files.append((rel, inspector.read_sample(rel)))
+        if label_file is None and label_name:
+            label_file = raw_path / label_name
+        log(f"directory agent selected log {log_file} and {len(selected_context)} context files")
+        raw_path = raw_path / log_file
     sample = sample_lines(raw_path, seed=seed)
     val_lines = sample_lines(raw_path, n_head=0, n_random=VALIDATE_LINES, seed=seed + 1)
     contig = contiguous_lines(raw_path)
     label_sample = None
-    if label_file:
+    if label_file and not context_files:
         with open(label_file, "r", errors="replace") as f:
             label_sample = [next(f, "").rstrip("\n") for _ in range(20)]
     calls = 0
-    draft = llm.complete_json(_messages(sample, label_sample), DRAFT_SCHEMA, purpose="profile_draft", max_tokens=LLM_MAX_TOKENS)
+    if context_files and label_file:
+        label_rel = Path(label_file).resolve().relative_to(directory_root).as_posix() if directory_root else Path(label_file).name
+        label_text = next((text for name, text in context_files if name == label_rel), None)
+        if label_text is not None:
+            label_sample = label_text.splitlines()[:20]
+    draft = llm.complete_json(_messages(sample, label_sample, context_files), DRAFT_SCHEMA,
+                              purpose="profile_draft", max_tokens=LLM_MAX_TOKENS)
     calls += 1
     prof = to_profile(draft, dataset)
     rep = validate(prof, val_lines, contig)
@@ -359,13 +415,20 @@ def draft_profile(raw_path, dataset, label_file=None, out=None, report_dir=None,
         revisions = 1
         if (rep2["parse_rate"], rep2["ts_plausible_rate"]) >= (rep["parse_rate"], rep["ts_plausible_rate"]):
             draft, prof, rep = draft2, prof2, rep2
+    root = Path(__file__).resolve().parents[2]
+    def portable(p):
+        p = Path(p).resolve()
+        try:
+            return str(p.relative_to(root))
+        except ValueError:
+            return str(p)
     if label_file and prof["label_source"].get("type") == "file":
-        prof["label_source"]["path"] = str(label_file)
+        prof["label_source"]["path"] = portable(label_file)
     no_year = bool(prof["line_format"]["timestamp"].get("default_year")) and not re.search(r"%[Yy]", prof["line_format"]["timestamp"]["format"]) \
         and prof["line_format"]["timestamp"]["format"] != "epoch"
     horizons = [5, 60, 600] if prof["grouping"]["mode"] == "session" else [int(prof["grouping"].get("window_s", 3600)), 6 * int(prof["grouping"].get("window_s", 3600))]
     result = {"dataset": dataset, "status": STATUS, "description": f"LLM-drafted profile for {raw_path.name}",
-              "default_raw_path": str(raw_path), **{k: prof[k] for k in ["line_format", "grouping", "masks", "label_source"]},
+              "default_raw_path": portable(raw_path), **{k: prof[k] for k in ["line_format", "grouping", "masks", "label_source"]},
               "split": _default_split(rep), "horizons_s": horizons, "lead_margin_s": 300,
               "draft_meta": {"model": os.environ.get("LLM_MODEL") or llm._config().get("model"), "llm_calls": calls,
                              "revisions": revisions, "grouping_rationale": draft["grouping"].get("rationale", ""),
@@ -375,7 +438,8 @@ def draft_profile(raw_path, dataset, label_file=None, out=None, report_dir=None,
                                                   "confirm or supply the label source", "set split cut-offs and horizons",
                                                   "remove the status field once approved"]}}
     rep_out = {k: v for k, v in rep.items() if not k.startswith("_")}
-    rep_out.update({"dataset": dataset, "raw_path": str(raw_path), "llm_calls": calls, "revisions": revisions,
+    rep_out.update({"dataset": dataset, "raw_path": portable(raw_path), "llm_calls": calls, "revisions": revisions,
+                    "selected_context_files": [name for name, _ in context_files],
                     "validated_on": f"{len(val_lines)} random lines + {len(contig)} contiguous lines"})
     out = Path(out) if out else Path("profiles/drafts") / f"{dataset}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

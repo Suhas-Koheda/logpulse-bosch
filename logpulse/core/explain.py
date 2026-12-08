@@ -1,4 +1,4 @@
-"""Explanations for Medium/High entities. The model decides; the LLM only explains, and never overrides it.
+"""Evidence grounded explanations for displayed predictions. The model decides; the LLM only explains, and never overrides it.
 
 Prompt contents (all log-derived text inside llm.untrusted()):
   * the entity's event sequence, run-length compressed, with event ids and time from entity start
@@ -23,16 +23,15 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["verdict
                          "cited_event_ids": {"type": "array", "items": {"type": "string"}}}}
 
 INSTRUCTIONS = (
-    "You explain to an on-call operator why a monitoring model flagged one log entity (a group of related log events). "
-    "The model's probability and risk level are final: never restate them as your own judgement and never change them.\n"
-    "Write 2-4 short plain-language sentences, using only the data provided:\n"
-    "1. What happened to this entity, in time order, described in words (use the template descriptions; do not quote "
-    "template ids or placeholder tokens such as <NUM>).\n"
-    "2. What differs from the normal sequence: name the steps that are missing or extra (see MISSING/EXTRA) and when the "
-    "sequence stopped or deviated (seconds after the entity started).\n"
-    "3. Why that is a sign of a problem, or say plainly that the evidence is weak if the difference is small.\n"
-    "No recommendations or remediation steps. Cite 1-5 event ids that show the key events; copy ids exactly as they appear "
-    "in the EVENT SEQUENCE (first or last id of a run). verdict = your reading of the evidence: 'anomalous', 'normal' or "
+    "You explain to an on-call operator how a monitoring model assessed one log entity (a group of related log events). "
+    "The model's probability and risk level are final: never restate them as your own judgement and never change them. "
+    "The entity may have High, Medium, or Low risk; explain the evidence proportionally and do not call a low-risk entity anomalous.\n"
+    "Write 2-3 short sentences for a non-technical reader. Use familiar words and explain unavoidable terms in ordinary "
+    "words. Describe what the log says happened, then what expected steps were missing or "
+    "extra and why that matters. State plainly when the evidence is weak. Do not mention template IDs, feature names, model "
+    "names, decision trees, probabilities, risk labels, or words like 'anomalous'; explain the actual event in ordinary words. "
+    "Do not invent causes. No recommendations or remediation steps; those are supplied separately. Cite 1-5 event ids that "
+    "show the key events; copy ids exactly as they appear in the EVENT SEQUENCE. verdict = your reading: 'anomalous', 'normal' or "
     "'uncertain'.")
 
 

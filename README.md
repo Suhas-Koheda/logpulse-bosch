@@ -93,3 +93,13 @@ The split is chronological, by block allocation time (E22). The cut-offs live in
 1. Write `logpulse/adapters/<name>.py` subclassing `Adapter`, which defines the parser, session template, confirmation template and node regexes.
 2. Register it in `adapters/__init__.py`.
 3. Add `[sources.<name>]` to the config.
+
+## Day 2 prototype
+
+The generic console now has named EDA, model-training, prediction, correlation, and recommendation agents. A new
+dataset folder can be browsed by the profile-drafting agent, which selects the raw log and relevant companion files;
+review and approve a labeled profile, onboard it once, then query its frozen model. The Analyze screen shows prediction
+scores, nearby event correlations, next actions, and live stage logs. See [the Milestone 3 demo guide](reports/day2/MILESTONE_3.md).
+
+The supervised predictor needs a usable label source for a new format. A log-only profile can be drafted and inspected,
+but it cannot train a supervised prediction model until labels are supplied.

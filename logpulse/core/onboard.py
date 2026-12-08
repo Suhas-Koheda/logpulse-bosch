@@ -101,6 +101,15 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
         q = contract.build(raw_path, prof, log=log)
         stamp.write_text(json.dumps({"fingerprint": fp, **parts, "build": q}, indent=1))
     else:
+        saved = json.loads(stamp.read_text()).get("build", {})
+        n_read, parsed = int(saved.get("lines_read", 0)), int(saved.get("parsed", 0))
+        parse_rate = parsed / max(1, n_read)
+        min_parse_rate = float(prof.get("min_parse_rate", 0.99))
+        if n_read and parse_rate < min_parse_rate:
+            raise OnboardingError(
+                f"cached contract parsed only {parsed:,}/{n_read:,} lines ({parse_rate:.1%}); "
+                f"minimum is {min_parse_rate:.1%}. The raw file does not match this profile or is corrupted. "
+                f"Replace the raw log and force re-onboard; inspect {cdir / 'rejects.tsv'} for examples.")
         log("contract tables up to date")
     # 2. labels and label check
     lab_info = labels.build_labels(prof)

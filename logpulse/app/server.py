@@ -87,16 +87,19 @@ def datasets():
 
 
 def query(body):
-    from logpulse.core.query import run_query
+    from logpulse.agents.day2 import PredictionAgent
     prof_path = _profiles()[body["dataset"]]
-    t0 = time.time()
-    r = run_query(prof_path, entities=body.get("entities") if body.get("mode") == "entities" else None,
-                  t_from=body.get("from") if body.get("mode") != "entities" else None,
-                  t_to=body.get("to") if body.get("mode") != "entities" else None,
-                  model=body.get("model") or None, now=body.get("now") or None,
-                  use_llm=bool(body.get("use_llm")), limit=int(body.get("limit") or 15))
-    r["seconds"] = round(time.time() - t0, 1)
-    return r
+    def run(log):
+        t0 = time.time()
+        r = PredictionAgent().run(prof_path,
+            entities=body.get("entities") if body.get("mode") == "entities" else None,
+            t_from=body.get("from") if body.get("mode") != "entities" else None,
+            t_to=body.get("to") if body.get("mode") != "entities" else None,
+            model=body.get("model") or None, now=body.get("now") or None,
+            use_llm=bool(body.get("use_llm")), limit=int(body.get("limit") or 15), progress=log)
+        r["seconds"] = round(time.time() - t0, 1)
+        return r
+    return start_job("query", run)
 
 
 def events(dataset, entity, limit=300):
@@ -164,6 +167,31 @@ def sample_lines(dataset, n=8):
     return lines
 
 
+def browse_path(raw_path=""):
+    p = Path(raw_path) if raw_path else ROOT
+    p = p if p.is_absolute() else ROOT / p
+    p = p.resolve()
+    try:
+        p.relative_to(ROOT.resolve())
+    except ValueError:
+        raise ValueError("browse paths must stay inside the project folder")
+    if not p.exists():
+        raise FileNotFoundError(f"path not found: {p}")
+    if p.is_file():
+        p = p.parent
+    entries = []
+    for child in sorted(p.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower())):
+        if child.name.startswith("."):
+            continue
+        if child.is_dir():
+            entries.append({"name": child.name, "path": str(child.relative_to(ROOT)), "kind": "directory"})
+        elif child.suffix.lower() in {".log", ".txt", ".csv"}:
+            entries.append({"name": child.name, "path": str(child.relative_to(ROOT)), "kind": "file",
+                            "bytes": child.stat().st_size})
+    parent = str(p.parent.relative_to(ROOT)) if p != ROOT else None
+    return {"current": str(p.relative_to(ROOT)), "parent": parent, "entries": entries}
+
+
 def metrics(dataset):
     from logpulse.core import profile as P
     from logpulse.core.onboard import find_bundle
@@ -223,21 +251,60 @@ def start_job(kind, fn):
 
 
 def onboard_job(body):
-    from logpulse.core.onboard import onboard
+    from logpulse.agents.day2 import ModelTrainingAgent
     from logpulse.core import profile as P
     path = _profiles()[body["dataset"]]
     prof = P.load(path)
-    return start_job("onboard", lambda log: onboard(_raw(prof), path, force=bool(body.get("force")), log=log))
+    return start_job("onboard", lambda log: ModelTrainingAgent().run(
+        _raw(prof), path, force=bool(body.get("force")), log=log))
+
+
+def eda_summary(dataset):
+    from logpulse.agents.day2 import EDAAgent
+    if dataset not in _profiles():
+        raise KeyError(f"unknown dataset profile: {dataset}")
+    return EDAAgent().run(dataset)
 
 
 def draft_job(body):
     from logpulse.core.profile_draft import draft_profile
     p = Path(body["path"])
     p = p if p.is_absolute() else ROOT / p
+    if not p.exists() or not (p.is_file() or p.is_dir()):
+        raise FileNotFoundError(f"file or dataset directory not found: {p}")
     return start_job("draft", lambda log: draft_profile(p, body["dataset"], label_file=body.get("label_file") or None))
 
 
-DRAFT_SOURCES = ["data/raw/Zookeeper/Zookeeper.log", "data/raw/OpenSSH/SSH.log", "data/raw/Linux/Linux.log",
+def approve_profile(dataset):
+    import re
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", dataset):
+        raise ValueError("dataset name must contain only letters, numbers, underscore, or hyphen")
+    draft = (PROFILES / "drafts" / f"{dataset}.json").resolve()
+    draft.relative_to((PROFILES / "drafts").resolve())
+    if not draft.is_file():
+        raise FileNotFoundError(f"profile draft not found: {dataset}")
+    prof = json.loads(draft.read_text())
+    meta = prof.get("draft_meta", {})
+    if not meta.get("onboardable_with_current_ingest"):
+        raise ValueError("this draft is not ready for onboarding; add/fix its labels, timestamp format, or grouping first")
+    labels = prof.get("label_source", {})
+    if labels.get("type") == "file":
+        lp = Path(labels.get("path", ""))
+        lp = lp if lp.is_absolute() else ROOT / lp
+        if not lp.is_file():
+            raise FileNotFoundError(f"label file referenced by draft is missing: {lp}")
+    target = PROFILES / f"{dataset}.json"
+    if target.exists():
+        raise FileExistsError(f"profile already exists: {target.relative_to(ROOT)}")
+    prof["status"] = "approved by user"
+    target.write_text(json.dumps(prof, indent=2))
+    from logpulse.core import profile as P
+    P.load(target)
+    return {"dataset": dataset, "profile": str(target.relative_to(ROOT)),
+            "next_step": "Select this dataset in Onboard / bundle to train its prediction model."}
+
+
+DRAFT_SOURCES = ["data/raw/HDFS_v1/HDFS.log", "data/raw/BGL/BGL.log", "data/raw/Zookeeper/Zookeeper.log", "data/raw/OpenSSH/SSH.log", "data/raw/Linux/Linux.log",
                  "data/raw/Apache/Apache.log", "data/raw/HealthApp/HealthApp.log", "data/raw/Proxifier/Proxifier.log",
                  "data/raw/HPC/HPC.log", "data/raw/Mac/Mac.log"]
 
@@ -273,11 +340,15 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/datasets":
                 return self._send(200, {"datasets": datasets(), "draft_sources": [s for s in DRAFT_SOURCES if (ROOT / s).exists()]})
             if u.path == "/api/events":
-                return self._send(200, {"events": events(q["dataset"], q["entity"])})
+                return self._send(200, {"events": events(q["dataset"], q["entity"], int(q.get("limit", 100)))})
             if u.path == "/api/sample":
                 return self._send(200, {"lines": sample_lines(q["dataset"], int(q.get("n", 8)))})
+            if u.path == "/api/browse":
+                return self._send(200, browse_path(q.get("path", "")))
             if u.path == "/api/metrics":
                 return self._send(200, metrics(q["dataset"]))
+            if u.path == "/api/eda":
+                return self._send(200, eda_summary(q["dataset"]))
             if u.path.startswith("/api/jobs/"):
                 j = JOBS.get(u.path.rsplit("/", 1)[-1])
                 return self._send(200 if j else 404, j or {"error": "no such job"})
@@ -298,6 +369,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, onboard_job(body))
             if u.path == "/api/draft":
                 return self._send(200, draft_job(body))
+            if u.path == "/api/approve-profile":
+                return self._send(200, approve_profile(body["dataset"]))
             self._send(404, {"error": "not found"})
         except Exception as e:
             self._err(e)

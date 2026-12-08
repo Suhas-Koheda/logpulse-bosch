@@ -36,15 +36,28 @@ def build(raw_path, prof, log=print) -> dict:
     ldir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     parsed, rejects, n_read = ingest.parse_file(raw_path, prof)
-    log(f"parsed {parsed.num_rows:,} of {n_read:,} lines in {time.time() - t0:.0f}s (rejects {len(rejects):,})")
-    q = {"lines_read": n_read, "parsed": parsed.num_rows, "rejects": len(rejects), "parser_version": ingest.PARSER_VERSION}
+    parse_rate = parsed.num_rows / max(1, n_read)
+    log(f"parsed {parsed.num_rows:,} of {n_read:,} lines in {time.time() - t0:.0f}s (rejects {len(rejects):,}; parse rate {parse_rate:.1%})")
+    q = {"lines_read": n_read, "parsed": parsed.num_rows, "rejects": len(rejects),
+         "parse_rate": round(parse_rate, 6), "parser_version": ingest.PARSER_VERSION}
     if rejects:
         import collections
         q["rejects_by_reason"] = dict(collections.Counter(r for _, r, _ in rejects))
+    min_parse_rate = float(prof.get("min_parse_rate", 0.99))
+    parse_failed = parse_rate < min_parse_rate
+    max_reject_rows = int(prof.get("reject_sample_limit", 1000)) if parse_failed else len(rejects)
     with open(out / "rejects.tsv", "w") as f:
         f.write("line_no\treason\traw\n")
-        for ln, r, s in rejects:
+        for ln, r, s in rejects[:max_reject_rows]:
             f.write(f"{ln}\t{r}\t{s.replace(chr(9), ' ')}\n")
+    q["reject_samples_written"] = min(len(rejects), max_reject_rows)
+    q["rejects_omitted"] = max(0, len(rejects) - max_reject_rows)
+
+    if parse_failed:
+        q["error"] = (f"profile matched only {parse_rate:.1%} of input lines; minimum is {min_parse_rate:.1%}. "
+                       "Check that the selected path is the expected raw log and inspect rejects.tsv.")
+        (out / "build_quality.json").write_text(json.dumps(q, indent=2))
+        raise ValueError(q["error"])
 
     # ---- line-level labels go to the labels folder only
     lab_col = parsed["labelled"]
