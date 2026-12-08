@@ -5,43 +5,19 @@ The prediction models own the numeric risk scores. The advisor graph explains th
 ## Request flow
 
 ```mermaid
-flowchart TD
-    A[Raw log or time-range query] --> B[Profile-based parsing and entity selection]
-    B --> C[(Canonical events, entities, and event links)]
-    C --> D[Prediction Agent<br/>point-in-time features + frozen horizon models]
-    D --> E[Risk scores, feature evidence, and tree paths]
-    C --> F[Correlation Agent<br/>nearby entities + shared-template links]
-    C --> G[Drift check<br/>unseen share + template-mix shift]
-    E --> H[LangGraph advisor]
-    F --> H
-    G --> H
-    C --> H
-    H --> I[inspect_prediction]
-    H --> J[inspect_event_sequence]
-    H --> K[inspect_correlations]
-    H --> L[inspect_drift]
-    I --> H
-    J --> H
-    K --> H
-    L --> H
-    H --> M[submit_advisor_answer]
-    M --> N{Schema and citation checks pass?}
-    N -->|Yes| O[LLM explanation + correlation reason + recommendation]
-    N -->|No / provider failure| P[Decision-tree explanation + rules recommendation]
-    O --> Q[Dashboard: scores, evidence, advice, agent activity]
-    P --> Q
-
-    R[User starts onboarding] --> S[Model Training Agent]
-    S --> T[Profile validation + contract build + chronological split]
-    T --> U[Train, calibrate, evaluate, freeze bundle]
-    U --> D
-    V[Canonical data] --> W[EDA Agent tools]
-    W --> Q
-    E --> X[Recommendation Agent]
-    F --> X
-    G --> X
-    O --> X
-    X --> Q
+flowchart TB
+    A[Raw logs] --> B[Profile parser → canonical events]
+    B --> C[Prediction: frozen models]
+    D[Onboard → train and freeze bundle] --> C
+    B --> E[EDA summaries]
+    C --> F[Correlation + drift]
+    F --> G[LangGraph advisor tools]
+    G --> H[Validate explanation and recommendation]
+    H -->|Valid| I[LLM explanation + recommendation]
+    H -->|Unavailable or invalid| J[Tree + rules fallback]
+    I --> K[Dashboard]
+    J --> K
+    E --> K
 ```
 
 1. The UI submits a time range or pasted event group to the Prediction Agent.
