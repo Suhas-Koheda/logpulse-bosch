@@ -1,7 +1,7 @@
 """EDA for the Linux syslog (/var/log/messages) dataset (parsed parquet).
 
 Usage (from eda/infra_os/):
-  python3 -P scripts/eda_linux.py /home/sinha/code/bosch/data/processed/Linux.parquet figures/
+  python3 -P scripts/eda_linux.py data/processed/Linux.parquet figures/
 """
 import os
 import sys

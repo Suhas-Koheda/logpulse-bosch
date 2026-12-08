@@ -20,7 +20,7 @@
   ],
   "passed": true,
   "dataset": "zookeeper_demo",
-  "raw_path": "/home/sinha/code/bosch/data/raw/Zookeeper/Zookeeper.log",
+  "raw_path": "data/raw/Zookeeper/Zookeeper.log",
   "llm_calls": 1,
   "revisions": 0,
   "validated_on": "5000 random lines + 1000 contiguous lines"

@@ -141,7 +141,7 @@
   ],
   "passed": false,
   "dataset": "new_source",
-  "raw_path": "/home/sinha/code/bosch/data/raw/HealthApp/HealthApp.log",
+  "raw_path": "data/raw/HealthApp/HealthApp.log",
   "llm_calls": 2,
   "revisions": 1,
   "validated_on": "5000 random lines + 1000 contiguous lines"

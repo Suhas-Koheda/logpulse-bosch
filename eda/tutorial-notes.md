@@ -1419,7 +1419,7 @@ Pair it with another loghub dataset for request/latency-style scenarios. Curate 
 ## 13. Reproduce, and what is in the parquet
 
 ```
-cd /home/sinha/code/bosch/eda/bgl
+cd eda/bgl
 python3 -P scripts/01_parse.py ../../data/raw/BGL/BGL.log ../../data/loghub/BGL/BGL_templates.csv ../../data/processed/BGL.parquet out   # ~65 s
 python3 -P scripts/02_overview.py ../../data/processed/BGL.parquet out
 python3 -P scripts/03_incidents.py ../../data/processed/BGL.parquet out
@@ -1466,8 +1466,8 @@ Incident tables:
 Scope: OpenStack only. Every number below was computed by the scripts in `scripts/` on the full raw files in `data/raw/OpenStack/`. Reproduce with (run from `eda/openstack_hadoop/`):
 
 ```
-python3 -P scripts/parse_openstack.py /home/sinha/code/bosch/data/raw/OpenStack /home/sinha/code/bosch/data/loghub/OpenStack /home/sinha/code/bosch/data/processed/OpenStack.parquet
-python3 -P scripts/eda_openstack.py   /home/sinha/code/bosch/data/processed/OpenStack.parquet figures
+python3 -P scripts/parse_openstack.py ../../data/raw/OpenStack ../../data/loghub/OpenStack ../../data/processed/OpenStack.parquet
+python3 -P scripts/eda_openstack.py   ../../data/processed/OpenStack.parquet figures
 ```
 
 **Short version.** The data is a lab loop on one compute host: create a VM, wait for it to boot, delete it, repeat every ~42 s. That gives about 24 h of active workload (29.5 h of logs). The "anomalies" are only **4 VMs that booted slowly**. They produce **no errors or warnings, and no unusual event sequence**. They show up only as **timing**: a longer "Creating image -> VM Started" phase in nova-compute. That slowdown has visible knock-on effects in another service (nova-api gets more client polling). The "normal" files also contain an **unlabeled real incident**: an identity-service failure at 06:25 that stopped the whole workload. The data is very good for latency- and silence-based detection and for cross-service tracing. It is weak for "predict before failure" and has almost no labels.
@@ -1768,5 +1768,5 @@ Evaluated on the 195 complete VM lifecycles in the abnormal file (4 positives). 
 
 ### Files
 - Scripts: `scripts/parse_openstack.py` (raw -> parquet), `scripts/eda_openstack.py` (all numbers + figures), `scripts/plotstyle.py`.
-- Data: `/home/sinha/code/bosch/data/processed/OpenStack.parquet`.
+- Data: `data/processed/OpenStack.parquet` relative to the repository root.
 - Figures: `figures/os_volume_by_service.png`, `os_spawn_time_anomalies.png`, `os_api_latency.png`, `os_instance_timeline.png`, `os_cross_service_symptoms.png`, `os_incident_0625.png`.

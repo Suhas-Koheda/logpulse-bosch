@@ -2,7 +2,7 @@
   "dataset": "zookeeper_demo",
   "status": "draft - needs human approval",
   "description": "LLM-drafted profile for Zookeeper.log",
-  "default_raw_path": "/home/sinha/code/bosch/data/raw/Zookeeper/Zookeeper.log",
+  "default_raw_path": "data/raw/Zookeeper/Zookeeper.log",
   "line_format": {
     "regex": "^(?P<date>\\d{4}-\\d{2}-\\d{2}) (?P<time>\\d{2}:\\d{2}:\\d{2}),\\d{3} - (?P<severity>\\w+)\\s+\\[(?P<component>.*?)\\] - (?P<body>.*)$",
     "timestamp": {

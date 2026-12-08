@@ -78,7 +78,7 @@ Other dataset-specific properties:
 ## Re-run
 
 ```bash
-cd /home/sinha/code/bosch
+cd "$(git rev-parse --show-toplevel)"
 .venv/bin/python -c "from logpulse.research import patterns as P; print(P.run_all())"     # T1–T11, about 15 s
 .venv/bin/python -c "from logpulse.research import patterns as P; ds = P.build_bgl(); print(P.family_ablation(ds))"   # T12, BGL about 3 min
 ```

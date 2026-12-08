@@ -2,7 +2,7 @@
   "dataset": "new_source",
   "status": "draft - needs human approval",
   "description": "LLM-drafted profile for HealthApp.log",
-  "default_raw_path": "/home/sinha/code/bosch/data/raw/HealthApp/HealthApp.log",
+  "default_raw_path": "data/raw/HealthApp/HealthApp.log",
   "line_format": {
     "regex": "^(?P<date>\\d{8})-(?P<hour>\\d{1,2}):(?P<minute>\\d{1,2}):(?P<second>\\d{1,2}):\\d{3}\\|(?P<component>[^|]+)\\|(?P<pid>\\d+)\\|(?P<body>.*)$",
     "timestamp": {

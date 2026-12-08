@@ -1,15 +1,8 @@
 # Onboarding and EDA: actual execution order
 
-This note describes the isolated `logpulse-agnostic` copy. It does not describe
-or alter the original app on port 8053.
+## What the fingerprint means
 
-## What the 8054 screen means
-
-The screen shows fingerprint `2a9b434dad6c9e89`, `needs onboarding`, and the log
-`training agent selected tool: train_and_freeze_bundle` followed by
-`building contract tables`.
-
-That is consistent with the current graph. A fingerprint is a short hash of the
+A fingerprint is a short hash of the
 resolved raw-file path, file size, modification time, parser version, feature
 version, and profile content hash. It says which input/configuration version is
 being onboarded. It does **not** mean the input has already been parsed, EDA has
@@ -110,10 +103,9 @@ correlation calculations, feature selection, and model fitting remain explicit
 Python tools. The LLM can interpret tool results; it does not rewrite or execute
 generated parser code.
 
-No onboarding, full-data processing, or test suite was run to prepare this
-write-up. The 8054 screen's shown log reaches contract-table construction; it
-does not yet establish whether labels pass or whether feature-selection EDA will
-run for this dataset.
+An onboarding activity log reaches contract-table construction before label
+validation and feature-selection EDA. That log stage alone does not establish
+whether labels pass or whether feature-selection EDA will run for the dataset.
 
 Onboarding activity is appended to `.cache/job_logs/<job-id>.jsonl` (ignored by
 Git), including agent messages, tool calls, build progress, errors, and captured

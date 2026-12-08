@@ -1,7 +1,7 @@
 """EDA for the ZooKeeper log (parsed parquet).
 
 Usage (from eda/infra_os/):
-  python3 -P scripts/eda_zookeeper.py /home/sinha/code/bosch/data/processed/Zookeeper.parquet figures/ <raw Zookeeper.log>
+  python3 -P scripts/eda_zookeeper.py data/processed/Zookeeper.parquet figures/ <raw Zookeeper.log>
 """
 import os
 import sys

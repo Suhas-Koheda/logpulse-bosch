@@ -1,6 +1,6 @@
 """Parse the raw BGL log once into a structured parquet file.
 
-Usage (run from /home/sinha/code/bosch/eda/bgl/):
+Usage (run from the repository root):
     python3 -P scripts/01_parse.py <BGL.log> <BGL_templates.csv> <out.parquet> <out_dir>
 
 Raw line layout (space separated):

@@ -5,6 +5,7 @@
 - `day2.py` exposes EDA, training, prediction, correlation, and recommendation agents. Each agent owns a
   `ToolRegistry`; inspect `agent.tools` for names/descriptions. Its `run()` method dispatches through those tools.
 - `tool_registry.py` defines the small Python registry and `AgentTool` metadata type.
+- `workflow_graph.py` routes EDA, explicit onboarding, and analysis actions between specialist agents.
 - `graph.py` builds the per-entity LangGraph advisor. Its model-callable evidence tools are
   `inspect_prediction`, `inspect_event_sequence`, `inspect_correlations`, and `inspect_drift`; the final answer is
   submitted as `submit_advisor_answer` and schema-validated.
@@ -23,4 +24,4 @@ reads prediction, event, correlation, and drift context through the registered t
 and presents the LLM suggestion or deterministic fallback. Correlation explains context; it does not modify numeric model
 probabilities. Training remains an explicit separate action in the onboarding screen.
 
-The full tool inventory, grouped by owning agent, is in [`../../reports/day2/LANGGRAPH_COMPONENTS.md`](../../reports/day2/LANGGRAPH_COMPONENTS.md).
+The full tool inventory, grouped by owning agent, is in [`../../docs/architecture/langgraph-components.md`](../../docs/architecture/langgraph-components.md).

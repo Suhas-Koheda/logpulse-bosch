@@ -328,7 +328,7 @@ pre.snip{background:var(--code);border:1px solid var(--rule);padding:14px 16px;o
 <section class="band" id="files" style="background:var(--soft)">
 <div class="wrap">
 <h2>What's on disk</h2>
-<p>Everything is under <code>/home/sinha/code/bosch/</code>. The parsed Parquet files are the queryable structured format the Day 1 brief asks for, so nobody has to re-parse the raw logs.</p>
+<p>Everything is organized under this repository. The parsed Parquet files are the queryable structured format the Day 1 brief asks for, so nobody has to re-parse the raw logs.</p>
 <div class="scroll"><table class="files stack"><thead><tr><th>Path</th><th>What it is</th></tr></thead><tbody>
 <tr><td>data/processed/HDFS_v1.parquet</td><td>One row per line with template id and block id. Also <code>HDFS_v1_blocks.parquet</code> (one row per block, with label and event counts) and <code>HDFS_v1_block_events.parquet</code> (sequences).</td></tr>
 <tr><td>data/processed/BGL.parquet</td><td>4.7M rows: UTC time, node, rack/midplane/node card, level, template id, alert label.</td></tr>

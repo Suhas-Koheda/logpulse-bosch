@@ -490,7 +490,7 @@ Pair it with another loghub dataset for request/latency-style scenarios. Curate 
 ## 13. Reproduce, and what is in the parquet
 
 ```
-cd /home/sinha/code/bosch/eda/bgl
+cd eda/bgl
 python3 -P scripts/01_parse.py ../../data/raw/BGL/BGL.log ../../data/loghub/BGL/BGL_templates.csv ../../data/processed/BGL.parquet out   # ~65 s
 python3 -P scripts/02_overview.py ../../data/processed/BGL.parquet out
 python3 -P scripts/03_incidents.py ../../data/processed/BGL.parquet out

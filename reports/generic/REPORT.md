@@ -1,6 +1,6 @@
 # Generic anomaly detector: report (first complete pass)
 
-Produced from the frozen bundles. Test data was scored once, after each bundle was frozen. The numbers are a first pass; optimizations are listed in `OPTIMIZATIONS.md`.
+Produced from the frozen bundles. Test data was scored once, after each bundle was frozen. The numbers are a first pass; optimizations are listed in [`docs/engineering/optimization-backlog.md`](../../docs/engineering/optimization-backlog.md).
 
 ## hdfs_v1 (bundle `bundles/hdfs_v1/7220149da8ec2ee9`, session mode, entity = block)
 
@@ -40,7 +40,7 @@ Window mode: lead margin 300 s. A horizon model's target is a labelled line in (
 
 Window mode: lead margin 300 s. A horizon model's target is a labelled line in (window end + lead margin, window end + horizon]. Features see non-alert lines only.
 
-## Known weaknesses of this pass (details in OPTIMIZATIONS.md)
+## Known weaknesses of this pass (details in the [optimization backlog](../../docs/engineering/optimization-backlog.md))
 
 - **BGL vocabulary drift.** 73% of test entities contain templates unseen in training. Treating them as neutral (`feature_version` 3) stopped a false-positive collapse, but recall is still poor. Fixes: approximate template matching, mining templates on more data.
 - **BGL prediction models are weak.** They lack node-history and cluster-context features.

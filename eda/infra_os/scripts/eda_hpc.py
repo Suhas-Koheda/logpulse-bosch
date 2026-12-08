@@ -1,7 +1,7 @@
 """EDA for the LANL HPC log (parsed parquet).
 
 Usage (from eda/infra_os/):
-  python3 -P scripts/eda_hpc.py /home/sinha/code/bosch/data/processed/HPC.parquet figures/
+  python3 -P scripts/eda_hpc.py data/processed/HPC.parquet figures/
 """
 import os
 import sys
