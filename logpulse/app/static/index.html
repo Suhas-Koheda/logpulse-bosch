@@ -399,7 +399,8 @@ $('#q-run').addEventListener('click', async () => {
 
 function renderQuery(r){
   const models = r.models;
-  const sum = models.map(m => { const s = r.summary[m] || {}; return `<div class="kpi"><b>${s.High ?? 0} <span class="risk High">High</span></b><span>${esc(m)}: Medium ${s.Medium ?? 0} · Low ${(s.Low ?? 0).toLocaleString()}</span></div>`; }).join('');
+  const modelNames = {h5:'Next 5 seconds', h60:'Next 60 seconds', h600:'Next 10 minutes', full:'Full trace'};
+  const sum = models.map(m => { const s = r.summary[m] || {}; return `<div class="kpi"><b>${s.High ?? 0} <span class="risk High">High</span></b><span>${esc(modelNames[m] || m)} · Medium ${s.Medium ?? 0} · Low ${(s.Low ?? 0).toLocaleString()}</span></div>`; }).join('');
   const d = r.drift;
   const drift = d ? `<div class="banner ${d.re_onboarding_recommended ? 'warn' : ''}"><b>Drift check</b>: ${d.events.toLocaleString()} events · unseen-template share ${fmt(d.unseen_share)} · template-mix divergence ${fmt(d.js_divergence)} (threshold ${fmt(d.js_threshold_used ?? (d.thresholds||{}).js_divergence)}${d.js_threshold_source ? ', ' + esc(d.js_threshold_source) : ''}) → <b>${d.re_onboarding_recommended ? 're-onboarding recommended' : 'no drift'}</b>${(d.reasons||[]).length ? '<br><span class="note">' + d.reasons.map(esc).join('; ') + '</span>' : ''}</div>` : '';
   const u = r.llm_usage;
@@ -411,7 +412,7 @@ function renderQuery(r){
   const rows = r.entities.map((e, i) => `<tr class="click" data-i="${i}"><td class="mono">${esc(e.entity_id)}</td><td class="mono">${new Date(e.start_ts*1000).toISOString().slice(0,19).replace('T',' ')}</td>` +
     models.map(m => { const x = e.models[m]; return x ? `<td class="n">${fmt(x.probability,2)} <span class="risk ${x.risk}">${x.risk}</span></td>` : '<td></td>'; }).join('') +
     `<td>${e.explanation && e.explanation.source === 'llm' ? '<span class="chip ok">LLM</span>' : (e.explanation && e.explanation.source === 'tree' ? '<span class="chip">decision tree</span>' : (e.explanation && e.explanation.source === 'template' ? '<span class="chip">fallback</span>' : ''))}</td></tr>`).join('');
-  $('#q-out').innerHTML = `<div class="kpis"><div class="kpi"><b>${r.selected.toLocaleString()}</b><span>${esc(r.entity_type)} entities selected</span></div>
+  $('#q-out').innerHTML = `<h2>Prediction risk summary</h2><p class="note">Each card counts how many selected ${esc(r.entity_type)} entities each model rates High, Medium, or Low. Horizon models predict risk within their time window; “Full trace” scores the complete stored entity history. A High count is not a probability—click a result below to see its probability.</p><div class="kpis"><div class="kpi"><b>${r.selected.toLocaleString()}</b><span>${esc(r.entity_type)} entities selected</span></div>
     <div class="kpi"><b>${fmt(r.seconds,1)} s</b><span>end to end · trained anything: <b>${r.trained_anything ? 'yes' : 'no'}</b></span></div>${sum}</div>${drift}
     ${agents}${r.missing_ids && r.missing_ids.length ? `<div class="banner warn">unknown ids: ${r.missing_ids.map(esc).join(', ')}</div>` : ''}${corr}
     <p class="note">Top ${r.entities.length} entities by risk. Click a row for the evidence.${u ? ` LLM so far: ${u.calls} calls, ${u.cache_hits} cache hits, ${(u.prompt_tokens + u.completion_tokens).toLocaleString()} tokens.` : ''}</p>
