@@ -1,0 +1,38 @@
+dataset hdfs_v1  bundle 7220149da8ec2ee9  (/home/sinha/code/bosch/bundles/hdfs_v1/7220149da8ec2ee9)
+selected 5944 block  | trained anything: no
+  model       h5: High     73  Medium      0  Low    5,871
+  model      h60: High     67  Medium      2  Low    5,875
+  model     h600: High     84  Medium      0  Low    5,860
+  model     full: High    227  Medium      0  Low    5,717
+drift: 113,647 events, unseen-template share 0.000, JS divergence 0.259  -> ok
+
+blk_-7239650535489703113  start 2008-11-11 05:00:01  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 15.9647 max transition surprise. Lowered by 34.2803 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_1109512175175699137  start 2008-11-11 05:00:09  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 13.8653 max transition surprise. Lowered by 17.8272 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_5746391198503812790  start 2008-11-11 05:00:10  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 15.9647 max transition surprise. Lowered by 34.2803 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_-944038089386421678  start 2008-11-11 05:00:25  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 13.8653 max transition surprise. Lowered by 17.8272 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_8324163952677825395  start 2008-11-11 05:00:38  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 13.8653 max transition surprise. Lowered by 17.8272 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_1666332920375683429  start 2008-11-11 05:00:41  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 15.9647 max transition surprise. Lowered by 34.2803 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_5043804364218284150  start 2008-11-11 05:00:52  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 15.9647 max transition surprise. Lowered by 34.2803 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_-3538217661859448983  start 2008-11-11 05:00:53  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 15.9647 max transition surprise. Lowered by 34.2803 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_-1394293979146731719  start 2008-11-11 05:00:56  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 13.8653 max transition surprise. Lowered by 17.8272 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5
+blk_3849538507724163385  start 2008-11-11 05:01:15  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    reason: full: probability 0.99 (High). Raised by 2 events away from nearest normal sequence; 13.8653 max transition surprise. Lowered by 17.8272 total transition surprise.  (LLM not requested (--no-llm))
+    tree: nn_distance = 2 > 0.5

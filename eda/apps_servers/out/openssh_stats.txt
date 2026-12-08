@@ -1,0 +1,338 @@
+
+======== scale & span
+lines 655147 first 2017-12-10 06:55:46 last 2018-01-07 17:22:01 span 28 days 10:26:15
+timestamps going backwards (out-of-order lines): 8
+        line_no                  ts                                                                                    content
+139892   139893 2017-12-15 22:41:05     message repeated 3 times: [ Failed password for root from 186.24.43.2 port 42657 ssh2]
+209692   209693 2017-12-17 14:47:38  message repeated 4 times: [ Failed password for root from 116.196.86.246 port 57300 ssh2]
+367612   367613 2018-01-02 05:46:12     message repeated 4 times: [ Failed password for root from 119.1.109.20 port 4461 ssh2]
+416273   416274 2018-01-02 21:11:21                                Failed password for hxu from 111.222.107.90 port 40609 ssh2
+421063   421064 2018-01-01 22:38:31    message repeated 3 times: [ Failed password for root from 218.65.30.30 port 52352 ssh2]
+hosts <ArrowStringArray>
+['LabSZ']
+Length: 1, dtype: str process <ArrowStringArray>
+['sshd']
+Length: 1, dtype: str
+per-day lines:
+ ts
+2017-12-10     39382
+2017-12-11     23686
+2017-12-12     43037
+2017-12-13     11229
+2017-12-14      6099
+2017-12-15     16577
+2017-12-16     28037
+2017-12-17     43338
+2017-12-18      6243
+2017-12-19      5066
+2017-12-20      6288
+2017-12-21      5978
+2017-12-22      7644
+2017-12-23      2769
+2017-12-24         0
+2017-12-25         0
+2017-12-26         9
+2017-12-27         0
+2017-12-28         0
+2017-12-29      1327
+2017-12-30     40372
+2017-12-31     15196
+2018-01-01     42947
+2018-01-02     79812
+2018-01-03    105628
+2018-01-04     85241
+2018-01-05     26549
+2018-01-06      6756
+2018-01-07      5937
+Freq: D
+gaps > 6h:
+   gap 3 days 00:34:51 ending at 2017-12-26 10:55:32
+   gap 3 days 03:52:36 ending at 2017-12-29 17:24:29
+hourly lines: median 140.5 p95 4999.1 max 8331 at 2018-01-03 02:00:00
+zero-line hours: 148 of 684
+hour-of-day profile (lines): {0: 20933, 1: 27868, 2: 31133, 3: 38410, 4: 51264, 5: 41578, 6: 31722, 7: 30712, 8: 33974, 9: 36121, 10: 28239, 11: 32129, 12: 24150, 13: 22446, 14: 21366, 15: 25894, 16: 22770, 17: 18057, 18: 21520, 19: 23849, 20: 22870, 21: 16574, 22: 14593, 23: 16975}
+
+======== pid = one TCP connection handled by a forked sshd child
+distinct pids 32421
+sessions (pid + no 30-min gap): 157119 -> avg reuse per pid 4.85
+lines per session: median 3.0 p90 6.0 max 19
+session duration s: median 2.0 p90 15.0 p99 17.0 max 1778.0
+legit (accepted) sessions: n 182 median dur s 0.0 max 1778.0
+
+======== event categories
+                                   n    pct
+event                                      
+pam_auth_failure              155057  23.67
+failed_password               140768  21.49
+connection_closed              68958  10.53
+received_disconnect            48705   7.43
+pam_more_failures              38318   5.85
+pam_ignoring_max_retries       37963   5.79
+too_many_auth_failures         37298   5.69
+message_repeated               36967   5.64
+pam_check_pass_unknown         19852   3.03
+failed_password_invalid_user   19852   3.03
+reverse_mapping_break_in       18909   2.89
+invalid_user                   14594   2.23
+invalid_user_preauth           14594   2.23
+connection_reset                 955   0.15
+no_identification                838   0.13
+addr_not_map_break_in            497   0.08
+failed_none                      432   0.07
+accepted_password                182   0.03
+session_opened                   182   0.03
+session_closed                   182   0.03
+other                             22   0.00
+bad_protocol                      22   0.00
+failed password attempts (incl. 'message repeated' multiplier): 345063 | failed lines 161052 | repeated-lines 36967 carrying 184011 extra attempts
+
+======== templates
+generic regex-masked templates: 5293
+templates after also masking user/host names: 109
+top-5 cover 66.3%, top-10 89.3%, top-20 99.6%
+templates seen once: 19
+template
+Failed password for <USER> from <IP> port <NUM> ssh<NUM>                                                      140768
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=root    139754
+Connection closed by <IP> [preauth]                                                                            68958
+Received disconnect from <IP>: <NUM>: Bye Bye [preauth]                                                        46593
+PAM service(sshd) ignoring max retries; <NUM> > <NUM>                                                          37963
+Disconnecting: Too many authentication failures for <USER> [preauth]                                           37298
+message repeated <NUM> times: [ Failed password for <USER> from <IP> port <NUM> ssh<NUM>]                      36967
+PAM <NUM> more authentication failures; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=root          36965
+pam_unix(sshd:auth): check pass; user <USER>                                                                   19852
+Failed password for <USER> user <USER> from <IP> port <NUM> ssh<NUM>                                           19848
+reverse mapping checking getaddrinfo for <HOST> [<IP>] failed - POSSIBLE BREAK-IN ATTEMPT!                     18909
+Invalid user <USER> from <IP>                                                                                  14581
+input_userauth_request: invalid user <USER> [preauth]                                                          14581
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER>               14356
+PAM <NUM> more authentication failures; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER>                     1197
+fatal: Read from socket failed: Connection reset by peer [preauth]                                               952
+error: Received disconnect from <IP>: <NUM>: No more user <USER> methods available. [preauth]                    930
+Did not receive identification string from <IP>                                                                  838
+Received disconnect from <IP>: <NUM>: Closed due to user <USER> [preauth]                                        592
+Address <IP> maps to <HOST>, but this does not map back to the address - POSSIBLE BREAK-IN ATTEMPT!              497
+Failed none for <USER> user <USER> from <IP> port <NUM> ssh<NUM>                                                 423
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=uucp       193
+Accepted password for <USER> from <IP> port <NUM> ssh<NUM>                                                       182
+error: Received disconnect from <IP>: <NUM>: com.jcraft.jsch.JSchException: Auth fail [preauth]                  176
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=git        175
+rare templates (<=5 occurrences):
+template
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=mail                              5
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=daemon                            5
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=games                             5
+Bad protocol version identification 'SSH<NUM>_CoreLab<NUM>' from <IP> port <NUM>                                                        4
+Bad protocol version identification 'GET / HTTP/<NUM>' from <IP> port <NUM>                                                             4
+Failed password for <USER> user <USER> <IP> port <NUM> ssh<NUM>                                                                         4
+pam_unix(sshd:session): session opened for <USER> yuewang by (uid=<NUM>)                                                                4
+pam_unix(sshd:session): session closed for <USER> yuewang                                                                               4
+error: Received disconnect from <IP>: <NUM>: Authentication cancelled by user. [preauth]                                                4
+fatal: Write failed: Connection reset by peer [preauth]                                                                                 3
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=sync                              3
+error: Received disconnect from <IP>: <NUM>: com.jcraft.jsch.JSchException: timeout in waiting for <USER> process. [preauth]            3
+Bad protocol version identification '\<NUM>\<NUM>\<NUM>\<NUM>"\<NUM>' from <IP> port <NUM>                                              3
+Bad protocol version identification '\<NUM>\<NUM>\<NUM>SSH<NUM>-OpenSSH_<NUM>' from <IP> port <NUM>                                     3
+Bad protocol version identification 'GET <PATH> HTTP/<NUM>' from <IP> port <NUM>                                                        3
+pam_unix(sshd:session): session opened for <USER> xxchen by (uid=<NUM>)                                                                 3
+pam_unix(sshd:session): session closed for <USER> xxchen                                                                                3
+Server listening on <IP> port <NUM>.                                                                                                    3
+Server listening on :: port <NUM>.                                                                                                      3
+Received disconnect from <IP>: <NUM>: Disconnect requested by Windows SSH Client.                                                       3
+error: Received disconnect from <IP>: <NUM>: User request [preauth]                                                                     2
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=proxy                             2
+Bad protocol version identification '' from <IP> port <NUM>                                                                             2
+error: Received disconnect from <IP>: <NUM>: org.vngx.jsch.userauth.AuthCancelException: User authentication canceled by user <USER>    2
+Bad protocol version identification 'SSH<NUM>' from <IP> port <NUM>                                                                     2
+Bad packet length <NUM>. [preauth]                                                                                                      1
+Disconnecting: Packet corrupt [preauth]                                                                                                 1
+error: Received disconnect from <IP>: <NUM>: <HOST>.SocketTimeoutException: Read timed out [preauth]                                    1
+Received disconnect from <IP>: <NUM>:                                                                                                   1
+Corrupted MAC on input. [preauth]                                                                                                       1
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=man                               1
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=suyuxin                           1
+PAM <NUM> more authentication failures; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=curi                                   1
+error: Received disconnect from <IP>: <NUM>: com.jcraft.jsch.JSchException: reject HostKey: <IP> [preauth]                              1
+error: Received disconnect from <IP>: <NUM>: com.jcraft.jsch.JSchException: Auth cancel [preauth]                                       1
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=lp                                1
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=gnats                             1
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=irc                               1
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=list                              1
+pam_unix(sshd:auth): authentication failure; logname= uid=<NUM> euid=<NUM> tty=ssh ruser= <USER> user=sys                               1
+Bad protocol version identification 'CONNECT <HOST> HTTP/<NUM>' from <IP> port <NUM>                                                    1
+pam_unix(sshd:session): session opened for <USER> tzhao by (uid=<NUM>)                                                                  1
+pam_unix(sshd:session): session closed for <USER> tzhao                                                                                 1
+syslogin_perform_logout: logout() returned an error                                                                                     1
+
+======== source IPs & attackers
+distinct source IPs 1186
+                 attempts  lines               first                last   pids  accepted  share  active_h  rate_per_min
+src_ip                                                                                                                  
+59.63.188.30        86294  57539 2018-01-03 10:07:04 2018-01-05 12:22:59  12843     False  25.01      50.3         28.61
+58.242.83.25        43147  28767 2018-01-01 08:48:40 2018-01-02 17:13:43   6744     False  12.50      32.4         22.18
+218.65.30.30        25102  20950 2018-01-01 14:23:29 2018-01-02 11:12:24   4193     False   7.27      20.8         20.10
+218.87.109.156      21377  14306 2018-01-03 15:01:56 2018-01-04 12:17:10   3592     False   6.20      21.3         16.76
+182.100.67.120      18513  12369 2018-01-01 20:32:20 2018-01-02 11:31:34   3096     False   5.37      15.0         20.59
+183.63.110.206      17340  52020 2018-01-02 19:15:54 2018-01-03 10:08:41  15261     False   5.03      14.9         19.42
+183.238.178.195     14519  43557 2017-12-12 02:13:15 2017-12-16 21:22:03  13899     False   4.21     115.1          2.10
+183.62.140.253      10852  32953 2017-12-10 10:54:27 2017-12-10 17:19:17  10852     False   3.14       6.4         28.20
+139.219.191.138     10852  32934 2017-12-30 04:23:06 2017-12-30 11:33:57  10852     False   3.14       7.2         25.19
+182.100.67.52       10198   6847 2017-12-30 08:37:24 2018-01-05 07:32:31   1712     False   2.96     142.9          1.19
+183.192.189.131      8755  35020 2017-12-11 17:27:33 2018-01-03 12:36:44   8263     False   2.54     547.2          0.27
+183.129.154.138      8670  26010 2017-12-17 00:26:18 2017-12-17 05:58:55   8670     False   2.51       5.5         26.07
+183.63.172.52        7506  22518 2017-12-11 17:39:16 2017-12-16 13:56:37   6645     False   2.18     116.3          1.08
+218.65.30.126        5429   4570 2017-12-31 02:37:24 2017-12-31 07:19:03    918     False   1.57       4.7         19.28
+14.116.171.251       4462  13386 2017-12-13 03:18:39 2017-12-15 05:32:36   4462     False   1.29      50.2          1.48
+IPs with >=1 failed attempt: 1010 | IPs with >=100: 85 | >=1000: 23
+top-10 IPs share of attempts: 74.8%
+distinct usernames tried 1749
+user
+root        139818
+admin        11114
+test          1086
+oracle         978
+support        937
+user           718
+pi             674
+nagios         592
+guest          518
+postgres       432
+0              416
+ubnt           398
+1234           386
+ 0101          378
+zabbix         354
+
+======== legitimate logins
+accepted logins 182 users {'curi': 63, 'hxu': 38, 'fztu': 30, 'jmzhu': 25, 'suyuxin': 11, 'zachary': 7, 'yuewang': 4, 'xxchen': 3, 'tzhao': 1}
+accepted from IPs: {'111.222.107.90': 25, '119.137.63.195': 14, '137.189.88.215': 12, '61.187.54.9': 12, '137.189.241.248': 11, '137.189.90.232': 10, '119.137.62.123': 9, '218.17.80.182': 7, '222.240.177.42': 7, '222.125.40.98': 6}
+IPs that both failed AND succeeded:
+                 attempts  lines               first                last  pids  accepted  share  active_h  rate_per_min
+src_ip                                                                                                                 
+123.255.103.142         8     15 2017-12-20 17:24:51 2017-12-22 22:04:46     8      True    0.0      52.7          0.00
+218.17.80.182           7     20 2017-12-11 16:48:51 2017-12-21 14:07:31     7      True    0.0     237.3          0.00
+111.222.107.90          6     40 2017-12-21 22:25:08 2018-01-07 11:49:16    29      True    0.0     397.4          0.00
+61.187.54.9             1     14 2018-01-02 16:14:18 2018-01-03 14:20:59    12      True    0.0      22.1          0.00
+137.189.204.253         1      5 2018-01-04 22:19:59 2018-01-06 14:47:04     4      True    0.0      40.5          0.00
+137.189.204.138         1      2 2018-01-05 23:51:27 2018-01-05 23:51:31     1      True    0.0       0.0          1.00
+183.62.156.108          1     12 2017-12-10 16:17:52 2018-01-02 11:24:25    10      True    0.0     547.1          0.00
+113.99.127.215          1      4 2017-12-20 10:02:19 2017-12-20 10:04:51     2      True    0.0       0.0          0.39
+   123.255.103.142 {'failed_password': 6, 'accepted_password': 5} users {'curi': 11}
+   218.17.80.182 {'accepted_password': 7, 'failed_password': 7} users {'zachary': 14}
+   111.222.107.90 {'accepted_password': 25, 'failed_password': 6} users {'hxu': 31}
+   61.187.54.9 {'accepted_password': 12, 'failed_password': 1} users {'curi': 13}
+   137.189.204.253 {'accepted_password': 3, 'failed_password': 1} users {'hxu': 4}
+accepted logins by hour of day: {0: 8, 1: 1, 2: 1, 4: 1, 7: 1, 8: 6, 9: 17, 10: 8, 11: 12, 12: 10, 13: 7, 14: 16, 15: 11, 16: 11, 17: 8, 18: 7, 19: 15, 20: 10, 21: 13, 22: 11, 23: 8}
+
+======== hourly attack intensity, anomaly flagging (robust z on hourly attempts)
+hourly attempts: median 33.0 MAD 33.0 p95 2656.7 max 5642 at 2018-01-04 04:00:00
+hours with robust z > 5: 176 of 684
+   2018-01-04 04:00:00  attempts=5642  top IP 59.63.188.30 (2729, 48%)  distinct IPs=11
+   2018-01-04 05:00:00  attempts=4775  top IP 59.63.188.30 (2395, 50%)  distinct IPs=6
+   2018-01-04 07:00:00  attempts=4756  top IP 59.63.188.30 (2376, 50%)  distinct IPs=8
+   2018-01-04 09:00:00  attempts=4709  top IP 59.63.188.30 (2502, 53%)  distinct IPs=7
+   2018-01-02 09:00:00  attempts=4678  top IP 58.242.83.25 (1332, 28%)  distinct IPs=10
+   2018-01-04 06:00:00  attempts=4618  top IP 59.63.188.30 (2370, 51%)  distinct IPs=7
+   2018-01-04 08:00:00  attempts=4586  top IP 59.63.188.30 (2483, 54%)  distinct IPs=3
+   2018-01-02 05:00:00  attempts=4454  top IP 58.242.83.25 (1333, 30%)  distinct IPs=11
+   2018-01-04 03:00:00  attempts=4241  top IP 59.63.188.30 (2736, 65%)  distinct IPs=4
+   2018-01-04 10:00:00  attempts=4219  top IP 59.63.188.30 (2016, 48%)  distinct IPs=6
+
+======== attack waves of top IPs (gap>30min splits)
+                 ip               start                 end  attempts  minutes  per_min
+0      59.63.188.30 2018-01-03 10:07:06 2018-01-05 12:22:59     86294   3015.9     28.6
+1      58.242.83.25 2018-01-01 08:48:42 2018-01-02 17:13:42     43147   1945.0     22.2
+2      218.65.30.30 2018-01-01 14:23:31 2018-01-02 11:12:24     25102   1248.9     20.1
+3    218.87.109.156 2018-01-03 15:01:58 2018-01-04 12:17:10     21377   1275.2     16.8
+4    182.100.67.120 2018-01-01 20:32:23 2018-01-02 11:31:34     18513    899.2     20.6
+5    183.63.110.206 2018-01-02 19:15:56 2018-01-03 10:08:41     17340    892.8     19.4
+9   139.219.191.138 2017-12-30 04:23:07 2017-12-30 11:33:57     10852    430.8     25.2
+8    183.62.140.253 2017-12-10 10:54:29 2017-12-10 17:19:17     10852    384.8     28.2
+10    182.100.67.52 2018-01-04 03:43:34 2018-01-04 11:32:18      8992    468.7     19.2
+6   183.238.178.195 2017-12-12 02:13:17 2017-12-12 07:23:56      8670    310.6     27.9
+7   183.238.178.195 2017-12-16 17:50:11 2017-12-16 21:22:03      5849    211.9     27.6
+11    182.100.67.52 2018-01-05 06:37:22 2018-01-05 07:32:31      1134     55.1     20.6
+
+======== precursors: what happens before an IP's first password attempt / ramp-up shape
+lead time (first line from IP -> first failed password), top-50 attacker IPs:
+   median s 2.0 share with >60s lead: 0.04
+   59.63.188.30 wave 01-03 10:07: attempts per 10-min, first 6 bins [61, 234, 228, 222, 233, 223] peak 467
+   58.242.83.25 wave 01-01 08:48: attempts per 10-min, first 6 bins [25, 222, 222, 222, 222, 222] peak 228
+   218.65.30.30 wave 01-01 14:23: attempts per 10-min, first 6 bins [145, 216, 222, 216, 221, 210] peak 228
+   218.87.109.156 wave 01-03 15:01: attempts per 10-min, first 6 bins [133, 162, 173, 157, 120, 167] peak 222
+   182.100.67.120 wave 01-01 20:32: attempts per 10-min, first 6 bins [169, 216, 227, 217, 222, 228] peak 228
+   183.63.110.206 wave 01-02 19:15: attempts per 10-min, first 6 bins [64, 163, 165, 162, 151, 150] peak 312
+   6h before 2018-01-04 04:00:00: [2188, 2239, 2645, 3472, 3775, 4241, 5642]
+   6h before 2018-01-04 05:00:00: [2239, 2645, 3472, 3775, 4241, 5642, 4775]
+   6h before 2018-01-04 07:00:00: [3472, 3775, 4241, 5642, 4775, 4618, 4756]
+
+======== session (pid) sequences - most common event chains
+event
+pam_auth_failure > failed_password > connection_closed                                                                                                                                    56840
+pam_auth_failure > failed_password > received_disconnect                                                                                                                                  35993
+pam_auth_failure > failed_password > message_repeated > too_many_auth_failures > pam_more_failures > pam_ignoring_max_retries                                                             30413
+reverse_mapping_break_in > pam_auth_failure > failed_password > connection_closed                                                                                                          9392
+invalid_user > invalid_user_preauth > pam_check_pass_unknown > pam_auth_failure > failed_password_invalid_user > received_disconnect                                                       8870
+reverse_mapping_break_in > pam_auth_failure > failed_password > message_repeated > too_many_auth_failures > pam_more_failures > pam_ignoring_max_retries                                   6029
+reverse_mapping_break_in > invalid_user > invalid_user_preauth > pam_check_pass_unknown > pam_auth_failure > failed_password_invalid_user > received_disconnect                            1961
+reverse_mapping_break_in > pam_auth_failure > failed_password > received_disconnect                                                                                                        1272
+invalid_user > invalid_user_preauth > pam_check_pass_unknown > pam_auth_failure > failed_password_invalid_user > connection_closed                                                         1240
+no_identification                                                                                                                                                                           838
+invalid_user > invalid_user_preauth > pam_check_pass_unknown > pam_auth_failure > failed_password_invalid_user > too_many_auth_failures > pam_more_failures > pam_ignoring_max_retries      693
+connection_closed                                                                                                                                                                           516
+
+======== correlation: shared username dictionaries across IPs
+IPs that tried >=20 distinct invalid usernames: 54
+                  ip1              ip2   jaccard  n1  n2
+27       1.34.138.144      183.65.30.2  1.000000  50  50
+605    118.97.104.142   58.217.157.177  1.000000  22  22
+594    118.97.104.142  203.158.215.184  1.000000  22  22
+107     103.207.39.38    103.89.89.221  1.000000  25  25
+1305  203.158.215.184   58.217.157.177  1.000000  22  22
+512     117.52.87.214  203.190.163.125  1.000000  32  32
+774   139.219.191.138   183.62.140.253  1.000000  46  46
+909    173.82.194.233      183.65.30.2  0.980000  49  50
+20       1.34.138.144   173.82.194.233  0.980000  50  49
+53     103.207.38.178    103.207.39.38  0.961538  26  25
+pairs with Jaccard>0.5: 27 of 1431
+top /24 subnets by attempts (sum, #IPs):
+               sum  size
+59.63.188    86294     1
+58.242.83    43147     1
+218.65.30    35589    10
+182.100.67   29185     3
+218.87.109   22139     3
+183.63.110   17340     1
+183.238.178  14519     1
+183.62.140   10852     1
+
+======== sshd restarts / server events
+                        ts    pid                                         content
+52597  2017-12-11 19:03:21  29017                 fatal: no hostkey alg [preauth]
+52598  2017-12-11 19:03:22  29019                 fatal: no hostkey alg [preauth]
+117021 2017-12-13 21:11:13   7326                 fatal: no hostkey alg [preauth]
+117022 2017-12-13 21:11:15   7328                 fatal: no hostkey alg [preauth]
+149345 2017-12-16 17:02:11  29026  error: connect_to 10.10.34.41 port 22: failed.
+221427 2017-12-19 18:48:38  11821  error: connect_to 10.10.34.41 port 22: failed.
+228297 2017-12-20 17:36:19  16150                 fatal: no hostkey alg [preauth]
+228298 2017-12-20 17:36:20  16152                 fatal: no hostkey alg [preauth]
+245373 2017-12-26 10:55:32   1155           Server listening on 0.0.0.0 port 902.
+245374 2017-12-26 10:55:32   1155                Server listening on :: port 902.
+245375 2017-12-26 10:55:32   1155           Server listening on 0.0.0.0 port 447.
+245376 2017-12-26 10:55:32   1155                Server listening on :: port 447.
+245377 2017-12-26 10:55:32   1155            Server listening on 0.0.0.0 port 22.
+245378 2017-12-26 10:55:32   1155                 Server listening on :: port 22.
+485200 2018-01-03 09:03:08  23234  error: connect_to 10.10.34.34 port 22: failed.
+486828 2018-01-03 09:20:43  24377  error: connect_to 10.10.34.43 port 22: failed.
+508201 2018-01-03 14:23:07   2431  error: connect_to 10.10.34.34 port 22: failed.
+595851 2018-01-04 15:18:27   1495  error: connect_to 10.10.34.43 port 22: failed.
+
+======== example raw lines
+[reverse_mapping_break_in] 2017-12-10 06:55:46  sshd[24200]: reverse mapping checking getaddrinfo for ns.marryaldkfaczcz.com [173.234.31.186] failed - POSSIBLE BREAK-IN ATTEMPT!
+[invalid_user] 2017-12-10 06:55:46  sshd[24200]: Invalid user webmaster from 173.234.31.186
+[failed_password] 2017-12-10 07:13:43  sshd[24227]: Failed password for root from 5.36.59.76 port 42393 ssh2
+[message_repeated] 2017-12-10 07:13:56  sshd[24227]: message repeated 5 times: [ Failed password for root from 5.36.59.76 port 42393 ssh2]
+[too_many_auth_failures] 2017-12-10 07:13:56  sshd[24227]: Disconnecting: Too many authentication failures for root [preauth]
+[accepted_password] 2017-12-10 09:32:20  sshd[24680]: Accepted password for fztu from 119.137.62.142 port 49116 ssh2
+[pam_ignoring_max_retries] 2017-12-10 07:13:56  sshd[24227]: PAM service(sshd) ignoring max retries; 6 > 3
+saved figures/01_openssh_bruteforce_waves.png

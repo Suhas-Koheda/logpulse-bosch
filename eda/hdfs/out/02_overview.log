@@ -1,0 +1,255 @@
+== lines: 11,175,629
+columns: ['line_id', 'timestamp', 'pid', 'level', 'component', 'content', 'block_id', 'n_blocks', 'template_id']
+time span: 2008-11-09 20:35:18 -> 2008-11-11 11:16:28  (38.69 h)
+timestamps monotonic (file sorted by time)? True
+lines whose timestamp is earlier than previous line: 0
+minutes in span: 2,322; minutes with 0 lines: 0
+lines/min describe:
+ count      2322.0
+mean       4812.9
+std       11141.3
+min           4.0
+1%           45.2
+5%           61.0
+50%        1641.5
+95%        8594.8
+99%       48521.7
+max      210778.0
+gaps > 60 s between consecutive lines: 0; largest gaps (s):
+burst minutes (> median+5*1.4826*MAD = 13358 lines/min): 42
+top 10 busiest minutes:
+ 2008-11-11 04:43:00    210778
+2008-11-10 21:01:00    193604
+2008-11-10 10:31:00    185420
+2008-11-10 10:30:00    128416
+2008-11-11 07:56:00    113175
+2008-11-11 08:59:00    111285
+2008-11-11 11:04:00    110351
+2008-11-10 22:06:00    109471
+2008-11-11 06:52:00    109028
+2008-11-11 02:30:00    104684
+
+== levels
+               n      pct
+level                   
+INFO   10812836  96.7537
+WARN     362793   3.2463
+
+== components
+                                                               n     pct
+component                                                              
+dfs.FSNamesystem                                        3700245  33.110
+dfs.DataNode$PacketResponder                            3413350  30.543
+dfs.DataNode$DataXceiver                                2518678  22.537
+dfs.FSDataset                                           1407597  12.595
+dfs.DataBlockScanner                                     120046   1.074
+dfs.DataNode                                               7002   0.063
+dfs.DataNode$DataTransfer                                  6946   0.062
+dfs.DataNode$BlockReceiver                                 1718   0.015
+dfs.PendingReplicationBlocks$PendingReplicationMonitor       47   0.000
+
+== component x level
+ level                                                      INFO    WARN
+component                                                              
+dfs.DataBlockScanner                                     120036      10
+dfs.DataNode                                               7002       0
+dfs.DataNode$BlockReceiver                                 1718       0
+dfs.DataNode$DataTransfer                                  6937       9
+dfs.DataNode$DataXceiver                                2162471  356207
+dfs.DataNode$PacketResponder                            3413350       0
+dfs.FSDataset                                           1402052    5545
+dfs.FSNamesystem                                        3699270     975
+dfs.PendingReplicationBlocks$PendingReplicationMonitor        0      47
+
+== templates (count desc)
+                    n      pct                                                                                                                      template levels                                              components  cum_pct
+template_id                                                                                                                                                                                                                        
+E5           1723232  15.4196                                                                                          <*>Receiving block<*>src:<*>dest:<*>   INFO                                dfs.DataNode$DataXceiver   15.420
+E26          1719741  15.3883                                              <*>BLOCK* NameSystem<*>addStoredBlock: blockMap updated:<*>is added to<*>size<*>   INFO                                        dfs.FSNamesystem   30.808
+E11          1706679  15.2714                                                                           <*>PacketResponder <*> for block <*> terminating<*>   INFO                            dfs.DataNode$PacketResponder   46.079
+E9           1706514  15.2700                                                                                         <*>Received block<*>of size<*>from<*>   INFO                            dfs.DataNode$PacketResponder   61.349
+E21          1402047  12.5456                                                                                                   <*>Deleting block<*>file<*>   INFO                                           dfs.FSDataset   73.895
+E23          1396174  12.4930                                                                 <*>BLOCK* NameSystem<*>delete:<*>is added to invalidSet of<*>   INFO                                        dfs.FSNamesystem   86.388
+E22           575061   5.1457                                                                                      <*>BLOCK* NameSystem<*>allocateBlock:<*>   INFO                                        dfs.FSNamesystem   91.534
+E3            428726   3.8363                                                                                                       <*>Served block<*>to<*>   INFO                                dfs.DataNode$DataXceiver   95.370
+E4            356207   3.1874                                                                                        <*>Got exception while serving<*>to<*>   WARN                                dfs.DataNode$DataXceiver   98.557
+E2            120036   1.0741                                                                                              <*>Verification succeeded for<*>   INFO                                    dfs.DataBlockScanner   99.631
+E6              7097   0.0635                                                                                 <*>Received block<*>src:<*>dest:<*>of size<*>   INFO                                dfs.DataNode$DataXceiver   99.695
+E18             7002   0.0627                                                                                  <*>Starting thread to transfer block<*>to<*>   INFO                                            dfs.DataNode   99.758
+E25             7002   0.0627                                                                                          <*>BLOCK* ask<*>to replicate<*>to<*>   INFO                                        dfs.FSNamesystem   99.820
+E16             6937   0.0621                                                                                                 <*>:Transmitted block<*>to<*>   INFO                               dfs.DataNode$DataTransfer   99.882
+E20             5545   0.0496                                              <*>Unexpected error trying to delete block<*>BlockInfo not found in volumeMap<*>   WARN                                           dfs.FSDataset   99.932
+E7              3416   0.0306                                                                                         <*>writeBlock<*>received exception<*>   INFO                                dfs.DataNode$DataXceiver   99.963
+E13             1464   0.0131                                                                                        <*>Receiving empty packet for block<*>   INFO                              dfs.DataNode$BlockReceiver   99.976
+E28             1288   0.0115  <*>BLOCK* NameSystem<*>addStoredBlock: addStoredBlock request received for<*>on<*>size<*>But it does not belong to any file.   INFO                                        dfs.FSNamesystem   99.987
+E27              975   0.0087                           <*>BLOCK* NameSystem<*>addStoredBlock: Redundant addStoredBlock request received for<*>on<*>size<*>   WARN                                        dfs.FSNamesystem   99.996
+E14              155   0.0014                                                                                     <*>Exception in receiveBlock for block<*>   INFO                              dfs.DataNode$BlockReceiver   99.997
+E10              108   0.0010                                                                                             <*>PacketResponder<*>Exception<*>   INFO                            dfs.DataNode$PacketResponder   99.998
+E15               65   0.0006                                                   <*>Changing block file offset of block<*>from<*>to<*>meta file offset to<*>   INFO                              dfs.DataNode$BlockReceiver   99.999
+E8                49   0.0004                                                                               <*>PacketResponder<*>for block<*>Interrupted<*>   INFO                            dfs.DataNode$PacketResponder   99.999
+E29               47   0.0004                                                                               <*>PendingReplicationMonitor timed out block<*>   WARN  dfs.PendingReplicationBlocks$PendingReplicationMonitor  100.000
+E12               34   0.0003                                                                                    <*>:Exception writing block<*>to mirror<*>   INFO                              dfs.DataNode$BlockReceiver  100.000
+E1                10   0.0001                                                                                        <*>Adding an already existing block<*>   WARN                                    dfs.DataBlockScanner  100.000
+E17                9   0.0001                                                                                          <*>:Failed to transfer<*>to<*>got<*>   WARN                               dfs.DataNode$DataTransfer  100.000
+E19                5   0.0000                                                                                                            <*>Reopen Block<*>   INFO                                           dfs.FSDataset  100.000
+E24                4   0.0000                                       <*>BLOCK* Removing block<*>from neededReplications as it does not belong to any file<*>   INFO                                        dfs.FSNamesystem  100.000
+distinct templates seen: 29; templates covering 95% of lines: 8
+UNK (no template matched): 0
+
+regex-masked templates on 500k-line sample: 37 distinct; top 25:
+content
+Receiving block <BLK> src: <IP> dest: <IP>                                                                                                                                                                            76781
+BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <NUM>                                                                                                                                 76698
+PacketResponder <NUM> for block <BLK> terminating                                                                                                                                                                     76689
+Received block <BLK> of size <NUM> from <IP>                                                                                                                                                                          76301
+Deleting block <BLK> file <PATH>/<BLK>                                                                                                                                                                                63153
+BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>                                                                                                                                                        62482
+BLOCK* NameSystem.allocateBlock: <PATH> <BLK>                                                                                                                                                                         25829
+<IP> Served block <BLK> to <IP>                                                                                                                                                                                       18975
+<IP>:Got exception while serving <BLK> to <IP>:                                                                                                                                                                       15890
+Verification succeeded for <BLK>                                                                                                                                                                                       5363
+<IP>:Transmitted block <BLK> to <IP>                                                                                                                                                                                    324
+BLOCK* ask <IP> to replicate <BLK> to datanode(s) <IP>                                                                                                                                                                  319
+<IP> Starting thread to transfer block <BLK> to <IP>                                                                                                                                                                    301
+Received block <BLK> src: <IP> dest: <IP> of size <NUM>                                                                                                                                                                 301
+Unexpected error trying to delete block <BLK>. BlockInfo not found in volumeMap.                                                                                                                                        249
+writeBlock <BLK> received exception java.io.IOException: Could not read from stream                                                                                                                                     123
+Receiving empty packet for block <BLK>                                                                                                                                                                                   64
+BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for <BLK> on <IP> size <NUM> But it does not belong to any file.                                                                                       62
+BLOCK* NameSystem.addStoredBlock: Redundant addStoredBlock request received for <BLK> on <IP> size <NUM>                                                                                                                 54
+BLOCK* ask <IP> to replicate <BLK> to datanode(s) <IP> <IP>                                                                                                                                                               9
+<IP> Starting thread to transfer block <BLK> to <IP>, <IP>                                                                                                                                                                7
+PendingReplicationMonitor timed out block <BLK>                                                                                                                                                                           3
+Exception in receiveBlock for block <BLK> java.io.IOException: Connection reset by peer                                                                                                                                   3
+PacketResponder <BLK> <NUM> Exception java.net.SocketTimeoutException: <NUM> millis timeout while waiting for channel to be ready for read. ch : java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]        2
+writeBlock <BLK> received exception java.net.SocketTimeoutException                                                                                                                                                       2
+
+== identifiers
+distinct pids: 27,799
+lines with block id: 11,175,629 (100.000%)
+distinct block ids (first per line): 575,061
+n_blocks per line distribution:
+ n_blocks
+1    9773573
+2    1402056
+lines without block id, by template:
+ template_id
+E1     0
+E10    0
+E11    0
+E12    0
+E13    0
+E14    0
+E15    0
+E16    0
+E17    0
+E18    0
+distinct IPv4 in 2M-line sample: 203
+top ports:
+ 50010    1015790
+36804         28
+59155         27
+55915         27
+57597         26 
+ distinct ports: 28229
+lines per pid describe:
+ count      27799.0
+mean         402.0
+std        10620.2
+min            1.0
+50%          256.0
+90%          278.0
+99%          289.0
+max      1288017.0
+top pids:
+            n                                   components
+pid                                                      
+19   1288017  dfs.DataNode,dfs.FSNamesystem,dfs.FSDataset
+26    441387                             dfs.FSNamesystem
+27    444086    dfs.FSNamesystem,dfs.DataNode$DataXceiver
+28    539758                             dfs.FSNamesystem
+30    437971                             dfs.FSNamesystem
+32    338740    dfs.FSNamesystem,dfs.DataNode$DataXceiver
+34    338932    dfs.FSNamesystem,dfs.DataNode$DataXceiver
+35    339396                             dfs.FSNamesystem
+
+== example raw lines per template
+E5: 2008-11-09 20:35:18 pid=143 INFO dfs.DataNode$DataXceiver: Receiving block blk_-1608999687919862906 src: /10.250.19.102:54106 dest: /10.250.19.102:50010
+E26: 2008-11-09 20:35:19 pid=29 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.10.6:50010 is added to blk_-1608999687919862906 size 91178
+E11: 2008-11-09 20:35:19 pid=145 INFO dfs.DataNode$PacketResponder: PacketResponder 1 for block blk_-1608999687919862906 terminating
+E9: 2008-11-09 20:35:19 pid=145 INFO dfs.DataNode$PacketResponder: Received block blk_-1608999687919862906 of size 91178 from /10.250.10.6
+E21: 2008-11-09 20:45:24 pid=19 INFO dfs.FSDataset: Deleting block blk_-8213344449220111733 file /mnt/hadoop/dfs/data/current/subdir39/blk_-8213344449220111733
+E23: 2008-11-09 21:38:09 pid=32 INFO dfs.FSNamesystem: BLOCK* NameSystem.delete: blk_-1608999687919862906 is added to invalidSet of 10.250.10.6:50010
+E22: 2008-11-09 20:35:18 pid=35 INFO dfs.FSNamesystem: BLOCK* NameSystem.allocateBlock: /mnt/hadoop/mapred/system/job_200811092030_0001/job.jar. blk_-1608999687919862906
+E3: 2008-11-09 20:35:23 pid=148 INFO dfs.DataNode$DataXceiver: 10.250.11.100:50010 Served block blk_-3544583377289625738 to /10.250.19.102
+E4: 2008-11-09 21:38:49 pid=2471 WARN dfs.DataNode$DataXceiver: 10.251.71.68:50010:Got exception while serving blk_-8781759536960110370 to /10.250.17.225:
+E2: 2008-11-09 20:35:52 pid=13 INFO dfs.DataBlockScanner: Verification succeeded for blk_-9073992586687739851
+E6: 2008-11-09 20:35:21 pid=143 INFO dfs.DataNode$DataXceiver: Received block blk_-1608999687919862906 src: /10.251.215.16:52002 dest: /10.251.215.16:50010 of size 91178
+E18: 2008-11-09 20:35:21 pid=19 INFO dfs.DataNode: 10.250.14.224:50010 Starting thread to transfer block blk_-1608999687919862906 to 10.251.215.16:50010, 10.251.71.193:50010
+E25: 2008-11-09 20:35:21 pid=19 INFO dfs.FSNamesystem: BLOCK* ask 10.250.14.224:50010 to replicate blk_-1608999687919862906 to datanode(s) 10.251.215.16:50010 10.251.71.193:50010
+E16: 2008-11-09 20:35:21 pid=147 INFO dfs.DataNode$DataTransfer: 10.250.14.224:50010:Transmitted block blk_-1608999687919862906 to /10.251.215.16:50010
+E20: 2008-11-09 21:38:15 pid=19 WARN dfs.FSDataset: Unexpected error trying to delete block blk_-1067131609371010449. BlockInfo not found in volumeMap.
+E7: 2008-11-09 20:36:33 pid=147 INFO dfs.DataNode$DataXceiver: writeBlock blk_-3102267849859399193 received exception java.net.SocketTimeoutException
+E13: 2008-11-09 20:45:30 pid=526 INFO dfs.DataNode$BlockReceiver: Receiving empty packet for block blk_-3842070622043972712
+E28: 2008-11-09 21:38:23 pid=29 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_5398314277015661293 on 10.251.199.86:50010 size 67108864 But it does not belong to any file.
+E27: 2008-11-09 20:49:17 pid=35 WARN dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: Redundant addStoredBlock request received for blk_3888635850409849568 on 10.251.107.227:50010 size 67108864
+E14: 2008-11-09 20:47:31 pid=148 INFO dfs.DataNode$BlockReceiver: Exception in receiveBlock for block blk_-3102267849859399193 java.io.IOException: Connection reset by peer
+E10: 2008-11-09 20:36:34 pid=190 INFO dfs.DataNode$PacketResponder: PacketResponder blk_-3102267849859399193 2 Exception java.io.EOFException
+E15: 2008-11-09 20:51:49 pid=750 INFO dfs.DataNode$BlockReceiver: Changing block file offset of block blk_4241467193520768333 from 0 to 30867456 meta file offset to 241159
+E8: 2008-11-09 20:51:49 pid=631 INFO dfs.DataNode$PacketResponder: PacketResponder 0 for block blk_4241467193520768333 Interrupted.
+E29: 2008-11-10 10:49:36 pid=16 WARN dfs.PendingReplicationBlocks$PendingReplicationMonitor: PendingReplicationMonitor timed out block blk_-5057834626410636236
+E12: 2008-11-09 21:07:50 pid=1237 INFO dfs.DataNode$BlockReceiver: 10.250.13.188:50010:Exception writing block blk_3858821904894294369 to mirror 10.251.39.160:50010
+E1: 2008-11-11 04:39:36 pid=19784 WARN dfs.DataBlockScanner: Adding an already existing block blk_-2074647664485597823
+E17: 2008-11-09 21:12:04 pid=1543 WARN dfs.DataNode$DataTransfer: 10.251.194.147:50010:Failed to transfer blk_992101295951175683 to 10.251.214.112:50010 got java.io.IOException: Connection reset by peer
+E19: 2008-11-10 01:46:06 pid=5794 INFO dfs.FSDataset: Reopen Block blk_7008279672769077211
+E24: 2008-11-10 10:44:43 pid=19 INFO dfs.FSNamesystem: BLOCK* Removing block blk_-3530301067936445915 from neededReplications as it does not belong to any file.
+
+== numeric values embedded in messages
+E6 size: n=7,097 distinct=969 min=11852 median=67108864 max=67108864 share==67108864: 0.817
+E9 size: n=1,706,514 distinct=27,400 min=78 median=67108864 max=67108864 share==67108864: 0.940
+E26 size: n=1,719,741 distinct=27,401 min=0 median=67108864 max=67108864 share==67108864: 0.939
+PacketResponder index (E11):
+ 0
+0    568913
+1    568890
+2    568876
+allocateBlock path examples:
+ 1      /mnt/hadoop/mapred/system/job_200811092030_000...
+15     /mnt/hadoop/mapred/system/job_200811092030_000...
+32     /mnt/hadoop/mapred/system/job_200811092030_000...
+48     /user/root/rand/_logs/history/ip-10-250-19-102...
+200    /user/root/rand/_temporary/_task_200811092030_...
+271    /user/root/rand/_temporary/_task_200811092030_...
+allocateBlock lines: 575,061; with job/task id: 575,061; distinct jobs: 25
+E4 (356,207 lines) exception texts:
+ Series([], )
+E7 (3,416 lines) exception texts:
+ 0
+java.io.IOException: Could not read from stream    3226
+java.io.IOException: Connection reset by peer        75
+java.io.EOFException                                 47
+java.net.SocketTimeoutException                      13
+java.io.IOException: Interrupted receiveBlock        11
+E10 (108 lines) exception texts:
+ 0
+java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channe    38
+java.io.EOFException                                                                          19
+java.net.SocketTimeoutException: <N> millis timeout while waiting for channel to be read      16
+java.io.IOException: Connection reset by peer                                                 11
+java.nio.channels.ClosedByInterruptException                                                  10
+E12 (34 lines) exception texts:
+ Series([], )
+E14 (155 lines) exception texts:
+ 0
+java.io.IOException: Connection reset by peer                                                 75
+java.io.EOFException                                                                          48
+java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channe    16
+java.nio.channels.ClosedByInterruptException                                                   8
+java.net.SocketTimeoutException: <N> millis timeout while waiting for channel to be read       5
+E17 (9 lines) exception texts:
+ 0
+java.io.IOException: Connection reset by peer    9
+E20 (5,545 lines) exception texts:
+ Series([], )
+saved fig1
+saved fig2

@@ -1,0 +1,4 @@
+/home/sinha/code/bosch/eda/infra_os/scripts/common.py:76: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return s.fillna("").str.contains(BAD_RX)
+Linux: parsed 25567 lines, unparseable 0 []
+wrote /home/sinha/code/bosch/data/processed/Linux.parquet: (25567, 13), ts range 2005-06-09 06:06:17 .. 2006-02-28 04:48:54, approx templates 738

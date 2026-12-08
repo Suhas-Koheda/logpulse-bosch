@@ -1,0 +1,8 @@
+lines=11,175,629 bad_timestamps=0 unk_template=0
+lines without block id=0; lines with >1 block=1,402,056
+wrote /home/sinha/code/bosch/data/processed/HDFS_v1.parquet
+wrote /home/sinha/code/bosch/data/processed/HDFS_v1_block_events.parquet: 11,175,629 (line,block) rows, 575,061 blocks
+
+real	0m50.397s
+user	2m36.775s
+sys	1m1.525s

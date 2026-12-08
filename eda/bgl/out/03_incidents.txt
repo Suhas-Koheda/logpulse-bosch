@@ -1,0 +1,161 @@
+=== ALERTS PER CATEGORY: lines vs incidents ===
+            lines  nodes  midplanes  days  inc_1m  inc_5m  inc_30m  inc_60m  inc_360m
+category                                                                             
+KERNDTLB   152734    541         44    11      37      37       22       16        10
+KERNSTOR    63491  22529         45     5       8       8        5        5         5
+APPSEV      49651   1024        128    67     146     136      130      114        85
+KERNMNTF    31531   1024        128    25     117     105       57       50        25
+KERNTERM    23338   9524        128    28      99      99       44       36        27
+KERNREC      6145   4609         10     7       9       9        9        8         7
+APPREAD      5983    512         64     5      13      11        7        7         5
+KERNRTSP     3983   3394        103   124     277     260      236      217       153
+APPRES       2370   1014        128    10      13      13       13       13        10
+APPUNAV      2048   1024        128     2       3       3        2        2         2
+APPTO        1991    972        128     1       4       4        3        3         1
+KERNMICRO    1503    960         72     5       6       5        5        5         5
+APPOUT        816    816        128     1       1       1        1        1         1
+KERNMNT       720    406         66     5       9       7        5        5         5
+APPBUSY       512    512         64     1       1       1        1        1         1
+KERNMC        342    265        109   142     307     291      274      256       178
+APPCHILD      320    288         36     3       3       3        3        3         3
+KERNSOCK      209     91         91    30      39      39       39       37        32
+KERNPOW       192      1          0     7      12      10       10       10         9
+LINKIAP       166      2          2     7      49      28       20       15         7
+APPALLOC      144    144         18     2       2       2        2        2         2
+KERNSERV       94      3          2     2       6       5        3        2         2
+MASABNORM      37      1          0    16      33      33       30       26        17
+LINKDISC       24      1          1     2      10       6        4        4         2
+KERNPAN        18     18         14    10      14      14       13       11        10
+KERNCON        16      7          7    14      16      16       16       15        14
+LINKPAP        14      5          5     5       7       5        5        5         5
+KERNNOETH      14      5          4     8      13      10        9        8         8
+MONPOW         12      7          7     7      10      10        8        8         7
+APPTORUS       10     10          6     3       4       4        4        4         3
+MASNORM        10      1          0     7       9       9        9        8         7
+KERNPROG        5      4          4     4       5       5        4        4         4
+KERNFLOAT       3      1          1     2       2       2        2        2         2
+KERNRTSA        3      2          2     2       2       2        2        2         2
+MMCS            3      2          2     2       2       2        2        2         2
+MONNULL         2      2          2     2       2       2        2        2         2
+LINKBLL         2      1          1     1       1       1        1        1         1
+KERNBIT         1      1          1     1       1       1        1        1         1
+KERNEXT         1      1          1     1       1       1        1        1         1
+KERNTLBE        1      1          1     1       1       1        1        1         1
+MONILL          1      1          1     1       1       1        1        1         1
+TOTAL {'lines': 348460, 'nodes': 49726, 'midplanes': 1682, 'days': 579, 'inc_1m': 1295, 'inc_5m': 1202, 'inc_30m': 1006, 'inc_60m': 914, 'inc_360m': 665}
+
+lines per incident (30-min, per category): 346
+
+per-category 30-min incidents: 1006
+lines per incident describe:
+count      1006.000000
+mean        346.381710
+std        5054.167668
+min           1.000000
+50%           1.000000
+90%         511.000000
+99%        2048.000000
+max      152182.000000
+duration (min) describe:
+count    1006.000000
+mean        4.109791
+std        18.097659
+min         0.000000
+50%         0.000000
+90%         9.675000
+99%        74.617500
+max       381.800000
+nodes per incident describe:
+count     1006.000000
+mean       146.065606
+std        911.871877
+min          1.000000
+50%          1.000000
+90%        503.000000
+99%       1024.000000
+max      22528.000000
+incidents with 1 line: 540  with >=1000 lines: 46 (these hold 80.2% of alert lines)
+incidents on a single node: 644 ; spanning >=2 midplanes: 294 ; >=10 midplanes: 190 ; >=2 racks: 292
+
+20 largest incidents (by lines):
+     category                      start  duration_min   lines  nodes  midplanes  racks             top_node  top_node_share
+28   KERNDTLB 2005-06-11 17:17:44.898186    381.800000  152182      1          1      1  R30-M0-N9-C:J16-U01        1.000000
+38   KERNSTOR 2005-06-14 09:05:23.409965     72.100000   47104  22528         44     22  R20-M0-N0-C:J02-U01        0.000064
+37   KERNSTOR 2005-06-13 17:36:20.973743      8.433333   16384  16384         32     16  R00-M0-N0-C:J02-U01        0.000061
+398  KERNMNTF 2005-09-03 13:39:21.615620     85.133333    3200   1016        127     64  R00-M0-N0-I:J18-U01        0.001250
+361  KERNMNTF 2005-08-31 22:28:33.179297    101.050000    2957   1024        128     64  R20-M1-N0-I:J18-U01        0.001691
+325  KERNTERM 2005-08-23 21:33:34.691080    145.333333    2896   1188        124     64  R12-M0-N4-C:J12-U01        0.002417
+282  KERNTERM 2005-08-17 01:44:47.482298    128.766667    2544   1097        122     64  R00-M1-N4-C:J12-U01        0.002358
+253    APPSEV 2005-08-12 23:48:41.890299     10.016667    2096   1024        128     64  R00-M0-N0-I:J18-U01        0.003817
+384  KERNMNTF 2005-09-02 13:21:38.149303     61.700000    2056   1024        128     64  R63-M0-N0-I:J18-U01        0.001459
+743  KERNTERM 2005-11-15 19:18:09.938517      2.366667    2048   2048          4      2  R56-M0-N0-C:J02-U01        0.000488
+744   KERNREC 2005-11-15 19:20:32.094527      0.766667    2048   2048          4      2  R56-M0-N0-C:J02-U01        0.000488
+39   KERNRTSP 2005-06-14 11:16:17.058052      1.116667    2048   2048          4      2  R26-M0-N0-C:J02-U01        0.000488
+434  KERNMNTF 2005-09-08 07:44:52.346619     25.250000    2048   1024        128     64  R00-M0-N0-I:J18-U01        0.000977
+549    APPSEV 2005-09-29 02:41:56.556351     23.750000    2041   1024        128     64  R00-M0-N0-I:J18-U01        0.000980
+43    APPREAD 2005-06-16 14:50:36.324561     12.566667    2040    510         64     32  R00-M0-N0-I:J18-U01        0.001961
+415  KERNMNTF 2005-09-05 11:39:37.596936     55.666667    1852   1014        128     64  R00-M0-N0-I:J18-U01        0.001620
+403  KERNMNTF 2005-09-04 14:34:09.885288     46.216667    1637    938        121     64  R00-M0-N0-I:J18-U01        0.001833
+274  KERNTERM 2005-08-15 23:09:17.659258    112.016667    1568   1120        115     62  R10-M0-NC-C:J12-U01        0.001913
+793     APPTO 2005-11-21 14:46:24.044051     14.700000    1514    942        128     64  R00-M0-N0-I:J18-U11        0.001321
+477  KERNMNTF 2005-09-13 08:48:00.488551     15.366667    1445   1024        128     64  R00-M0-N0-I:J18-U01        0.001384
+
+nodes with >=1 alert: 31375 ; top node R30-M0-N9-C:J16-U01 has 152185 alert lines (43.7%)
+top 10 alert nodes:
+node
+R30-M0-N9-C:J16-U01    152185
+NULL                      271
+R00-M0-NC-I:J18-U11       169
+R63-M0-L2-U21-A           160
+R50-M1-NC-I:J18-U11       148
+R00-M0-N0-I:J18-U11       131
+R00-M0-N4-I:J18-U01       128
+R00-M0-N0-I:J18-U01       126
+R00-M0-N4-I:J18-U11       126
+R00-M0-N8-I:J18-U01       125
+  R30-M0-N9-C:J16-U01: categories {'KERNDTLB': 152182, 'KERNMC': 2, 'KERNRTSP': 1} from 2005-06-11 17:17:44.605961 to 2005-06-13 04:47:31.679821
+  NULL: categories {'KERNPOW': 192, 'MASABNORM': 37, 'KERNSERV': 32} from 2005-06-28 13:53:21.974236 to 2005-12-07 23:15:21.508320
+  R00-M0-NC-I:J18-U11: categories {'KERNMNTF': 51, 'APPSEV': 50, 'KERNSOCK': 30} from 2005-06-04 00:24:43.626561 to 2006-01-04 08:00:05.167045
+
+GLOBAL EPISODES (any category, 30-min gap): 614
+lines describe:
+count       614.000000
+mean        567.524430
+std        6464.637238
+min           1.000000
+50%           4.000000
+90%         871.100000
+99%        3064.430000
+max      152183.000000
+episodes with >1 category: 283
+most common category mixes in multi-category episodes:
+categories
+KERNMC,KERNRTSP               110
+APPSEV,KERNMC,KERNRTSP         43
+APPSEV,MASABNORM               16
+APPSEV,KERNMC                  11
+KERNTERM,KERNREC                7
+KERNTERM,KERNDTLB               6
+APPSEV,APPRES,KERNMC            6
+KERNMNTF,KERNRTSP               5
+KERNDTLB,KERNRTSP               4
+KERNTERM,KERNDTLB,KERNRTSP      3
+KERNMNTF,LINKIAP,KERNRTSP       3
+MONPOW,MONNULL                  2
+APPSEV,KERNMC,APPRES            2
+LINKIAP,KERNRTSP                2
+KERNSTOR,KERNRTSP               2
+
+hours between consecutive episodes describe:
+count    613.000000
+mean       8.392484
+std       10.678317
+min        0.513889
+10%        0.942000
+50%        4.425556
+90%       19.332111
+max       91.714444
+days with >=1 alert line: 191 of 216
+
+non-empty 5-min windows: 14494 ; windows containing >=1 alert: 1054 (7.3%)
+all 5-min windows in span: 61841 ; alert windows as share of span: 1.7%

@@ -1,0 +1,15 @@
+burst events (minutes > 13358 lines, merged within 5 min): 9
+          burst_start  burst_lines  pre30_blocks  pre30_rate  post15_blocks  post15_rate  post15_late  post15_type0  post15_60_rate        job_writing  job_rate
+0 2008-11-10 10:30:00       464624             0         NaN           6157        0.064        0.250           313           0.016  200811101024_0001     0.024
+1 2008-11-10 21:01:00       415075           620       0.005           7135        0.051        0.173           118           0.028  200811101024_0005     0.032
+2 2008-11-10 22:06:00       244274         16957       0.029           7488        0.029        0.109           117           0.014  200811101024_0007     0.017
+3 2008-11-11 02:30:00       218535             0         NaN           5173        0.023        0.025            43           0.018  200811101024_0009     0.021
+4 2008-11-11 04:43:00       427510         16337       0.018           7290        0.079        0.181           371           0.037  200811101024_0011     0.045
+5 2008-11-11 06:52:00       243290         16039       0.017           7900        0.060        0.099           127           0.052  200811101024_0013     0.053
+6 2008-11-11 07:56:00       249499         17215       0.049           8130        0.011        0.089             4           0.012  200811101024_0014     0.012
+7 2008-11-11 08:59:00       245308         16978       0.013           8415        0.010        0.085             0           0.010  200811101024_0015     0.010
+8 2008-11-11 11:04:00       214686         16614       0.017              3        0.333        0.000             0             NaN  200811101024_0016     0.016
+
+bursts followed by >=500 new blocks within 15 min: 8; post-15-min anomaly rate > job rate in 7 of them; median post15 rate 0.040 vs median job rate 0.022; median post15 late-confirmation share 0.104 vs all blocks 0.027
+type-0 anomalies allocated within 15 min after a burst: 1,093 of 2,809
+blocks allocated within 15 min after a burst: 0.100 of blocks, 0.138 of anomalies, 0.389 of type-0 anomalies; rate inside 0.0402 vs outside 0.0281

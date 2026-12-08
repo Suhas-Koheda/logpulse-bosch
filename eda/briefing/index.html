@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogPulse data briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a data briefing for a hackathon team new to logs; finding first, calm and exact
+   IDEA an operator's shift briefing sheet: a readiness board, then a raw log printout with field callouts
+   PICTURE the dataset x capability readiness board; below it the annotated log line that teaches the format
+   COLOUR steel panel, black ink, white ground; alarm red only for anomalies and gaps; night #16191c
+   TYPE Inter Tight 600 headings, Inter text, JetBrains Mono for log lines
+   LAYOUT steel band with finding + three dataset readouts; board full width; sections in two columns on laptop, one on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272b);--soft:light-dark(#eef1f3,#1c2023);--ink:light-dark(#0b0c0d,#eef1f3);--mut:light-dark(#4a535b,#a9b2ba);--rule:light-dark(#c3cad0,#343a40);--red:light-dark(#d81e12,#ff5c4d);--code:light-dark(#f5f7f8,#0f1214)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px);max-width:21ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+code{overflow-wrap:anywhere}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--panel)}
+.lede{font-size:18px;max-width:64ch;margin-top:16px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:26px}
+.ro{background:var(--bg);border:1px solid var(--rule);padding:14px 16px}
+.ro h3{font-size:17px}
+.ro .big{font-family:"Inter Tight",sans-serif;font-size:clamp(26px,3vw,34px);font-weight:600;white-space:nowrap}
+.ro .sub{color:var(--mut);font-size:14px}
+.ro dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0 0;font-size:14px}
+.ro dt{color:var(--mut)}
+.ro dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid var(--rule);border-radius:999px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+td small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:3px}
+.board td:first-child{font-weight:600;width:24%}
+.board tr.grp td{background:var(--soft);font-weight:600;font-size:14px;color:var(--mut);padding-block:6px}
+.rt{display:inline-flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.pip{display:inline-flex;gap:3px}
+.pip i{width:10px;height:10px;border:1.5px solid var(--ink)}
+.pip i.f{background:var(--ink)}
+.rt.no{color:var(--red)}
+.rt.no .pip i{border-color:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:28px 40px}
+.anat{border:1px solid var(--rule);background:var(--code)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--rule)}
+.tabs button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.sg:focus-visible,.legend li:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.line{font:500 15px/2.1 "JetBrains Mono",monospace;padding:18px 16px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sg{background:color-mix(in srgb,var(--c) 18%,transparent);border-bottom:3px solid var(--c);padding:2px 1px;cursor:pointer}
+.anat.has-on .sg:not(.on),.anat.has-on .legend li:not(.on){opacity:.35}
+.cap{padding:0 16px 10px;font-size:14px;color:var(--mut)}
+.legend{list-style:none;margin:0;padding:0 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:8px 20px}
+.legend li{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;padding:8px 0;border-top:1px solid var(--rule);cursor:pointer;font-size:15px}
+.legend .sw{width:14px;height:14px;margin-top:4px;background:var(--c)}
+.legend b{font-weight:600}
+.legend span.d{grid-column:2;color:var(--mut);font-size:14px;line-height:1.45}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px 24px;margin:22px 0 0;padding:0}
+.terms div{border-top:2px solid var(--ink);padding-top:8px}
+.terms dt{font-weight:600}
+.terms dd{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.lesson{border-top:2px solid var(--ink);padding-top:14px}
+.lesson p{font-size:16px}
+.bars{display:grid;gap:10px;margin:14px 0 6px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 12px;align-items:center;font-size:14px}
+.track{display:flex;height:26px;background:var(--soft);overflow:hidden}
+.track span{display:flex;align-items:center;padding:0 6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.s-red{background:var(--red);color:#fff}
+.s-ink{background:var(--ink);color:var(--bg)}
+.s-mid{background:var(--panel);color:var(--ink)}
+.vals{display:grid;gap:7px;margin:14px 0 6px}
+.val{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.val .t{height:16px;background:var(--soft)}
+.val .t i{display:block;height:100%;background:var(--mut)}
+.val.an .t i{background:var(--red)}
+.val.sus .t i{background:transparent;border:2px dashed var(--red)}
+.val b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.sq{display:grid;grid-template-columns:repeat(10,minmax(0,28px));gap:4px;margin:14px 0 6px}
+.sq i{aspect-ratio:1;background:var(--panel)}
+.sq i.a{background:var(--red)}
+.ladder{margin:14px 0 6px;font-size:14px}
+.rung{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:12px}
+.rung .t{position:relative;height:14px;background:var(--soft)}
+.rung .t i{position:absolute;top:0;bottom:0;background:var(--red)}
+.ticks{position:relative;height:20px;color:var(--mut);font-size:13px}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.note{font-size:14px;color:var(--mut)}
+.ds{border-top:6px solid var(--ink);padding-top:14px}
+.ds ul{margin:6px 0 14px;padding-left:20px}
+.ds li{margin-bottom:6px}
+.ds h4{margin:14px 0 4px;font-size:15px;font-family:Inter,sans-serif}
+.ds table{font-size:14px;margin:10px 0}
+.ds td{padding:6px 4px}
+.ds td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.warn li::marker{color:var(--red)}
+.dec{counter-reset:d;display:grid;gap:18px;margin-top:8px}
+.dec>div{border-left:4px solid var(--ink);padding:4px 0 4px 16px}
+.files td:first-child{font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywhere;width:46%}
+pre.snip{background:var(--code);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",monospace;margin:0}
+.copy{font:500 14px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin:0 0 8px}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.board td:first-child{width:auto;padding-inline-start:0;font-size:15px}.board td:first-child::before{display:none}.bar{grid-template-columns:1fr}.val{grid-template-columns:minmax(0,1fr) 4em}.val .t{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.sg,.legend li{transition:opacity .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Our log data is good at catching and explaining failures, and weak at predicting them</h1>
+<p class="lede">We explored three labeled loghub datasets in full: HDFS_v1, BGL and OpenStack. Together they cover anomaly detection, correlation and "normal spike vs real problem" very well. Prediction only works for one node or one VM at a time, with short lead times. <b>None of the three has CPU or memory metrics</b>, so that scenario needs a stand-in signal or extra data. That gap is the main decision before we build.</p>
+<div class="readouts">
+ <div class="ro"><h3>HDFS_v1 · file system</h3><div class="big">11.2M lines</div><div class="sub">38.7 hours, 1 master + 203 storage nodes</div>
+  <dl><dt>Labeled unit</dt><dd>block (575,061)</dd><dt>Anomalous</dt><dd>16,838 · 2.93%</dd><dt>Message types</dt><dd>29</dd></dl></div>
+ <div class="ro"><h3>BGL · supercomputer</h3><div class="big">4.7M lines</div><div class="sub">215 days, 65,536 compute + 1,024 I/O nodes</div>
+  <dl><dt>Labeled unit</dt><dd>line</dd><dt>Alert lines</dt><dd>348,460 · 7.34%</dd><dt>Real incidents</dt><dd>about 1,006</dd></dl></div>
+ <div class="ro"><h3>OpenStack · cloud</h3><div class="big">208k lines</div><div class="sub">29.5 hours, 3 services, 2,069 VMs</div>
+  <dl><dt>Labeled unit</dt><dd>VM</dd><dt>Anomalous</dt><dd>4 VMs · 2 incidents</dd><dt>Message types</dt><dd>99</dd></dl></div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#board">Readiness board</a><a href="#anatomy">How to read a log</a><a href="#lessons">Six lessons</a><a href="#datasets">Dataset profiles</a><a href="#decide">Decisions</a><a href="#files">Files</a>
+</nav>
+
+<section class="band" id="board">
+<div class="wrap">
+<h2>What each dataset can show, against the brief</h2>
+<p>Rows are the five things the brief asks the system to do, then the five example scenarios. Each rating comes from the EDA on the full data, not the 2k samples.</p>
+<div class="scroll"><table class="board stack" id="boardT"><thead><tr><th>Brief asks for</th><th>HDFS_v1</th><th>BGL</th><th>OpenStack</th></tr></thead><tbody></tbody></table></div>
+<div class="key"><span class="rt"><span class="pip"><i class="f"></i><i class="f"></i><i class="f"></i></span>Strong</span><span class="rt"><span class="pip"><i class="f"></i><i class="f"></i><i></i></span>Usable, with caveats</span><span class="rt"><span class="pip"><i class="f"></i><i></i><i></i></span>Weak or proxy only</span><span class="rt no"><span class="pip"><i></i><i></i><i></i></span>Not possible</span></div>
+</div>
+</section>
+
+<section class="band" id="anatomy" style="background:var(--soft)">
+<div class="wrap">
+<h2>How to read a log line</h2>
+<p>A log is a text file where a program writes one line each time something happens. Every line has a few fixed fields at the front (when, where, how serious) and a free-text message at the end. Pick a dataset, then tap any coloured part of the line to see what it means.</p>
+<div class="anat" id="anat">
+ <div class="tabs" role="group" aria-label="Dataset"><button type="button" id="t-os" data-ds="os" aria-pressed="true">OpenStack</button><button type="button" id="t-hdfs" data-ds="hdfs" aria-pressed="false">HDFS_v1</button><button type="button" id="t-bgl" data-ds="bgl" aria-pressed="false">BGL</button></div>
+ <pre class="line" id="line"></pre>
+ <p class="cap" id="cap"></p>
+ <ul class="legend" id="legend"></ul>
+</div>
+<dl class="terms">
+ <div><dt>Template (event type)</dt><dd>The fixed text of a message with the changing parts masked: <code>Receiving block &lt;*&gt; src: &lt;*&gt; dest: &lt;*&gt;</code>. Millions of lines collapse into a few dozen templates (29 in HDFS, 99 in OpenStack, 369 in BGL). Turning lines into template ids is step 1 of every method.</dd></div>
+ <div><dt>Variables</dt><dd>The parts that change: ids, IP addresses, sizes, durations. Some are the useful numbers, such as response time or memory error counts.</dd></div>
+ <div><dt>Session or trace</dt><dd>All lines that share an id (HDFS block id, OpenStack request or VM id, BGL node location). Grouping by id turns a stream of lines into stories you can label and compare.</dd></div>
+ <div><dt>Label</dt><dd>The ground truth. It is attached at different levels: per block (HDFS), per line (BGL) or per VM (OpenStack). Always check what unit a label belongs to before you score anything.</dd></div>
+ <div><dt>Incident</dt><dd>One real problem, which can print thousands of lines. Count incidents, not lines, or one noisy failure dominates every metric.</dd></div>
+ <div><dt>Precursor and lead time</dt><dd>A signal that shows up before a failure, and how long before. A "precursor" printed one second before the alert is not a prediction. That trap is called leakage.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="band" id="lessons">
+<div class="wrap">
+<h2>Six things the data taught us</h2>
+<div class="cols">
+
+<div class="lesson">
+<h3>1. Severity words do not mark the problems</h3>
+<p>The level a developer chose (INFO, WARN, FATAL) is a poor guide. Most HDFS anomalies have no warning at all, and many normal blocks do. Every labeled OpenStack anomaly is plain INFO.</p>
+<div class="bars">
+ <div class="bar"><span>HDFS anomalous blocks</span><div class="track"><span class="s-red" style="width:48.2%">48% have a WARN</span><span class="s-mid" style="width:51.8%">52% have none</span></div></div>
+ <div class="bar"><span>HDFS normal blocks</span><div class="track"><span class="s-ink" style="width:22.6%">23% WARN</span><span class="s-mid" style="width:77.4%">77% none</span></div></div>
+ <div class="bar"><span>BGL FATAL / FAILURE lines</span><div class="track"><span class="s-red" style="width:40.7%">41% real alerts</span><span class="s-mid" style="width:59.3%">59% not alerts</span></div></div>
+ <div class="bar"><span>OpenStack labeled-VM lines</span><div class="track"><span class="s-mid" style="width:100%">112 lines, 100% INFO</span></div></div>
+</div>
+<p class="note">"Any WARN means anomaly" on HDFS: precision 0.06, recall 0.48.</p>
+</div>
+
+<div class="lesson">
+<h3>2. Count incidents, not lines</h3>
+<p>BGL's 348,460 alert lines are about 1,006 incidents. One chip in a 6.4-hour error storm printed 43.7% of all alert lines by itself. A detector that catches only that storm already looks great on line-level scores.</p>
+<div class="bars">
+ <div class="bar"><span>BGL alert lines</span><div class="track"><span class="s-red" style="width:43.7%">1 storm 43.7%</span><span class="s-ink" style="width:36.5%">45 big 36.5%</span><span class="s-mid" style="width:19.8%">960 others</span></div></div>
+</div>
+<p class="note">The same trap elsewhere: OpenStack's 196 ERROR/CRITICAL lines are 12 events, because one Python traceback prints 24 lines. Its 4 labeled VMs are really 2 incidents.</p>
+</div>
+
+<div class="lesson">
+<h3>3. The biggest spikes are usually harmless</h3>
+<p>Of BGL's 20 busiest hours, 17 have no alert at all. They are crashed user jobs writing core dumps and diagnostic dumps. HDFS's 42 busiest minutes hold a quarter of all its lines, and they are routine deletion storms.</p>
+<div class="sq" aria-label="20 busiest BGL hours: 3 with alerts, 17 without"><i class="a"></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="note">Each square is one of BGL's 20 busiest hours; red squares contain an alert. The positions are illustrative. A volume threshold as an alert detector gets 19–30% precision.</p>
+</div>
+
+<div class="lesson">
+<h3>4. The signal is in shape and timing, not keywords</h3>
+<p>The four labeled OpenStack VMs logged the same 28 events in the same order as normal VMs. The only difference is that one boot phase took two to three times longer. In HDFS, about 37% of anomalies are writes that started and never finished: events are <i>missing</i>, and nothing says "error".</p>
+<div class="vals" aria-label="OpenStack VM spawn times in seconds">
+ <div class="val"><span>Typical normal VM (median)</span><div class="t"><i style="width:35.9%"></i></div><b>19.7 s</b></div>
+ <div class="val"><span>Slowest of 1,869 normal VMs</span><div class="t"><i style="width:41.0%"></i></div><b>22.6 s</b></div>
+ <div class="val sus"><span>d7d68893, unlabeled but suspect</span><div class="t"><i style="width:48.5%"></i></div><b>26.7 s</b></div>
+ <div class="val an"><span>Labeled anomaly 544fd51c</span><div class="t"><i style="width:76.0%"></i></div><b>41.8 s</b></div>
+ <div class="val an"><span>Labeled anomaly ae651dff</span><div class="t"><i style="width:53.6%"></i></div><b>29.5 s</b></div>
+ <div class="val an"><span>Labeled anomaly a445709b</span><div class="t"><i style="width:92.2%"></i></div><b>50.7 s</b></div>
+ <div class="val an"><span>Labeled anomaly 1643649d</span><div class="t"><i style="width:56.9%"></i></div><b>31.3 s</b></div>
+</div>
+<p class="note">Severity rules and sequence-only models (DeepLog style) find none of the four; timing rules find all four.</p>
+</div>
+
+<div class="lesson">
+<h3>5. Prediction works for one machine at a time, with short warning</h3>
+<p>Asked system-wide whether any alert will happen in the next hour, BGL scores ROC-AUC 0.54, barely better than a coin flip (0.5). The real early warnings are local: one node, one VM.</p>
+<div class="ladder" aria-label="Lead times on a log scale">
+ <div class="rung"><span><b>OpenStack:</b> a boot phase overruns its normal max, so an alert fires 14–36 s before the slow build finishes</span><div class="t"><i style="left:21.6%;width:7.8%"></i></div></div>
+ <div class="rung"><span><b>HDFS:</b> node 10.251.123.33 confirmed replicas late about 30–40 min before its blocks went 100% anomalous</span><div class="t"><i style="left:61.4%;width:2.4%"></i></div></div>
+ <div class="rung"><span><b>BGL:</b> node R47-M1-N4-C:J17-U11 memory corrections climbed 55,152 → 333,360 for about 22 h before a fatal error</span><div class="t"><i style="left:71.6%;width:20.8%"></i></div></div>
+ <div class="ticks"><span style="left:0">1 s</span><span style="left:33.5%">1 min</span><span style="left:67.1%">1 h</span><span style="left:93.1%">1 day</span></div>
+</div>
+<p class="note">The strongest BGL predictor is repetition: after a node fails, 39% fail again within 24 h, versus about 0.004% for a random node in a random day.</p>
+</div>
+
+<div class="lesson">
+<h3>6. No dataset has CPU or memory usage</h3>
+<p>The brief's "CPU/memory rising before degradation" scenario cannot be shown with real usage numbers. The closest real signals are below.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Signal</th><th>HDFS_v1</th><th>BGL</th><th>OpenStack</th></tr></thead>
+<tbody>
+<tr><td>CPU usage</td><td>None</td><td>None</td><td>None (vCPU counts are allocations)</td></tr>
+<tr><td>Memory usage</td><td>None</td><td>Corrected memory error counts per node</td><td>Allocations only, flat</td></tr>
+<tr><td>Response time</td><td>Replica confirmation lag, 1-s timestamps</td><td>None (NFS retry back-off seconds)</td><td><b>Yes:</b> <code>time:</code> on every API call</td></tr>
+<tr><td>Operation duration</td><td>Write latency, derived</td><td>None</td><td><b>Yes:</b> "Took X seconds to spawn"</td></tr>
+</tbody></table></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="band" id="datasets" style="background:var(--soft)">
+<div class="wrap">
+<h2>The three datasets, one by one</h2>
+<div class="cols">
+
+<div class="ds">
+<h3>HDFS_v1: the detection benchmark</h3>
+<p>Logs from a Hadoop file system running benchmark jobs for 38.7 hours in November 2008. Files are split into 64 MB blocks, each copied to 3 storage nodes. Each block's lines form one trace, labeled Normal or Anomaly.</p>
+<table><tbody><tr><td>Lines</td><td>11,175,629</td></tr><tr><td>Blocks (labeled unit)</td><td>575,061</td></tr><tr><td>Anomalous blocks</td><td>16,838 (2.93%)</td></tr><tr><td>Levels</td><td>INFO 96.75%, WARN 3.25%, no ERROR</td></tr></tbody></table>
+<h4>Best stories</h4>
+<ul>
+<li>Anomaly is a wrong sequence: 53.8% of normal blocks follow one 19-line pattern, while anomalies have missing or extra events.</li>
+<li>One bad storage node: 10.251.106.10 has an 18.3% anomaly rate against a 1.7% median, and printed about 96% of the "does not belong to any file" messages.</li>
+<li>Detection is easy once lines are grouped by block: "count pattern never seen in a normal block" reaches F1 0.99.</li>
+</ul>
+<h4>Watch out</h4>
+<ul class="warn">
+<li>Labels were made by hand-written rules over these same events, so near-perfect scores are partly circular.</li>
+<li>The 2k sample is random lines, so traces can't be rebuilt from it, and its template numbers differ from the full set.</li>
+<li>No hostname field. Nodes appear only as IPs inside messages.</li>
+</ul>
+</div>
+
+<div class="ds">
+<h3>BGL: the root-cause and noise dataset</h3>
+<p>Hardware and system events from the Blue Gene/L supercomputer, 215 days in 2005–06. Every line names a physical location: rack, midplane, node card, chip. That location tree is how failures are correlated.</p>
+<table><tbody><tr><td>Lines</td><td>4,747,963</td></tr><tr><td>Alert lines (labeled per line)</td><td>348,460 (7.34%)</td></tr><tr><td>Alert categories</td><td>41</td></tr><tr><td>Incidents (30-min grouping)</td><td>about 1,006</td></tr></tbody></table>
+<h4>Best stories</h4>
+<ul>
+<li>Hardware fault, then crash: 76% of node-local kernel panics follow a machine check on the same node within 10 min (167 cases).</li>
+<li>One cause, many symptoms: a file-system outage on 2005-09-03 hit 1,016 I/O nodes across 127 of 128 midplanes.</li>
+<li>Planned maintenance explains alerts: a "PrepareForService" line precedes 45–67% of link and power alerts, against 7.7% at random times.</li>
+</ul>
+<h4>Watch out</h4>
+<ul class="warn">
+<li>The alert label is basically a keyword rule. Looking up each template's usual label reproduces it with F1 0.9998.</li>
+<li>Crash-dump lines are printed seconds before their alert. Counting them as warnings is leakage.</li>
+<li>New failure types appear over time: 16 alert templates show up only in the last 40% of the timeline.</li>
+</ul>
+</div>
+
+<div class="ds">
+<h3>OpenStack: the cross-service dataset</h3>
+<p>A small OpenStack cloud on CloudLab, May 2017. A script creates, boots and deletes one VM about every 42 seconds. Three services log it: nova-api (the front door), nova-compute (builds VMs) and nova-scheduler.</p>
+<table><tbody><tr><td>Lines</td><td>207,820</td></tr><tr><td>VMs</td><td>2,069</td></tr><tr><td>Labeled anomalous VMs</td><td>4 (2 incidents)</td></tr><tr><td>Request ids shared by api and compute</td><td>4,129</td></tr></tbody></table>
+<h4>Best stories</h4>
+<ul>
+<li>Cause in one service, symptom in another: compute goes silent for 14.7–31.2 s while the client polls the API 40–68 times (normal max 30). API latency doesn't move.</li>
+<li>A real outage hidden in the "normal" files: at 06:25 the identity service returned 503, nova-api logged CRITICAL, the workload stopped and a VM was left stranded.</li>
+<li>Scary-looking but harmless: all 8 ERROR tracebacks are a race with VM deletion, and 3,969 HTTP 404s are routine.</li>
+</ul>
+<h4>Watch out</h4>
+<ul class="warn">
+<li>Only 4 labels. Report per-incident results, not F1 scores.</li>
+<li>Remove the 06:25 outage from "normal" data before learning what normal looks like.</li>
+<li>The scheduler logs no request ids, so the trace is api → compute only.</li>
+</ul>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class="band" id="decide">
+<div class="wrap">
+<h2>Decisions for the team before Day 1 work</h2>
+<div class="dec">
+<div><h3>Which dataset carries which part of the demo</h3><p>Suggestion: use each where it is strongest. HDFS for detection and explaining what is missing from a trace. BGL for root cause over the location tree, storm de-duplication, normal-vs-real and node-health prediction. OpenStack for cross-service tracing, timing anomalies and in-flight early warning. If we have to cut one, BGL plus OpenStack cover the most scenarios between them.</p></div>
+<div><h3>How to handle the CPU/memory scenario</h3><p>Option A: show it with real stand-in signals (BGL corrected-memory-error counts per node, OpenStack operation durations) and say plainly that they are proxies. Option B: add a synthetic metrics stream lined up with real incidents, clearly labeled as synthetic. Suggestion: A first, and B only if the demo needs a literal CPU chart.</p></div>
+<div><h3>How we will score ourselves</h3><p>Per incident or per window, not per line. Train/test splits by time, never shuffled. Ignore signals printed within a minute of the failure, since that is leakage. Say on stage which labels come from rules.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="files" style="background:var(--soft)">
+<div class="wrap">
+<h2>What's on disk</h2>
+<p>Everything is under <code>/home/sinha/code/bosch/</code>. The parsed Parquet files are the queryable structured format the Day 1 brief asks for, so nobody has to re-parse the raw logs.</p>
+<div class="scroll"><table class="files stack"><thead><tr><th>Path</th><th>What it is</th></tr></thead><tbody>
+<tr><td>data/processed/HDFS_v1.parquet</td><td>One row per line with template id and block id. Also <code>HDFS_v1_blocks.parquet</code> (one row per block, with label and event counts) and <code>HDFS_v1_block_events.parquet</code> (sequences).</td></tr>
+<tr><td>data/processed/BGL.parquet</td><td>4.7M rows: UTC time, node, rack/midplane/node card, level, template id, alert label.</td></tr>
+<tr><td>data/processed/OpenStack.parquet</td><td>207,820 rows × 36 columns: service, request and VM ids, HTTP status, response time, durations, label.</td></tr>
+<tr><td>eda/hdfs/, eda/bgl/, eda/openstack_hadoop/</td><td>FINDINGS.md (full write-up with every number), scripts/ to reproduce, figures/ with charts.</td></tr>
+<tr><td>data/raw/, data/loghub/</td><td>Original downloads and the 2k-line samples. Use the samples only to learn formats.</td></tr>
+<tr><td>.venv/</td><td>Python environment with pandas, scikit-learn, statsmodels, duckdb and drain3 (a log template miner).</td></tr>
+</tbody></table></div>
+<h3 style="margin:22px 0 8px">Load the data</h3>
+<button type="button" class="copy" id="copyBtn">Copy code</button>
+<pre class="snip" id="snip">import pandas as pd
+
+# OpenStack: one row per log line
+os_logs = pd.read_parquet("data/processed/OpenStack.parquet")
+
+# HDFS: one row per block, with label and per-event counts
+hdfs_blocks = pd.read_parquet("data/processed/HDFS_v1_blocks.parquet")
+
+# BGL: 4.7M rows, so read only the columns you need
+bgl = pd.read_parquet("data/processed/BGL.parquet",
+                      columns=["ts_unix", "node", "level", "template_id", "is_alert"])</pre>
+</div>
+</section>
+
+<footer class="band foot">
+<div class="wrap">
+<p>Prepared 7 December 2026 from EDA on the full loghub datasets. Key figures were recounted directly from the raw logs. Not explored: Hadoop, Zookeeper, HPC, Linux, Mac, Apache, OpenSSH, HealthApp, Proxifier and Android (the scope was narrowed to these three), and Thunderbird, Windows, Spark and HDFS_v2/v3 (too large to download).</p>
+</div>
+</footer>
+
+<script>
+{
+const P=['<span class="pip"><i></i><i></i><i></i></span>','<span class="pip"><i class="f"></i><i></i><i></i></span>','<span class="pip"><i class="f"></i><i class="f"></i><i></i></span>','<span class="pip"><i class="f"></i><i class="f"></i><i class="f"></i></span>'];
+const W=['Not possible','Weak','Usable','Strong'];
+const cell=(r,n)=>`<td><span class="rt${r===0?' no':''}">${P[r]}${W[r]}</span><small>${n}</small></td>`;
+const rows=[
+ ['g','The five capabilities'],
+ ['Understand logs',[3,'Clean, 29 templates, parser matches loghub exactly'],[3,'Rich vocabulary, location tree, crash dumps'],[3,'Fully parseable, HTTP status and latency fields']],
+ ['Detect anomalies',[3,'The classic benchmark, but labels are rule-made'],[2,'Labels are keyword rules, so detection is easy'],[2,'Timing finds all 4, but only 4 labels']],
+ ['Correlate events',[2,'Block id, IPs, job id; no hostname'],[3,'Rack → midplane → node card → chip tree'],[3,'Request and VM ids link api and compute']],
+ ['Predict failures',[1,'Only within a trace, or one node ~30–40 min ahead'],[2,'Per node only; system-wide AUC 0.54'],[1,'In-flight only, seconds ahead']],
+ ['Recommend actions',[1,'No action ground truth'],[2,'Messages say "consider replacing the card"'],[2,'A few concrete cases (stuck VM, identity outage)']],
+ ['g','The five example scenarios'],
+ ['Increasing errors before a failure',[0,'No ERROR level, no failure events'],[2,'Node R47: memory errors for 22 h, then fatal'],[0,'Zero errors in the abnormal file']],
+ ['CPU / memory rising before degradation',[0,'No metrics'],[1,'Proxy: corrected memory error counts'],[0,'Allocations only, flat']],
+ ['Several errors, root cause in one service',[2,'One bad storage node'],[3,'Machine check → panic; file system → 1,016 nodes'],[2,'Compute slow → API polling; identity 503']],
+ ['Response time spikes before an outage',[1,'Proxy: replica confirmation lag'],[0,'No latency data'],[1,'Latency exists but does not rise beforehand']],
+ ['Normal spikes vs real anomalies',[3,'Deletion storms, harmless WARN noise'],[3,'17 of 20 busiest hours have no alert'],[3,'Benign tracebacks and 404s next to real ones']]
+];
+document.querySelector('#boardT tbody').innerHTML=rows.map(r=>r[0]==='g'?`<tr class="grp"><td colspan="4">${r[1]}</td></tr>`:`<tr><td>${r[0]}</td>${cell(...r[1])}${cell(...r[2])}${cell(...r[3])}</tr>`).join('');
+
+const C={time:'#2a7de1',where:'#0f9d8a',level:'#c98a00',id:'#8a4fd8',msg:'#7b8794',num:'#c2185b',label:'#e8251a'};
+const DS={
+ os:{cap:'One nova-api access line: a client asked for the list of servers and got it in 0.25 seconds.',
+  seg:[['nova-api.log.1.2017-05-16_13:53:08','src'],['2017-05-16 00:00:00.008','ts'],['25746','pid'],['INFO','lvl'],['nova.osapi_compute.wsgi.server','comp'],['[req-38101a0b-2096-447d-96ea-a692162415ae 113d3a99c3da401fbd62cc2caa5b96d2 54fadb412c4e40cdbaed9335e4c35a9e - - -]','req'],['10.11.10.1 "GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail HTTP/1.1"','msg'],['status: 200 len: 1893','st'],['time: 0.2477829','rt']],
+  f:[['src','where','Source file = service','Which program wrote it: <code>nova-api</code> is the front door, <code>nova-compute</code> builds the VMs. When <code>.log.1</code> switches to <code>.log</code>, the file was rotated. That switch lines up with the 06:25 outage.'],
+   ['ts','time','Timestamp','Millisecond precision. This is how events from different services get lined up.'],
+   ['pid','where','Process id','Which worker process. nova-api runs 22 of them.'],
+   ['lvl','level','Level','The developer\'s opinion of how serious it is. All 4 labeled anomalies are INFO.'],
+   ['comp','where','Component','The Python module inside the service.'],
+   ['req','id','Request context','Request id, user, project. The same <code>req-</code> id appears in nova-api and nova-compute, so it is the key for following one action across services.'],
+   ['msg','msg','Message','Free text. Masking its variables gives one of 99 templates.'],
+   ['st','num','Status and size','HTTP status (200 = OK) and response size in bytes.'],
+   ['rt','num','Response time','Seconds to answer: one of the few real metrics in any of the three datasets.']]},
+ hdfs:{cap:'One HDFS storage node starting to receive a copy of a block. About 19 lines like this make up one block\'s trace.',
+  seg:[['081109','d'],['203518','t'],['143','pid'],['INFO','lvl'],['dfs.DataNode$DataXceiver:','comp'],['Receiving block','tpl'],['blk_-1608999687919862906','blk'],['src: /10.250.19.102:54106 dest: /10.250.19.102:50010','ip']],
+  f:[['d','time','Date','YYMMDD, so 081109 is 9 Nov 2008.'],
+   ['t','time','Time','HHMMSS. Only 1-second precision, which limits any latency analysis.'],
+   ['pid','where','Thread id','Labeled "pid" but really a thread. Not unique across machines.'],
+   ['lvl','level','Level','Only INFO and WARN exist in 11.2M lines. There is no ERROR at all.'],
+   ['comp','where','Component','The Java class. FSNamesystem is the master (NameNode); DataNode classes are the storage machines.'],
+   ['tpl','msg','Template text','The fixed part of event E5, <code>Receiving block &lt;*&gt; src: &lt;*&gt; dest: &lt;*&gt;</code>, one of 29 templates.'],
+   ['blk','id','Block id','The session key. Labels belong to blocks, so group every line by this id first.'],
+   ['ip','where','Addresses','IP:port of nodes, the only way to identify machines. The addresses in this event are unreliable; use the master\'s messages instead.']]},
+ bgl:{cap:'One BGL chip reporting a corrected cache error. Normal: hardware fixes thousands of these every day.',
+  seg:[['-','lab'],['1117838570','ux'],['2005.06.03','d'],['R02-M1-N0-C:J12-U11','loc'],['2005-06-03-15.42.50.363779','lt'],['R02-M1-N0-C:J12-U11','loc2'],['RAS','type'],['KERNEL','comp'],['INFO','lvl'],['instruction cache parity error corrected','msg']],
+  f:[['lab','label','Label','"-" means normal. Anything else is one of 41 alert categories such as KERNDTLB, added afterwards by administrators\' rules.'],
+   ['ux','time','Unix time','Seconds since 1970, in UTC. Use this one for ordering.'],
+   ['d','time','Date','Local date, redundant.'],
+   ['loc','where','Location','Rack R02 → midplane M1 → node card N0 → card J12 → chip U11. Hardware that shares a parent shares power, cooling and failures.'],
+   ['lt','time','Local time','Microsecond precision, but it jumps at daylight saving (30 Oct 2005).'],
+   ['loc2','where','Location again','A copy of the location; differs in 324 odd lines.'],
+   ['type','where','Type','RAS (reliability, availability, serviceability) or NULL for control-system messages.'],
+   ['comp','where','Component','Which layer reported it: KERNEL, APP, MMCS, DISCOVERY, HARDWARE and more.'],
+   ['lvl','level','Level','INFO up to FATAL. 59% of FATAL/FAILURE lines are not alerts.'],
+   ['msg','msg','Message','Free text, one of 369 templates. "Corrected" errors are routine; a climbing count can be a warning sign.']]}
+};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const anat=document.getElementById('anat'),line=document.getElementById('line'),leg=document.getElementById('legend'),cap=document.getElementById('cap');
+const show=k=>{const d=DS[k];const col={};d.f.forEach(f=>{col[f[0]]=C[f[1]]});
+ line.innerHTML=d.seg.map(s=>`<span class="sg" tabindex="0" data-k="${s[1]}" style="--c:${col[s[1]]}">${esc(s[0])}</span>`).join(' ');
+ leg.innerHTML=d.f.map(f=>`<li tabindex="0" data-k="${f[0]}" style="--c:${C[f[1]]}"><span class="sw"></span><b>${f[2]}</b><span class="d">${f[3]}</span></li>`).join('');
+ cap.textContent=d.cap;anat.classList.remove('has-on');
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ds===k?'true':'false'));};
+const pick=k=>{const was=anat.querySelector(`.legend li.on[data-k="${k}"]`);anat.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+ if(was){anat.classList.remove('has-on');return}anat.querySelectorAll(`[data-k="${k}"]`).forEach(e=>e.classList.add('on'));anat.classList.add('has-on');};
+anat.addEventListener('click',e=>{const b=e.target.closest('.tabs button');if(b){show(b.dataset.ds);return}const t=e.target.closest('[data-k]');if(t)pick(t.dataset.k)});
+anat.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('[data-k]');if(t){e.preventDefault();pick(t.dataset.k)}});
+show('os');
+
+const btn=document.getElementById('copyBtn');
+btn.addEventListener('click',()=>{const txt=document.getElementById('snip').textContent;
+ const done=m=>{btn.textContent=m;setTimeout(()=>{btn.textContent='Copy code'},1800)};
+ try{navigator.clipboard.writeText(txt).then(()=>done('Copied'),()=>done('Select the code and copy it'))}catch(err){done('Select the code and copy it')}});
+}
+</script>
+</body>
+</html>

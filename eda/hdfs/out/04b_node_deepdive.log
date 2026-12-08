@@ -1,0 +1,96 @@
+(block,node) receive events: 1,146,847; never confirmed by NameNode: 6,583; of which in anomalous blocks: 0.955
+unconfirmed replicas in anomalous blocks: 6,287; top nodes: {'10.251.107.227': 51, '10.251.111.228': 48, '10.251.70.37': 47, '10.251.193.224': 47, '10.251.91.84': 45, '10.251.43.192': 42}
+  share on top-2 nodes: 0.016
+  by type, top unconfirmed node share:
+    type  3: n=2,950 top=10.251.91.84 0.010  2nd=10.251.111.228 0.010
+    type 31: n=3,226 top=10.251.89.155 0.008  2nd=10.251.122.79 0.008
+
+nodes with fewest received blocks:
+                blocks  anom   rate       z
+node                                      
+10.250.19.102     121    12  0.099   4.560
+10.251.39.160    3796   792  0.209  65.547
+10.251.123.33    4102   532  0.130  38.146
+
+node 10.251.106.10: blocks=5,227 anom=956 rate=0.183
+   busy hours (median node>50 blocks) where this node received 0 blocks: 0 -> []
+   anomaly types among its anomalous blocks: {4: 796, 0: 81, 5: 29, 3: 15}
+   hours with most anomalies: [('2008-11-10 01:00:00', 313, 343), ('2008-11-09 21:00:00', 174, 210), ('2008-11-10 00:00:00', 121, 209), ('2008-11-09 23:00:00', 102, 107)]
+
+node 10.251.39.160: blocks=3,796 anom=792 rate=0.209
+   busy hours (median node>50 blocks) where this node received 0 blocks: 0 -> []
+   anomaly types among its anomalous blocks: {0: 568, 5: 140, 8: 13, 4: 11}
+   hours with most anomalies: [('2008-11-11 07:00:00', 228, 247), ('2008-11-10 12:00:00', 150, 185), ('2008-11-10 11:00:00', 113, 263), ('2008-11-11 06:00:00', 68, 224)]
+
+node 10.251.123.33: blocks=4,102 anom=532 rate=0.130
+   busy hours (median node>50 blocks) where this node received 0 blocks: 0 -> []
+   anomaly types among its anomalous blocks: {0: 439, 5: 21, 3: 17, 1: 13}
+   hours with most anomalies: [('2008-11-10 12:00:00', 210, 215), ('2008-11-10 11:00:00', 96, 205), ('2008-11-11 04:00:00', 44, 189), ('2008-11-10 10:00:00', 41, 88)]
+
+node 10.251.107.50: blocks=4,891 anom=475 rate=0.097
+   busy hours (median node>50 blocks) where this node received 0 blocks: 0 -> []
+   anomaly types among its anomalous blocks: {0: 242, 5: 155, 9: 16, 31: 12}
+   hours with most anomalies: [('2008-11-11 05:00:00', 256, 333), ('2008-11-11 04:00:00', 83, 322), ('2008-11-11 06:00:00', 41, 167), ('2008-11-11 07:00:00', 22, 220)]
+
+E25 'ask X to replicate' (NameNode orders a new copy) - lines: 7002  in anomalous blocks: 4459
+   time distribution of E25 by hour (top): {Timestamp('2008-11-11 07:00:00'): 1219, Timestamp('2008-11-10 21:00:00'): 1030, Timestamp('2008-11-10 22:00:00'): 1009, Timestamp('2008-11-11 04:00:00'): 952, Timestamp('2008-11-11 08:00:00'): 848}
+
+== rate-normalised precursor check on 104 active 10-min bins (>=1000 new blocks)
+           warn_norm: lag0min r=+0.089  lag10min r=-0.083  lag20min r=-0.092  lag30min r=-0.063  lag60min r=+0.198
+              volume: lag0min r=+0.008  lag10min r=-0.197  lag20min r=-0.390  lag30min r=-0.429  lag60min r=-0.355
+    normal_write_p90: lag0min r=+0.041  lag10min r=-0.081  lag20min r=-0.185  lag30min r=-0.174  lag60min r=-0.113
+  autocorrelation of anomaly rate itself (lag 10 min): 0.757
+  normal-block write latency p90 per 10-min bin describe:
+ count      128.0
+mean       218.4
+std       1505.8
+min          0.0
+25%         53.0
+50%         57.0
+75%         58.0
+max      16949.0
+
+== Spearman correlation of per-10-min counts between anomaly types
+ Type    5     31    3     0     4     1 
+Type                                    
+5     1.00  0.63  0.66  0.69  0.29  0.73
+31    0.63  1.00  0.97  0.66  0.38  0.88
+3     0.66  0.97  1.00  0.69  0.35  0.89
+0     0.69  0.66  0.69  1.00  0.22  0.64
+4     0.29  0.38  0.35  0.22  1.00  0.24
+1     0.73  0.88  0.89  0.64  0.24  1.00
+saved fig6
+
+== per hour: node touching the most anomalous blocks (expected share if random ~ 3 replicas/203 nodes = 0.015)
+                   hour  anomalous_blocks        top_node  share_touching_top  top_node_rate_that_hour  median_node_rate  main_type
+0  2008-11-09 20:00:00               659   10.251.106.10               0.131                    0.905             0.029          4
+1  2008-11-09 21:00:00              1088   10.251.106.10               0.160                    0.829             0.035          4
+2  2008-11-09 23:00:00               821   10.251.106.10               0.125                    0.954             0.025          4
+3  2008-11-10 00:00:00               495   10.251.106.10               0.242                    0.577             0.024          4
+4  2008-11-10 01:00:00              2130   10.251.106.10               0.147                    0.913             0.038          4
+5  2008-11-10 02:00:00               142   10.251.106.10               0.099                    0.609             0.032          4
+6  2008-11-10 10:00:00               562   10.251.39.160               0.082                    0.422             0.029          0
+7  2008-11-10 11:00:00               805   10.251.39.160               0.140                    0.430             0.019          0
+8  2008-11-10 12:00:00               938   10.251.123.33               0.223                    0.977             0.037          0
+9  2008-11-10 14:00:00               372  10.251.193.224               0.108                    0.201             0.011          5
+10 2008-11-10 15:00:00               290  10.251.193.224               0.107                    0.203             0.014          5
+11 2008-11-10 21:00:00              1091  10.251.127.191               0.063                    0.205             0.023          5
+12 2008-11-10 22:00:00               610  10.251.110.196               0.059                    0.110             0.013          5
+13 2008-11-10 23:00:00                85   10.251.199.19               0.094                    0.129             0.000          5
+14 2008-11-11 02:00:00               277   10.250.10.144               0.087                    0.148             0.015          5
+15 2008-11-11 03:00:00               625   10.250.10.144               0.080                    0.141             0.012          5
+16 2008-11-11 04:00:00              1020   10.251.107.50               0.081                    0.259             0.022          0
+17 2008-11-11 05:00:00              1077   10.251.107.50               0.238                    0.769             0.023          0
+18 2008-11-11 06:00:00               693   10.251.39.160               0.101                    0.310             0.015          5
+19 2008-11-11 07:00:00              1683   10.251.39.160               0.134                    0.922             0.036          0
+20 2008-11-11 08:00:00               424   10.251.39.160               0.038                    0.059             0.006          5
+21 2008-11-11 09:00:00               351  10.251.107.242               0.023                    0.022             0.006          3
+22 2008-11-11 10:00:00               571  10.251.107.196               0.019                    0.030             0.009          3
+type-0 anomalies whose pipeline includes 10.251.39.160: 0.202
+type-0 anomalies whose pipeline includes 10.251.123.33: 0.156
+type-0 anomalies whose pipeline includes 10.251.107.50: 0.086
+type-0 anomalies whose pipeline includes 10.251.106.10: 0.029
+type-0 anomalies including at least one of those 4 nodes: 0.466
+type-4 anomalies whose pipeline includes 10.251.106.10: 0.642
+E28 'addStoredBlock request ... does not belong to any file' reporting node: {'10.251.106.10': 1246, '10.251.39.160': 6, '10.251.123.33': 3, '10.251.203.179': 2} total 1288
+E27 'Redundant addStoredBlock request' reporting node: {'10.251.39.160': 14, '10.251.127.47': 12, '10.251.75.228': 12, '10.251.30.179': 11} total 975

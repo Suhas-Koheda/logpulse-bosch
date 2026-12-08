@@ -1,0 +1,4 @@
+/home/sinha/code/bosch/eda/infra_os/scripts/common.py:76: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return s.fillna("").str.contains(BAD_RX)
+HPC: parsed 433490 lines, unparseable 0, quirks: {'': 433431, '4tok': 50, 'bad_time': 9}
+wrote /home/sinha/code/bosch/data/processed/HPC.parquet: (433490, 12), ts range 2003-07-31 11:04:04 .. 2006-04-30 11:28:24, approx templates 354

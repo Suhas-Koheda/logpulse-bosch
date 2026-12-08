@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogPulse console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--panel:light-dark(#d5dbe0,#22272b);--soft:light-dark(#eef1f3,#1c2023);--ink:light-dark(#0b0c0d,#eef1f3);
+--mut:light-dark(#4a535b,#a9b2ba);--rule:light-dark(#c3cad0,#343a40);--red:light-dark(#d81e12,#ff5c4d);--amber:light-dark(#b26b00,#ffb347);--green:light-dark(#0f7a55,#5fd3a5);
+--code:light-dark(#f5f7f8,#0f1214);--blue:light-dark(#1f5fbf,#7fb0ff)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:20px}h2{font-size:18px;margin-bottom:8px}h3{font-size:15px;margin:12px 0 6px}
+code,.mono{font-family:"JetBrains Mono",monospace;font-size:12.5px;overflow-wrap:anywhere}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:var(--panel);position:sticky;top:0;z-index:5}
+header select{font:500 14px Inter,sans-serif;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);margin-right:4px}
+.chip.ok{border-color:var(--green);color:var(--green)}.chip.bad{border-color:var(--red);color:var(--red)}
+nav.tabs{display:flex;gap:4px;padding:8px 18px;border-bottom:1px solid var(--rule);overflow-x:auto;background:var(--bg);position:sticky;top:52px;z-index:4}
+nav.tabs a{flex:none;text-decoration:none;color:inherit;padding:7px 14px;border-radius:6px;font-weight:500}
+nav.tabs a.on{background:var(--ink);color:var(--bg)}nav.tabs a:not(.on):hover{background:var(--soft)}
+main{padding:16px 18px;max-width:1440px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.io{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.io{grid-template-columns:1fr}}
+.card{border:1px solid var(--rule);background:var(--bg);padding:12px 14px;border-radius:8px}
+.inputs label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 3px}
+.inputs input[type=text],.inputs input[type=number],.inputs textarea,.inputs select{width:100%;font:13.5px "JetBrains Mono",monospace;padding:7px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.inputs textarea{min-height:90px;resize:vertical}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;padding:7px;background:var(--bg);color:var(--ink);cursor:pointer;font:500 13px Inter,sans-serif}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{font:600 14px Inter,sans-serif;padding:9px 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer;margin-top:12px}
+.btn.ghost{background:var(--bg);color:var(--ink)}.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px;margin-bottom:12px}
+.kpi{border:1px solid var(--rule);border-radius:8px;padding:8px 10px}.kpi b{display:block;font:600 20px "Inter Tight",sans-serif}.kpi span{font-size:12px;color:var(--mut)}
+.banner{border-radius:8px;padding:8px 12px;margin-bottom:12px;border:1px solid var(--rule);background:var(--soft)}
+.banner.warn{border-color:var(--amber)}.banner.err{border-color:var(--red);color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--bg)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr.click{cursor:pointer}tbody tr.click:hover,tbody tr.sel{background:var(--soft)}
+.scroll{overflow:auto}.tall{max-height:440px}
+.risk{display:inline-block;min-width:4.4em;text-align:center;font-size:12px;font-weight:600;padding:1px 6px;border-radius:5px;color:#fff}
+.risk.High{background:var(--red)}.risk.Medium{background:var(--amber)}.risk.Low{background:#6b7680}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--red)}
+.bar.neg i{background:var(--green)}
+.detail{margin-top:14px}
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+.expl{border-left:4px solid var(--blue);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0}
+.expl.template{border-left-color:#6b7680}
+pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--rule);padding:10px;border-radius:6px;overflow:auto;max-height:420px;margin:6px 0}
+.log{font:12px/1.55 "JetBrains Mono",monospace}.log tr.cited td{background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.note{color:var(--mut);font-size:12.5px}.err{color:var(--red)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.console{font:12px/1.5 "JetBrains Mono",monospace;background:#0f1214;color:#d7dde2;border-radius:6px;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap}
+.pill{display:inline-block;font:12px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--rule);border-radius:5px;padding:1px 6px;margin:2px 3px 2px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>LogPulse console</h1>
+  <label>dataset <select id="ds"></select></label>
+  <span id="status"></span>
+  <a href="/how-templating-works.html" target="_blank" style="margin-left:auto;color:inherit">How templating works ↗</a>
+  <a href="/day1" target="_blank" style="color:inherit">Day 1 report ↗</a>
+</header>
+<nav class="tabs">
+  <a href="#analyze" data-v="analyze">1 · Analyze logs</a>
+  <a href="#parse" data-v="parse">2 · Parse raw lines</a>
+  <a href="#onboard" data-v="onboard">3 · Onboard / bundle</a>
+  <a href="#model" data-v="model">4 · Model card</a>
+  <a href="#newformat" data-v="newformat">5 · New log format</a>
+</nav>
+<main>
+
+<section class="view" id="v-analyze">
+<div class="io">
+ <div class="card inputs">
+  <h2>Input</h2>
+  <div class="seg" id="qmode"><button data-m="range" class="on">Time range</button><button data-m="entities">Entity IDs</button></div>
+  <div id="q-range"><label>from (log time)</label><input type="text" id="q-from"><label>to</label><input type="text" id="q-to"></div>
+  <div id="q-ent" style="display:none"><label>entity ids (comma or newline separated)</label><textarea id="q-ents"></textarea></div>
+  <label>model</label><select id="q-model"></select>
+  <label>events seen so far up to (optional, "now")</label><input type="text" id="q-now" placeholder="YYYY-MM-DD HH:MM:SS">
+  <label>show top N entities</label><input type="number" id="q-limit" value="12" min="1" max="60">
+  <label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" id="q-llm" checked> LLM explanations for Medium / High</label>
+  <button class="btn" id="q-run">Run analysis</button>
+  <p class="note">Loads the frozen bundle (never trains), builds features from the events up to each entity's horizon, scores every model, explains risky entities and checks drift.</p>
+ </div>
+ <div><h2>Output</h2><div id="q-out"><p class="note">Choose a time range or entity ids and press <b>Run analysis</b>.</p></div></div>
+</div>
+</section>
+
+<section class="view" id="v-parse">
+<div class="io">
+ <div class="card inputs">
+  <h2>Input: raw log lines</h2>
+  <textarea id="p-lines" style="min-height:240px"></textarea>
+  <div class="row"><button class="btn" id="p-run">Parse</button><button class="btn ghost" id="p-sample">Load sample lines</button></div>
+  <p class="note">Uses the selected dataset's profile (line regex, timestamp format, grouping) and its training-period templates. Edit a line to see a template turn <code>__unseen__</code> or a line get rejected.</p>
+ </div>
+ <div><h2>Output: what ingestion makes of each line</h2><div id="p-out"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-onboard">
+<div class="io">
+ <div class="card inputs">
+  <h2>Input</h2>
+  <p class="note">Onboarding runs once per dataset: contract tables → templates → label check → features → models → calibration → tree → frozen bundle → test scored once.</p>
+  <button class="btn" id="o-run">Onboard (reuse if unchanged)</button>
+  <button class="btn ghost" id="o-force">Force re-onboard (minutes)</button>
+  <div id="o-fp" class="note" style="margin-top:10px"></div>
+ </div>
+ <div><h2>Output</h2><div id="o-job"></div><div id="o-metrics"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-model"><div id="m-out"><p class="note">Loading…</p></div></section>
+
+<section class="view" id="v-newformat">
+<div class="io">
+ <div class="card inputs">
+  <h2>Input: a log the system has never seen</h2>
+  <label>raw file</label><select id="n-path"></select>
+  <label>or a custom path</label><input type="text" id="n-custom" placeholder="data/raw/…">
+  <label>dataset name</label><input type="text" id="n-name" value="new_source">
+  <label>label file (optional)</label><input type="text" id="n-labels" placeholder="path to labels, if any">
+  <button class="btn" id="n-run">Draft a profile with the LLM</button>
+  <p class="note">The LLM sees ~200 sample lines (as untrusted data) and drafts the parsing rules once. The draft is then checked deterministically on ~5,000 lines: parse rate, timestamps, entity keys, template count. Parsing itself never uses the LLM.</p>
+ </div>
+ <div><h2>Output</h2><div id="n-out"></div></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (x, d=3) => (x === null || x === undefined || Number.isNaN(x)) ? '–' : (typeof x === 'number' ? x.toFixed(d) : esc(x));
+let DS = [], cur = null, qmode = 'range', lastQuery = null;
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+function view(){
+  const v = (location.hash || '#analyze').slice(1);
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  if (v === 'model') loadModel();
+  if (v === 'onboard') showFp();
+  if (v === 'parse' && !$('#p-lines').value) loadSample();
+}
+window.addEventListener('hashchange', view);
+
+function setStatus(){
+  const d = cur; if (!d) return;
+  $('#status').innerHTML = d.bundle
+    ? `<span class="chip ok">bundle ready</span><span class="chip">${esc(d.mode)} · ${esc(d.entity_type)}</span><span class="chip mono">fp ${esc(d.fingerprint)}</span><span class="chip">${d.models.length} models</span>`
+    : `<span class="chip bad">no bundle: onboard first</span>${d.error ? `<span class="chip bad">${esc(d.error)}</span>` : ''}`;
+  $('#q-model').innerHTML = '<option value="">all models</option>' + d.models.map(m => `<option>${esc(m.name)}</option>`).join('');
+  if (d.default_from) { $('#q-from').value = d.default_from; $('#q-to').value = d.default_to; }
+}
+
+async function init(){
+  const r = await api('/api/datasets');
+  DS = r.datasets;
+  $('#ds').innerHTML = DS.map(d => `<option value="${esc(d.dataset)}">${esc(d.dataset)}${d.bundle ? '' : ' (not onboarded)'}</option>`).join('');
+  $('#n-path').innerHTML = r.draft_sources.map(s => `<option>${esc(s)}</option>`).join('');
+  cur = DS.find(d => d.bundle) || DS[0];
+  $('#ds').value = cur.dataset; setStatus(); view();
+}
+$('#ds').addEventListener('change', () => { cur = DS.find(d => d.dataset === $('#ds').value); setStatus(); $('#p-lines').value=''; $('#q-out').innerHTML=''; view(); });
+
+// ---------------- analyze
+$('#qmode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qmode = b.dataset.m;
+  $('#qmode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('#q-range').style.display = qmode === 'range' ? '' : 'none'; $('#q-ent').style.display = qmode === 'entities' ? '' : 'none'; });
+
+$('#q-run').addEventListener('click', async () => {
+  const btn = $('#q-run'); btn.disabled = true;
+  const t0 = Date.now(); const tick = setInterval(() => { $('#q-out').innerHTML = `<p><span class="spin"></span> running the pipeline… ${((Date.now()-t0)/1000).toFixed(0)} s</p>`; }, 500);
+  try {
+    const r = await api('/api/query', {dataset: cur.dataset, mode: qmode, from: $('#q-from').value, to: $('#q-to').value,
+      entities: $('#q-ents').value.replace(/\n/g, ','), model: $('#q-model').value, now: $('#q-now').value,
+      use_llm: $('#q-llm').checked, limit: +$('#q-limit').value});
+    lastQuery = r; renderQuery(r);
+  } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+  clearInterval(tick); btn.disabled = false;
+});
+
+function renderQuery(r){
+  const models = r.models;
+  const sum = models.map(m => { const s = r.summary[m] || {}; return `<div class="kpi"><b>${s.High ?? 0} <span class="risk High">High</span></b><span>${esc(m)}: Medium ${s.Medium ?? 0} · Low ${(s.Low ?? 0).toLocaleString()}</span></div>`; }).join('');
+  const d = r.drift;
+  const drift = d ? `<div class="banner ${d.re_onboarding_recommended ? 'warn' : ''}"><b>Drift check</b>: ${d.events.toLocaleString()} events · unseen-template share ${fmt(d.unseen_share)} · template-mix divergence ${fmt(d.js_divergence)} (threshold ${fmt(d.js_threshold_used ?? (d.thresholds||{}).js_divergence)}${d.js_threshold_source ? ', ' + esc(d.js_threshold_source) : ''}) → <b>${d.re_onboarding_recommended ? 're-onboarding recommended' : 'no drift'}</b>${(d.reasons||[]).length ? '<br><span class="note">' + d.reasons.map(esc).join('; ') + '</span>' : ''}</div>` : '';
+  const u = r.llm_usage;
+  const rows = r.entities.map((e, i) => `<tr class="click" data-i="${i}"><td class="mono">${esc(e.entity_id)}</td><td class="mono">${new Date(e.start_ts*1000).toISOString().slice(0,19).replace('T',' ')}</td>` +
+    models.map(m => { const x = e.models[m]; return x ? `<td class="n">${fmt(x.probability,2)} <span class="risk ${x.risk}">${x.risk}</span></td>` : '<td></td>'; }).join('') +
+    `<td>${e.explanation && e.explanation.source === 'llm' ? '<span class="chip ok">LLM</span>' : (e.explanation && e.explanation.source === 'template' ? '<span class="chip">template</span>' : '')}</td></tr>`).join('');
+  $('#q-out').innerHTML = `<div class="kpis"><div class="kpi"><b>${r.selected.toLocaleString()}</b><span>${esc(r.entity_type)} entities selected</span></div>
+    <div class="kpi"><b>${fmt(r.seconds,1)} s</b><span>end to end · trained anything: <b>${r.trained_anything ? 'yes' : 'no'}</b></span></div>${sum}</div>${drift}
+    ${r.missing_ids && r.missing_ids.length ? `<div class="banner warn">unknown ids: ${r.missing_ids.map(esc).join(', ')}</div>` : ''}
+    <p class="note">Top ${r.entities.length} entities by risk. Click a row for the evidence.${u ? ` LLM so far: ${u.calls} calls, ${u.cache_hits} cache hits, ${(u.prompt_tokens + u.completion_tokens).toLocaleString()} tokens.` : ''}</p>
+    <div class="scroll tall"><table><thead><tr><th>entity</th><th>start</th>${models.map(m => `<th class="n">${esc(m)}</th>`).join('')}<th>explanation</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="detail" id="q-detail"></div>`;
+  $('#q-out tbody').addEventListener('click', ev => { const tr = ev.target.closest('tr'); if (!tr) return;
+    $('#q-out tbody').querySelectorAll('tr').forEach(x => x.classList.toggle('sel', x === tr)); renderEntity(r.entities[+tr.dataset.i]); });
+  if (r.entities.length) { $('#q-out tbody tr').classList.add('sel'); renderEntity(r.entities[0]); }
+}
+
+async function renderEntity(e){
+  const box = $('#q-detail');
+  const maxc = Math.max(1e-9, ...Object.values(e.models).flatMap(m => m.top_features.map(f => Math.abs(f.contribution))));
+  const cards = Object.entries(e.models).map(([name, m]) => `<div class="card"><h3>${esc(name)} <span class="risk ${m.risk}">${m.risk}</span> <span class="note">p = ${fmt(m.probability,3)}</span></h3>
+     <table><thead><tr><th>top features</th><th class="n">value</th><th>pushes</th></tr></thead><tbody>${m.top_features.map(f => `<tr><td><code>${esc(f.feature)}</code><div class="note">${esc(f.phrase || '')}</div></td><td class="n">${fmt(f.value,2)}</td>
+       <td><div class="bar ${f.contribution < 0 ? 'neg' : ''}"><i style="width:${(100*Math.abs(f.contribution)/maxc).toFixed(0)}%"></i></div><span class="note">${f.contribution > 0 ? '↑ risk' : '↓ risk'} ${fmt(f.contribution,2)}</span></td></tr>`).join('')}</tbody></table>
+     <h3>Decision-tree branch</h3><div>${m.tree_branch.map(s => `<span class="pill">${esc(s)}</span>`).join(' → ')}</div>
+     <p class="note" style="margin-top:6px">${esc(m.reason)}</p></div>`).join('');
+  const x = e.explanation || {};
+  const expl = x.source === 'none' ? `<p class="note">${esc(x.note)}</p>` :
+    `<div class="expl ${x.source === 'llm' ? '' : 'template'}"><b>${x.source === 'llm' ? 'LLM explanation' : 'Templated reason'}</b>${x.verdict ? ` · verdict: <b>${esc(x.verdict)}</b>` : ''}${x.note ? ` <span class="note">(${esc(x.note)})</span>` : ''}
+      <p style="margin:6px 0">${esc(x.explanation)}</p>${(x.cited_event_ids||[]).length ? '<div>cited: ' + x.cited_event_ids.map(c => `<span class="pill">${esc(c)}</span>`).join('') + '</div>' : ''}
+      ${x.usage ? `<div class="note">${esc(JSON.stringify(x.usage))}</div>` : ''}</div>`;
+  box.innerHTML = `<h2 class="mono">${esc(e.entity_id)}</h2><p class="note">lead model <b>${esc(e.lead_model)}</b> · split ${esc(e.split)}</p>${expl}<div class="split2" style="margin-top:12px">${cards}</div><h3>The entity's log lines</h3><div id="q-log"><span class="spin"></span></div>`;
+  try {
+    const r = await api(`/api/events?dataset=${encodeURIComponent(cur.dataset)}&entity=${encodeURIComponent(e.entity_id)}`);
+    const cited = new Set(x.cited_event_ids || []);
+    $('#q-log').innerHTML = `<div class="scroll tall"><table class="log"><thead><tr><th>time</th><th>template</th><th>level</th><th>line</th><th>event id</th></tr></thead><tbody>${r.events.map(v =>
+      `<tr class="${cited.has(v.event_id) ? 'cited' : ''}" title="${esc(v.template_text + (v.description ? ' — ' + v.description : ''))}"><td>${esc(v.time)}</td><td>${esc(v.template_id)}</td><td>${esc(v.severity_raw)}</td><td>${esc(v.body)}</td><td>${esc(v.event_id)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="note">Hover a line for its template and plain-language description. Highlighted lines were cited by the explanation.</p>`;
+  } catch (err) { $('#q-log').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+}
+
+// ---------------- parse
+async function loadSample(){ try { const r = await api(`/api/sample?dataset=${encodeURIComponent(cur.dataset)}&n=8`); $('#p-lines').value = r.lines.join('\n'); } catch(e) {} }
+$('#p-sample').addEventListener('click', loadSample);
+$('#p-run').addEventListener('click', async () => {
+  try {
+    const r = await api('/api/parse', {dataset: cur.dataset, lines: $('#p-lines').value});
+    $('#p-out').innerHTML = r.rows.map((x, i) => x.error ? `<div class="card" style="margin-bottom:8px"><code>${esc(x.line)}</code><p class="err">${esc(x.error)}</p></div>` :
+      `<div class="card" style="margin-bottom:8px"><div class="note">line ${i+1}</div><code>${esc(x.line)}</code>
+       <table style="margin-top:6px"><tbody>
+       <tr><td>fields (profile regex)</td><td>${Object.entries(x.fields).map(([k,v]) => `<span class="pill">${esc(k)}=${esc(v)}</span>`).join('')}</td></tr>
+       <tr><td>timestamp</td><td class="mono">${esc(x.timestamp)} (${esc(x.time)} UTC)</td></tr>
+       <tr><td>message body</td><td class="mono">${esc(x.body)}</td></tr>
+       <tr><td>masked key</td><td class="mono">${esc(x.masked_key)}</td></tr>
+       <tr><td>params (masked values)</td><td>${x.params.map(p => `<span class="pill">${esc(p)}</span>`).join('') || '<span class="note">none</span>'}</td></tr>
+       <tr><td>template</td><td class="mono"><b>${esc(x.template_id)}</b> ${esc(x.template_text)}</td></tr>
+       <tr><td>entity (${esc(r.mode)} mode)</td><td class="mono">${x.entities.map(esc).join(', ')}</td></tr>
+       ${x.label_field ? `<tr><td>label field</td><td><span class="pill">${esc(x.label_field)}=${esc(x.label_value)}</span> <span class="note">kept in the labels folder only; never reaches events or features</span></td></tr>` : ''}
+       </tbody></table></div>`).join('');
+  } catch (e) { $('#p-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+});
+
+// ---------------- onboard
+function metricsTable(d){
+  if (!d.models.length) return '<p class="note">No bundle yet.</p>';
+  return `<div class="scroll"><table><thead><tr><th>model</th><th>meaning</th><th class="n">val P</th><th class="n">val R</th><th class="n">val F1</th><th class="n">val PR-AUC</th><th class="n">test P</th><th class="n">test R</th><th class="n">test F1</th><th class="n">test PR-AUC</th><th class="n">val-period F1 spread</th></tr></thead><tbody>${
+   d.models.map(m => `<tr><td><code>${esc(m.name)}</code></td><td class="note">${esc(m.meaning)}</td><td class="n">${fmt(m.val.precision)}</td><td class="n">${fmt(m.val.recall)}</td><td class="n">${fmt(m.val.f1)}</td><td class="n">${fmt(m.val.pr_auc)}</td>
+     <td class="n">${fmt(m.test && m.test.precision)}</td><td class="n">${fmt(m.test && m.test.recall)}</td><td class="n">${fmt(m.test && m.test.f1)}</td><td class="n">${fmt(m.test && m.test.pr_auc)}</td><td class="n">${fmt(m.val_periods.f1_min,2)}–${fmt(m.val_periods.f1_max,2)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function showFp(){ $('#o-fp').innerHTML = `profile <code>${esc(cur.profile)}</code><br>raw <code>${esc(cur.raw_path)}</code><br>fingerprint <code>${esc(cur.fingerprint)}</code>`; $('#o-metrics').innerHTML = '<h3>Bundle metrics</h3>' + metricsTable(cur); }
+async function runJob(path, body, box, done){
+  let j = await api(path, body);
+  const poll = async () => {
+    j = await api('/api/jobs/' + j.id);
+    box.innerHTML = `<p>${j.status === 'running' ? '<span class="spin"></span> running' : `<b>${esc(j.status)}</b> in ${fmt(j.seconds,1)} s`}</p><div class="console">${esc(j.log.join('\n'))}</div>`;
+    if (j.status === 'running') setTimeout(poll, 1000); else done && done(j);
+  };
+  poll();
+}
+$('#o-run').addEventListener('click', () => runJob('/api/onboard', {dataset: cur.dataset, force: false}, $('#o-job'), refresh));
+$('#o-force').addEventListener('click', () => { $('#o-job').innerHTML = '<p class="note">Re-onboarding rebuilds everything (HDFS ≈ 2–3 min, BGL longer)…</p>'; runJob('/api/onboard', {dataset: cur.dataset, force: true}, $('#o-job'), refresh); });
+async function refresh(){ const r = await api('/api/datasets'); DS = r.datasets; cur = DS.find(d => d.dataset === cur.dataset); setStatus(); showFp(); }
+
+// ---------------- model card
+async function loadModel(){
+  const box = $('#m-out'); box.innerHTML = '<p><span class="spin"></span> loading…</p>';
+  try {
+    const m = await api(`/api/metrics?dataset=${encodeURIComponent(cur.dataset)}`);
+    if (!m.bundle) { box.innerHTML = '<div class="banner warn">No bundle for this dataset yet: onboard it first.</div>'; return; }
+    const fs = Object.entries(m.feature_stats || {}).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td class="n">${esc(v.offset_s ?? 'full')}</td><td class="n">${v.n_features}</td><td class="n">${v.vocab_size}</td><td>${Object.keys(v.clipped_workload_templates||{}).map(t => `<span class="pill">${esc(t)}</span>`).join('') || '–'}</td><td class="n">${fmt(v.gap_p999_s,0)}</td><td class="n">${v.normal_reference_vectors}</td><td class="n">${v.markov_transitions}</td></tr>`).join('');
+    box.innerHTML = `<h2>Model card: ${esc(m.dataset)}</h2><p class="note">bundle <code>${esc(m.bundle)}</code> · fingerprint parts ${esc(JSON.stringify(m.fingerprint_parts))}</p>
+      <h3>Metrics</h3>${metricsTable(cur)}
+      <div class="split2"><div><h3>Label check (positive entities per split)</h3><table><thead><tr><th>target</th><th class="n">train (known by cut-off)</th><th class="n">validation</th><th class="n">test</th></tr></thead><tbody>${(m.label_check||[]).map(r => `<tr><td>${esc(r.target)}</td><td class="n">${r.train_known_by_cutoff.toLocaleString()}</td><td class="n">${r.validation.toLocaleString()}</td><td class="n">${r.test.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>
+      <div><h3>Drift reference (learned thresholds)</h3>${m.drift_reference ? `<table><thead><tr><th class="n">window</th><th class="n">events (median)</th><th class="n">JS p95</th><th class="n">JS p99</th></tr></thead><tbody>${m.drift_reference.rows.map(r => `<tr><td class="n">${r.duration_s} s</td><td class="n">${r.events_median.toLocaleString()}</td><td class="n">${fmt(r.js_p95)}</td><td class="n">${fmt(r.js_p99)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">not in this bundle (profile threshold used)</p>'}</div></div>
+      <h3>Feature statistics per spec</h3><div class="scroll"><table><thead><tr><th>spec</th><th class="n">horizon s</th><th class="n">features</th><th class="n">vocab</th><th>workload templates (clipped, detected from data)</th><th class="n">gap p99.9 s</th><th class="n">normal refs</th><th class="n">Markov transitions</th></tr></thead><tbody>${fs}</tbody></table></div>
+      <h3>Templates (${m.templates.length})</h3><input type="text" id="t-find" placeholder="filter templates…" style="width:100%;padding:6px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)">
+      <div class="scroll tall"><table><thead><tr><th>id</th><th>text</th><th>plain-language description (LLM)</th><th class="n">train cluster size</th></tr></thead><tbody id="t-body"></tbody></table></div>
+      <h3>Readable trees (depth 3)</h3><div class="split2">${Object.entries(m.trees).map(([k, t]) => `<div><b>${esc(k)}</b><pre>${esc(t)}</pre></div>`).join('')}</div>`;
+    const draw = () => { const q = $('#t-find').value.toLowerCase(); $('#t-body').innerHTML = m.templates.filter(t => !q || (t.text + ' ' + t.description + ' ' + t.template_id).toLowerCase().includes(q)).map(t => `<tr><td class="mono">${esc(t.template_id)}</td><td class="mono">${esc(t.text)}</td><td>${esc(t.description || '')}</td><td class="n">${t.train_cluster_size}</td></tr>`).join(''); };
+    $('#t-find').addEventListener('input', draw); draw();
+  } catch (e) { box.innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+}
+
+// ---------------- new format
+$('#n-run').addEventListener('click', () => {
+  const path = $('#n-custom').value.trim() || $('#n-path').value;
+  runJob('/api/draft', {path, dataset: $('#n-name').value.trim() || 'new_source', label_file: $('#n-labels').value.trim()}, $('#n-out'), j => {
+    if (j.status !== 'done' || !j.result) return;
+    const v = j.result.validation || {};
+    $('#n-out').insertAdjacentHTML('beforeend', `<div class="kpis" style="margin-top:12px">${[['parse rate', v.parse_rate], ['timestamps parsed', v.ts_rate], ['timestamps plausible', v.ts_plausible_rate], ['lines with an entity key', v.key_coverage]].map(([k, x]) => `<div class="kpi"><b>${x === undefined ? '–' : (100*x).toFixed(1) + '%'}</b><span>${k}</span></div>`).join('')}
+      <div class="kpi"><b>${esc(v.drain_templates ?? '–')}</b><span>templates (Drain3 dry run)</span></div><div class="kpi"><b>${esc(v.revisions ?? 0)}</b><span>LLM revisions</span></div></div>
+      <p class="note">Saved to <code>${esc(j.result.path)}</code>, status: ${esc(j.result.profile && j.result.profile.status)}</p><pre>${esc(JSON.stringify(j.result.profile, null, 1))}</pre>`);
+  });
+});
+
+init().catch(e => { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; });
+}
+</script>
+</body>
+</html>

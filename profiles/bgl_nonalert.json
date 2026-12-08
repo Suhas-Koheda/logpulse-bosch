@@ -1,0 +1,43 @@
+{
+  "dataset": "bgl_nonalert",
+  "description": "Same as bgl, but labelled (alert) lines are removed from the events: features see non-alert lines only",
+  "default_raw_path": "data/raw/BGL/BGL.log",
+  "line_format": {
+    "regex": "^(?P<label>\\S+) (?P<epoch>\\d+) (?P<date>\\S+) (?P<node>\\S+) (?P<time>\\S+) (?P<node2>\\S+) (?P<type>\\S+) (?P<component>\\S+) (?P<severity>\\S+)(?: (?P<body>.*))?$",
+    "timestamp": {
+      "fields": [
+        "epoch"
+      ],
+      "format": "epoch"
+    },
+    "severity_field": "severity",
+    "component_field": "component",
+    "body_field": "body"
+  },
+  "grouping": {
+    "mode": "window",
+    "entity_type": "node-hour",
+    "key": {
+      "source": "field",
+      "field": "node"
+    },
+    "window_s": 3600
+  },
+  "label_source": {
+    "type": "line_field",
+    "field": "label",
+    "negative_values": [
+      "-"
+    ]
+  },
+  "split": {
+    "train_end": "2005-09-01 00:00:00",
+    "valid_end": "2005-11-01 00:00:00"
+  },
+  "horizons_s": [
+    3600,
+    21600
+  ],
+  "lead_margin_s": 300,
+  "exclude_labelled_lines": true
+}

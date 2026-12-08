@@ -1,0 +1,40 @@
+,HDFS_v1,BGL,OpenStack
+unit,block,node x 10-min window,VM (instance)
+entity,DataNode (from NameNode confirmations),node (rack-midplane-card-chip),none (single compute host)
+units,575061,2350718,2069
+anomalous_units,16838,185272,4
+anomaly_rate_%,2.93,7.88,0.19
+test_units,467014,427589,198
+test_anomalous,11488,47695,4
+T1 unit has warn+ line: precision,0.06,0.512,0.0
+T1 unit has warn+ line: recall,0.482,1.0,0.0
+T1 unit has error+ line: precision,,0.517,0.0
+T1 unit has error+ line: recall,0.0,1.0,0.0
+T1 unit has fatal/critical line: precision,,0.534,
+T1 unit has fatal/critical line: recall,0.0,1.0,0.0
+T1 share of anomalous units with no line above INFO %,51.8,0.0,100.0
+T2 rarest-template surprise AUC (test),0.866,0.644,0.505
+T3 anomalous test units with a template unseen in train %,0.5,79.2,0.0
+T3 normal test units with a template unseen in train %,0.0,55.53,0.0
+T4 template-set novelty (test): precision,0.581,0.163,0.0
+T4 template-set novelty (test): recall,0.873,1.0,0.0
+T4 distinct normal template sets in train,15,345,8
+T5 duration-deviation AUC (test),0.572,,0.99
+anomalous 10-min windows,119,933,2
+T6 dispersion of anomaly onsets per 10 min (var/mean; 1 = random),146.5,3741.5,
+T6 share of onsets in the busiest 1% of windows (by onsets) %,7.1,73.8,
+T7 P(anomaly window | top-5% volume) / base rate,1.96,2.14,
+"T7 spearman(volume, onsets)",0.803,0.263,
+"T7 spearman(volume, anomaly rate)",0.219,0.255,
+T7 anomaly rate in top-1% volume windows / median-window rate,3.2,,
+T8 cluster persistence: P(next | now) / P(next | not now),11.5,9.0,
+T9 AUC next-window anomaly from warn/error count now,0.098,0.509,
+T9 AUC next-window anomaly from anomaly count now (persistence),0.946,0.693,
+"T9 AUC from warn/error count, quiet windows only",0.096,0.52,
+T10 entities,202.0,69252.0,
+T10 gini of anomalies over entities,0.206,0.807,
+T10 share of anomalous units touching the top 1% entities %,20.1,34.7,
+T10 hot entity-window persistence: P(hot next | hot now),0.758,0.136,
+T10 hot entity-window persistence: P(hot next | not hot now),0.0006,0.0347,
+T11 anomaly rate train %,4.95,7.15,0.0
+T11 anomaly rate test %,2.46,11.15,2.02

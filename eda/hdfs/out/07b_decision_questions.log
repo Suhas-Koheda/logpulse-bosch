@@ -1,0 +1,205 @@
+============================== Q1 clustering
+overdispersion of per-minute anomaly onsets: 7.51
+top 120 minutes: 0.276 of anomalies, 0.124 of blocks
+episode threshold: >= 39 anomaly onsets/min (p95 of minutes with any); episodes (hot minutes merged if gap <= 30 min): 7
+                first                last  dur_min  hot_minutes  blocks  anom    rate main_types
+0 2008-11-09 20:47:00 2008-11-09 21:33:00       47            8   28264  1426  0.0505       21,4
+1 2008-11-09 23:53:00 2008-11-09 23:53:00        1            1     607    39  0.0643       4,31
+2 2008-11-10 01:06:00 2008-11-10 02:00:00       55           24   32417  2044  0.0631       31,3
+3 2008-11-10 10:39:00 2008-11-10 10:43:00        5            5    2881   210  0.0729       0,31
+4 2008-11-10 21:11:00 2008-11-10 21:11:00        1            1     596    39  0.0654        5,0
+5 2008-11-11 04:44:00 2008-11-11 04:55:00       12            9    5919   501  0.0846        0,5
+6 2008-11-11 06:56:00 2008-11-11 07:37:00       42            6   24722  1357  0.0549        5,0
+anomalous blocks allocated inside episode spans: 5,616 / 16,838 = 0.334; blocks inside: 0.166; time inside: 0.070
+alt. definition - 10-min bins with rate >= 2x overall (5.856%) and >=1000 blocks: 10 bins hold 0.185 of anomalies and 0.084 of blocks
+
+blocks involving >=1 of the 4 outlier nodes: anomalous 0.247 (4,154), normal 0.042; anomaly rate of touching blocks 0.1516 vs others 0.0232
+excess anomalies attributable to the 4 nodes (vs rate of non-touching blocks): 3,519 = 0.209 of all anomalies
+share involving the 4 nodes, by type: {5: 0.131, 31: 0.013, 3: 0.017, 0: 0.725, 4: 0.996, 1: 0.071, 21: 0.044, 7: 0.027}
+  10.251.106.10: anomalous blocks involving it 1,468 (0.087 of all anomalies), node rate 0.187
+  10.251.39.160: anomalous blocks involving it 1,225 (0.073 of all anomalies), node rate 0.204
+  10.251.123.33: anomalous blocks involving it 844 (0.050 of all anomalies), node rate 0.131
+  10.251.107.50: anomalous blocks involving it 740 (0.044 of all anomalies), node rate 0.099
+peak hours of the 4 nodes (blocks involving node in that hour, its anomaly rate, cluster median node rate):
+  10.251.106.10: 11-09 23h n=211 rate=0.95 (median 0.022); 11-10 01h n=503 rate=0.91 (median 0.032); 11-09 20h n=143 rate=0.90 (median 0.028); 11-09 21h n=311 rate=0.84 (median 0.033)
+  10.251.39.160: 11-11 07h n=371 rate=0.93 (median 0.037); 11-10 12h n=266 rate=0.85 (median 0.042); 11-10 10h n=148 rate=0.48 (median 0.032); 11-10 11h n=386 rate=0.40 (median 0.021)
+  10.251.123.33: 11-10 12h n=333 rate=0.96 (median 0.042); 11-10 10h n=130 rate=0.58 (median 0.032); 11-10 11h n=324 rate=0.46 (median 0.021); 11-10 21h n=281 rate=0.24 (median 0.022)
+  10.251.107.50: 11-11 05h n=515 rate=0.77 (median 0.024); 11-11 04h n=464 rate=0.28 (median 0.024); 11-11 06h n=260 rate=0.22 (median 0.013); 11-11 07h n=329 rate=0.14 (median 0.037)
+
+============================== Q2 precursors per episode (old 7-episode onsets)
+
+onset 2008-11-09 20:47:00  dominant type 21  top node 10.251.106.10 (0.18)  blocks/anoms in prev 60 min: 6907/253
+   cluster WARN lines/min                        no baseline
+   normal-block write latency (median, s)        no baseline
+   cluster late-confirmation share               no baseline
+   anomaly onsets/min (persistence)              no baseline
+   node late-confirmation share                  no baseline
+   node confirmation latency (median, s)         no baseline
+   node WARN lines (E4/E17/E27/E28)/10min        no baseline
+
+onset 2008-11-09 23:53:00  dominant type 31  top node 10.251.106.10 (0.24)  blocks/anoms in prev 60 min: 16471/606
+   cluster WARN lines/min                        no (0/60)
+   normal-block write latency (median, s)        no (0/60)
+   cluster late-confirmation share               no (0/60)
+   anomaly onsets/min (persistence)              no (0/60)
+   node late-confirmation share                  no (0/60)
+   node confirmation latency (median, s)         no (0/60)
+   node WARN lines (E4/E17/E27/E28)/10min        no (0/60)
+
+onset 2008-11-10 01:06:00  dominant type 3  top node 10.251.106.10 (0.23)  blocks/anoms in prev 60 min: 11963/469
+   cluster WARN lines/min                        no (0/60)
+   normal-block write latency (median, s)        yes 1/60, first 1 min before, sustained 1 min up to onset
+   cluster late-confirmation share               no (0/60)
+   anomaly onsets/min (persistence)              no (0/60)
+   node late-confirmation share                  no (0/60)
+   node confirmation latency (median, s)         no (0/60)
+   node WARN lines (E4/E17/E27/E28)/10min        no (0/60)
+
+onset 2008-11-10 10:39:00  dominant type 0  top node 10.251.123.33 (0.15)  blocks/anoms in prev 60 min: 2699/162
+   cluster WARN lines/min                        no (0/60)
+   normal-block write latency (median, s)        no (0/60)
+   cluster late-confirmation share               no (0/60)
+   anomaly onsets/min (persistence)              yes 7/60, first 7 min before, sustained 7 min up to onset
+   node late-confirmation share                  yes 6/60, first 6 min before, sustained 6 min up to onset
+   node confirmation latency (median, s)         no (0/60)
+   node WARN lines (E4/E17/E27/E28)/10min        no (0/60)
+
+onset 2008-11-10 21:11:00  dominant type 5  top node 10.251.107.196 (0.10)  blocks/anoms in prev 60 min: 4888/216
+   cluster WARN lines/min                        no (0/60)
+   normal-block write latency (median, s)        yes 22/60, first 32 min before, sustained 12 min up to onset
+   cluster late-confirmation share               yes 19/60, first 37 min before, sustained 7 min up to onset
+   anomaly onsets/min (persistence)              yes 8/60, first 8 min before, sustained 8 min up to onset
+   node late-confirmation share                  yes 7/60, first 7 min before, sustained 7 min up to onset
+   node confirmation latency (median, s)         yes 4/60, first 4 min before, sustained 4 min up to onset
+   node WARN lines (E4/E17/E27/E28)/10min        no (0/60)
+
+onset 2008-11-11 04:44:00  dominant type 0  top node 10.251.107.50 (0.16)  blocks/anoms in prev 60 min: 33346/516
+   cluster WARN lines/min                        no (0/60)
+   normal-block write latency (median, s)        no (0/60)
+   cluster late-confirmation share               no (0/60)
+   anomaly onsets/min (persistence)              no (0/60)
+   node late-confirmation share                  no (0/60)
+   node confirmation latency (median, s)         no (0/60)
+   node WARN lines (E4/E17/E27/E28)/10min        no (0/60)
+
+onset 2008-11-11 06:56:00  dominant type 5  top node 10.251.107.50 (0.17)  blocks/anoms in prev 60 min: 32846/557
+   cluster WARN lines/min                        no (0/60)
+   normal-block write latency (median, s)        no (0/60)
+   cluster late-confirmation share               yes 2/60, first 2 min before, sustained 2 min up to onset
+   anomaly onsets/min (persistence)              no (0/60)
+   node late-confirmation share                  yes 42/60, first 46 min before, sustained 1 min up to onset
+   node confirmation latency (median, s)         yes 48/60, first 48 min before, sustained 48 min up to onset
+   node WARN lines (E4/E17/E27/E28)/10min        no (0/60)
+
+false-alarm base rate: share of active minutes where each cluster signal exceeds its trailing-6h p95: {'cluster WARN lines/min': np.float64(0.099), 'normal-block write latency (median, s)': np.float64(0.069), 'cluster late-confirmation share': np.float64(0.082), 'anomaly onsets/min (persistence)': np.float64(0.241)}
+
+============================== Q3 anomalies made only of normal-compatible templates
+
+[train normals (t_start < 2008-11-11 06:00:46)] [strict: in >=1 normal block] normal-compatible templates (17): E2,E3,E4,E5,E6,E9,E11,E16,E18,E20,E21,E22,E23,E25,E26,E27,E28
+  anomalies with ONLY normal-compatible templates: 12,993 / 16,838 = 0.772
+    extra/repeated events (complete, unseen vector)     9,724  (0.578 of all anomalies, 0.748 of this group)
+    incomplete pipeline (E9/E11/E26 < 3)                2,950  (0.175 of all anomalies, 0.227 of this group)
+    identical to a normal count vector                    319  (0.019 of all anomalies, 0.025 of this group)
+    (alt. incomplete definition E9/E11/E26 < E5: 6,319 of group; normal blocks matching it: 0.0032 vs min<3 rule: 0.00000)
+    types in group: {5: 4167, 3: 2950, 0: 2805, 4: 1238, 1: 952, 21: 716, 12: 130, 22: 9}
+    extra/repeated: templates most often above normal p99.9 count: {'E20': 5104, 'E21': 3047, 'E28': 1228, 'E27': 970, 'E5': 928, 'E6': 928}
+
+[train normals (t_start < 2008-11-11 06:00:46)] [practical: in >=0.1% of normal blocks] normal-compatible templates (14): E2,E3,E4,E5,E6,E9,E11,E16,E18,E21,E22,E23,E25,E26
+  anomalies with ONLY normal-compatible templates: 5,694 / 16,838 = 0.338
+    incomplete pipeline (E9/E11/E26 < 3)                2,950  (0.175 of all anomalies, 0.518 of this group)
+    extra/repeated events (complete, unseen vector)     2,445  (0.145 of all anomalies, 0.429 of this group)
+    identical to a normal count vector                    299  (0.018 of all anomalies, 0.053 of this group)
+    (alt. incomplete definition E9/E11/E26 < E5: 5,685 of group; normal blocks matching it: 0.0032 vs min<3 rule: 0.00000)
+    types in group: {3: 2950, 0: 2712, 22: 9, 18: 9, 19: 8, 24: 3, 10: 3}
+    extra/repeated: templates most often above normal p99.9 count: {'E21': 2421, 'E6': 890, 'E5': 890, 'E26': 858, 'E18': 856, 'E16': 856}
+
+[all normals] [strict: in >=1 normal block] normal-compatible templates (17): E2,E3,E4,E5,E6,E9,E11,E16,E18,E20,E21,E22,E23,E25,E26,E27,E28
+  anomalies with ONLY normal-compatible templates: 12,993 / 16,838 = 0.772
+    extra/repeated events (complete, unseen vector)     9,724  (0.578 of all anomalies, 0.748 of this group)
+    incomplete pipeline (E9/E11/E26 < 3)                2,950  (0.175 of all anomalies, 0.227 of this group)
+    identical to a normal count vector                    319  (0.019 of all anomalies, 0.025 of this group)
+    (alt. incomplete definition E9/E11/E26 < E5: 6,319 of group; normal blocks matching it: 0.0032 vs min<3 rule: 0.00000)
+    types in group: {5: 4167, 3: 2950, 0: 2805, 4: 1238, 1: 952, 21: 716, 12: 130, 22: 9}
+    extra/repeated: templates most often above normal p99.9 count: {'E20': 5104, 'E21': 3047, 'E28': 1228, 'E27': 970, 'E5': 928, 'E6': 928}
+
+[all normals] [practical: in >=0.1% of normal blocks] normal-compatible templates (14): E2,E3,E4,E5,E6,E9,E11,E16,E18,E21,E22,E23,E25,E26
+  anomalies with ONLY normal-compatible templates: 5,694 / 16,838 = 0.338
+    incomplete pipeline (E9/E11/E26 < 3)                2,950  (0.175 of all anomalies, 0.518 of this group)
+    extra/repeated events (complete, unseen vector)     2,445  (0.145 of all anomalies, 0.429 of this group)
+    identical to a normal count vector                    299  (0.018 of all anomalies, 0.053 of this group)
+    (alt. incomplete definition E9/E11/E26 < E5: 5,685 of group; normal blocks matching it: 0.0032 vs min<3 rule: 0.00000)
+    types in group: {3: 2950, 0: 2712, 22: 9, 18: 9, 19: 8, 24: 3, 10: 3}
+    extra/repeated: templates most often above normal p99.9 count: {'E21': 2421, 'E6': 890, 'E5': 890, 'E26': 858, 'E18': 856, 'E16': 856}
+
+============================== Q4 time thirds
+thirds boundaries: ['2008-11-09 20:35:18', '2008-11-10 09:29:01', '2008-11-10 22:22:44', '2008-11-11 11:16:28']
+
+-- equal thirds of the time span: [11-09 20:35, 11-10 09:29) | [11-10 09:29, 11-10 22:22) | [11-10 22:22, 11-11 11:16)
+ part  blocks  anom   rate   t5  t31   t3   t0   t4  t1  t21  t7  t_other  episodes(t0)  episodes(span overlaps)  anom_reveal_after_boundary  anom_trace_ends_after_boundary  normal_trace_ends_after_boundary  E3_lines  E4_lines
+    1  108047  5350 0.0495  607 1301 1243  165 1226 180  544  60       24             3                        3                      2257.0                          2656.0                           99344.0    255191    197808
+    2  150364  4370 0.0291 1135  575  533 1475    5 295  166 121       65             2                        2                       250.0                          1370.0                           41844.0    119032    131975
+    3  316650  7118 0.0225 2425 1349 1174 1169    9 478   14 295      205             2                        2                         NaN                             NaN                               NaN     54503     26424
+
+idle gaps in block allocation (>=45 consecutive minutes with zero new blocks):
+   2008-11-09 21:40:00 -> 2008-11-09 23:19:00 (100 min)
+   2008-11-10 02:11:00 -> 2008-11-10 06:22:00 (252 min)
+   2008-11-10 06:56:00 -> 2008-11-10 07:54:00 (59 min)
+   2008-11-10 08:05:00 -> 2008-11-10 09:02:00 (58 min)
+   2008-11-10 09:13:00 -> 2008-11-10 10:30:00 (78 min)
+   2008-11-10 12:42:00 -> 2008-11-10 14:22:00 (101 min)
+   2008-11-10 16:19:00 -> 2008-11-10 20:31:00 (253 min)
+   2008-11-10 23:17:00 -> 2008-11-11 02:29:00 (193 min)
+
+-- candidate boundaries: [11-09 20:35, 11-10 10:00) | [11-10 10:00, 11-11 01:00) | [11-11 01:00, 11-11 11:16)
+ part  blocks  anom   rate   t5  t31   t3   t0   t4  t1  t21  t7  t_other  episodes(t0)  episodes(span overlaps)  anom_reveal_after_boundary  anom_trace_ends_after_boundary  normal_trace_ends_after_boundary  E3_lines  E4_lines
+    1  108047  5350 0.0495  607 1301 1243  165 1226 180  544  60       24             3                        3                      2257.0                          2656.0                           99344.0    270523    205754
+    2  178016  4759 0.0267 1289  663  598 1507    5 335  166 125       71             2                        2                       394.0                          1522.0                           67260.0    131638    138033
+    3  288998  6729 0.0233 2271 1261 1109 1137    9 438   14 291      199             2                        2                         NaN                             NaN                               NaN     26565     12420
+
+-- candidate boundaries: [11-09 20:35, 11-10 18:00) | [11-10 18:00, 11-11 01:00) | [11-11 01:00, 11-11 11:16)
+ part  blocks  anom   rate   t5  t31   t3   t0   t4  t1  t21  t7  t_other  episodes(t0)  episodes(span overlaps)  anom_reveal_after_boundary  anom_trace_ends_after_boundary  normal_trace_ends_after_boundary  E3_lines  E4_lines
+    1  213211  8320 0.0390 1084 1688 1638 1393 1229 388  709 128       63             4                        4                       613.0                          2123.0                           99234.0    333245    310901
+    2   72852  1789 0.0246  812  276  203  279    2 127    1  57       32             1                        1                       193.0                           401.0                           34039.0     68916     32886
+    3  288998  6729 0.0233 2271 1261 1109 1137    9 438   14 291      199             2                        2                         NaN                             NaN                               NaN     26565     12420
+
+-- candidate boundaries: [11-09 20:35, 11-10 18:00) | [11-10 18:00, 11-11 06:00) | [11-11 06:00, 11-11 11:16)
+ part  blocks  anom   rate   t5  t31   t3   t0   t4  t1  t21  t7  t_other  episodes(t0)  episodes(span overlaps)  anom_reveal_after_boundary  anom_trace_ends_after_boundary  normal_trace_ends_after_boundary  E3_lines  E4_lines
+    1  213211  8320 0.0390 1084 1688 1638 1393 1229 388  709 128       63             4                        4                       613.0                          2123.0                           99234.0    333245    310901
+    2  188867  4788 0.0254 1843  717  629 1000    5 312    4 167      111             2                        2                       660.0                          1439.0                           43512.0     93853     45306
+    3  172983  3730 0.0216 1240  820  683  416    6 253   11 181      120             1                        1                         NaN                             NaN                               NaN      1628         0
+
+============================== Q6 one-second resolution vs per-node write durations
+replica confirmations (E22 -> node's first E26), normal blocks: n=1,677,282; median 38 s, IQR 29-47 s
+share of normal-block confirmation lags at 0 s: 0.0010; 0-2 s: 0.0152; <=10 s: 0.0423
+per-node (normal blocks, 202 nodes): medians min 37 / p5 37 / median 38 / p95 39 / max 77 s; IQR of node medians 1.0 s; within-node IQR median 18 s (range 17-67)/home/sinha/code/bosch/eda/hdfs/scripts/07b_decision_questions.py:325: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  print(on[on.onset][["node", "bin", "n", "anom", "anom_prev", "slow_prev", "anom_prev2"]].round(2).to_string(index=False))
+
+  nodes with highest normal-block median lag: {'10.251.39.160': {'n': 4710, 'median': 77.0, 'p25': 51.0, 'p75': 112.0}, '10.251.123.33': {'n': 5521, 'median': 54.0, 'p25': 36.0, 'p75': 103.0}, '10.251.107.50': {'n': 6711, 'median': 42.0, 'p25': 32.0, 'p75': 55.0}, '10.251.106.10': {'n': 6399, 'median': 41.0, 'p25': 30.0, 'p75': 53.0}, '10.251.202.181': {'n': 8248, 'median': 40.0, 'p25': 31.0, 'p75': 50.0}}
+  the 4 outlier nodes (normal blocks): {'10.251.106.10': {'n': 6399, 'median': 41.0, 'p25': 30.0, 'p75': 53.0}, '10.251.39.160': {'n': 4710, 'median': 77.0, 'p25': 51.0, 'p75': 112.0}, '10.251.123.33': {'n': 5521, 'median': 54.0, 'p25': 36.0, 'p75': 103.0}, '10.251.107.50': {'n': 6711, 'median': 42.0, 'p25': 32.0, 'p75': 55.0}}
+
+10.251.123.33 confirmation lag per 10-min bin (all its replicas), 10:00-12:20 on 11-10:
+ bin          2008-11-10 10:30:00  2008-11-10 10:40:00  2008-11-10 10:50:00  2008-11-10 11:00:00  2008-11-10 11:10:00  2008-11-10 11:20:00  2008-11-10 11:30:00  2008-11-10 11:40:00  2008-11-10 11:50:00  2008-11-10 12:00:00  2008-11-10 12:10:00  2008-11-10 12:20:00
+n                           41.0                 41.0                 19.0                56.00                51.00                45.00                46.00                40.00                86.00                89.00                86.00                80.00
+median                    1340.0                912.0                 41.0               114.50               123.00               142.00               114.50               129.00                39.00                52.00                46.00                39.50
+p75                       1478.0                976.0                 51.5               143.25               167.00               191.00               164.00               169.75                50.75                65.00                56.25                48.25
+share_gt120                  1.0                  1.0                  0.0                 0.43                 0.53                 0.62                 0.46                 0.57                 0.00                 0.01                 0.01                 0.00
+
+E9 lines paired to an E5 line of the same block with pid(E9) = pid(E5)+1: 0.829; paired with matching IP (E9 'from' == E5 src): 0.825
+E5->E9 duration per replica (normal blocks): n=1,394,913 median 36 s IQR 28-45; share 0-2 s: 0.0206; negative: 0.0000
+  by pipeline position (PacketResponder index 2=first datanode, 0=last): {0.0: 36.0, 1.0: 36.0, 2.0: 36.0}
+
+============================== node build-up evidence (node x 10-min bins, E26 replicas)
+node-bins (n>=10 replicas, previous bin also active): 20,113; hot (>=50% anomalous): 59 (0.0029)
+P(hot at t+1 | hot at t) = 0.758; P(hot | not hot before) = 0.0006
+onsets (hot bin after a bin < 20% anomalous): 6 out of 19,932 candidate bins
+   AUC of anom_prev for predicting onset in next 10 min: 0.707; median among onsets 0.033 vs non-onsets 0.011
+   AUC of slow_prev for predicting onset in next 10 min: 0.793; median among onsets 0.204 vs non-onsets 0.000
+onset list (node, bin, prev anomaly share, prev slow share, prev2 anomaly share):
+          node                 bin    n  anom  anom_prev  slow_prev  anom_prev2
+10.251.107.227 2008-11-11 04:40:00 56.0  0.57       0.01       0.01        0.00
+ 10.251.107.50 2008-11-11 04:40:00 44.0  0.77       0.03       0.01        0.00
+ 10.251.107.50 2008-11-11 06:50:00 54.0  0.87       0.00       0.47        0.10
+ 10.251.123.33 2008-11-11 04:40:00 51.0  0.65       0.04       0.40        0.00
+ 10.251.195.52 2008-11-11 03:30:00 70.0  0.50       0.04       0.00        0.01
+ 10.251.39.160 2008-11-11 04:40:00 32.0  0.75       0.07       0.60        0.06
+anomalous blocks with >=1 replica on a node in a hot node-bin: 3,572 / 16,838 = 0.212

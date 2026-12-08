@@ -1,0 +1,1931 @@
+[
+  {
+    "kind": "caught",
+    "label_note": "type 5",
+    "block_id": "blk_-1021695699039097568",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 05:24:50",
+      "first": "2008-11-11 05:24:50",
+      "last": "2008-11-11 07:59:20",
+      "alloc_ts": 1226381090,
+      "last_ts": 1226390360
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": true,
+        "rules_fired": [
+          {
+            "rule": "R3",
+            "text": "symptom template present",
+            "detail": "E20 x1: Delete requested for a replica the DataNode does not hold"
+          }
+        ]
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 3,
+        "nearest_normal_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x4",
+        "nearest_normal_train_blocks": 10,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 1.0,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E20x1 E21x4 E22x1 E23x4 E25x1 E26x5",
+    "missing_vs_nearest_normal": [],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E20",
+        "meaning": "Delete requested for a replica the DataNode does not hold",
+        "expected": 0,
+        "got": 1
+      },
+      {
+        "template_id": "E23",
+        "meaning": "NameNode scheduled a replica on a node for deletion",
+        "expected": 3,
+        "got": 4
+      },
+      {
+        "template_id": "E26",
+        "meaning": "NameNode confirmed a replica on a node (the node identity used for per-node signals)",
+        "expected": 4,
+        "got": 5
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:7765682",
+        "ts": 1226381090,
+        "time": "2008-11-11 05:24:50",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1021695699039097568 src: /10.251.107.50:52719 dest: /10.251.107.50:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7765755",
+        "ts": 1226381090,
+        "time": "2008-11-11 05:24:50",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1021695699039097568 src: /10.251.107.50:47039 dest: /10.251.107.50:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7765831",
+        "ts": 1226381090,
+        "time": "2008-11-11 05:24:50",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand5/_temporary/_task_200811101024_0011_m_001443_0/part-01443. blk_-1021695699039097568"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7766160",
+        "ts": 1226381093,
+        "time": "2008-11-11 05:24:53",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1021695699039097568 src: /10.251.122.38:39407 dest: /10.251.122.38:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770836",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-1021695699039097568 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770837",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E9",
+        "body": "Received block blk_-1021695699039097568 of size 67108864 from /10.251.107.50"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770866",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-1021695699039097568 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770867",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E9",
+        "body": "Received block blk_-1021695699039097568 of size 67108864 from /10.251.122.38"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770886",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-1021695699039097568 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770887",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E9",
+        "body": "Received block blk_-1021695699039097568 of size 67108864 from /10.251.107.50"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770930",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.107.50:50010 is added to blk_-1021695699039097568 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770942",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.39.64:50010 is added to blk_-1021695699039097568 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7770952",
+        "ts": 1226381129,
+        "time": "2008-11-11 05:25:29",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.122.38:50010 is added to blk_-1021695699039097568 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8711271",
+        "ts": 1226387079,
+        "time": "2008-11-11 07:04:39",
+        "template_id": "E25",
+        "body": "BLOCK* ask 10.251.122.38:50010 to replicate blk_-1021695699039097568 to datanode(s) 10.251.110.196:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8716945",
+        "ts": 1226387115,
+        "time": "2008-11-11 07:05:15",
+        "template_id": "E18",
+        "body": "10.251.122.38:50010 Starting thread to transfer block blk_-1021695699039097568 to 10.251.110.196:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8717255",
+        "ts": 1226387116,
+        "time": "2008-11-11 07:05:16",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1021695699039097568 src: /10.251.122.38:50986 dest: /10.251.122.38:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8722179",
+        "ts": 1226387148,
+        "time": "2008-11-11 07:05:48",
+        "template_id": "E16",
+        "body": "10.251.122.38:50010:Transmitted block blk_-1021695699039097568 to /10.251.110.196:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8722206",
+        "ts": 1226387148,
+        "time": "2008-11-11 07:05:48",
+        "template_id": "E6",
+        "body": "Received block blk_-1021695699039097568 src: /10.251.122.38:50986 dest: /10.251.122.38:50010 of size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8722234",
+        "ts": 1226387148,
+        "time": "2008-11-11 07:05:48",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.110.196:50010 is added to blk_-1021695699039097568 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8861116",
+        "ts": 1226388224,
+        "time": "2008-11-11 07:23:44",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.107.50:50010 is added to blk_-1021695699039097568 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8864623",
+        "ts": 1226388239,
+        "time": "2008-11-11 07:23:59",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1021695699039097568 file /mnt/hadoop/dfs/data/current/subdir40/blk_-1021695699039097568"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9187131",
+        "ts": 1226390193,
+        "time": "2008-11-11 07:56:33",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1021695699039097568 is added to invalidSet of 10.251.107.50:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9187132",
+        "ts": 1226390193,
+        "time": "2008-11-11 07:56:33",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1021695699039097568 is added to invalidSet of 10.251.110.196:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9187133",
+        "ts": 1226390193,
+        "time": "2008-11-11 07:56:33",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1021695699039097568 is added to invalidSet of 10.251.122.38:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9187134",
+        "ts": 1226390193,
+        "time": "2008-11-11 07:56:33",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1021695699039097568 is added to invalidSet of 10.251.39.64:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9254786",
+        "ts": 1226390310,
+        "time": "2008-11-11 07:58:30",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1021695699039097568 file /mnt/hadoop/dfs/data/current/subdir40/blk_-1021695699039097568"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9284883",
+        "ts": 1226390337,
+        "time": "2008-11-11 07:58:57",
+        "template_id": "E20",
+        "body": "Unexpected error trying to delete block blk_-1021695699039097568. BlockInfo not found in volumeMap."
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9300266",
+        "ts": 1226390348,
+        "time": "2008-11-11 07:59:08",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1021695699039097568 file /mnt/hadoop/dfs/data/current/subdir25/blk_-1021695699039097568"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9316000",
+        "ts": 1226390360,
+        "time": "2008-11-11 07:59:20",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1021695699039097568 file /mnt/hadoop/dfs/data/current/subdir20/blk_-1021695699039097568"
+      }
+    ]
+  },
+  {
+    "kind": "caught",
+    "label_note": "type 31",
+    "block_id": "blk_-1000723577943457888",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 08:17:14",
+      "first": "2008-11-11 08:17:14",
+      "last": "2008-11-11 08:17:18",
+      "alloc_ts": 1226391434,
+      "last_ts": 1226391438
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": true,
+        "rules_fired": [
+          {
+            "rule": "R1",
+            "text": "fewer E26 replica confirmations than E5 receives",
+            "detail": "E5 receives=2, E26 confirmations=0"
+          },
+          {
+            "rule": "R2",
+            "text": "write pipeline incomplete (fewer than 3 of E9/E11/E26) 600 s after allocation",
+            "detail": "by +600s: E9=0, E11=0, E26=0 (expected 3 each)"
+          },
+          {
+            "rule": "R3",
+            "text": "symptom template present",
+            "detail": "E7 x1: Write pipeline failed with an IOException (logged at INFO)"
+          }
+        ]
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 11,
+        "nearest_normal_vector": "E5x3 E9x3 E11x3 E22x1 E26x3",
+        "nearest_normal_train_blocks": 5,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 1.0,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x2 E7x1 E22x1",
+    "missing_vs_nearest_normal": [
+      {
+        "template_id": "E5",
+        "meaning": "Write pipeline: a DataNode starts receiving a replica (the IP is the upstream sender)",
+        "expected": 3,
+        "got": 2
+      },
+      {
+        "template_id": "E9",
+        "meaning": "Write pipeline: replica fully received (64 MiB typically)",
+        "expected": 3,
+        "got": 0
+      },
+      {
+        "template_id": "E11",
+        "meaning": "Write pipeline: acknowledgement thread finished normally",
+        "expected": 3,
+        "got": 0
+      },
+      {
+        "template_id": "E26",
+        "meaning": "NameNode confirmed a replica on a node (the node identity used for per-node signals)",
+        "expected": 3,
+        "got": 0
+      }
+    ],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E7",
+        "meaning": "Write pipeline failed with an IOException (logged at INFO)",
+        "expected": 0,
+        "got": 1
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:9481389",
+        "ts": 1226391434,
+        "time": "2008-11-11 08:17:14",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1000723577943457888 src: /10.251.30.179:54915 dest: /10.251.30.179:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9481466",
+        "ts": 1226391434,
+        "time": "2008-11-11 08:17:14",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand7/_temporary/_task_200811101024_0014_m_000623_0/part-00623. blk_-1000723577943457888"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9481717",
+        "ts": 1226391436,
+        "time": "2008-11-11 08:17:16",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1000723577943457888 src: /10.251.30.179:42625 dest: /10.251.30.179:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9481883",
+        "ts": 1226391438,
+        "time": "2008-11-11 08:17:18",
+        "template_id": "E7",
+        "body": "writeBlock blk_-1000723577943457888 received exception java.io.IOException: Could not read from stream"
+      }
+    ]
+  },
+  {
+    "kind": "caught",
+    "label_note": "type 3",
+    "block_id": "blk_-101140094574068250",
+    "split": "validation",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-10 22:38:52",
+      "first": "2008-11-10 22:38:52",
+      "last": "2008-11-10 22:38:52",
+      "alloc_ts": 1226356732,
+      "last_ts": 1226356732
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": true,
+        "rules_fired": [
+          {
+            "rule": "R1",
+            "text": "fewer E26 replica confirmations than E5 receives",
+            "detail": "E5 receives=1, E26 confirmations=0"
+          },
+          {
+            "rule": "R2",
+            "text": "write pipeline incomplete (fewer than 3 of E9/E11/E26) 600 s after allocation",
+            "detail": "by +600s: E9=0, E11=0, E26=0 (expected 3 each)"
+          }
+        ]
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 11,
+        "nearest_normal_vector": "E5x3 E9x3 E11x3 E22x1 E26x3",
+        "nearest_normal_train_blocks": 5,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 1.0,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x1 E22x1",
+    "missing_vs_nearest_normal": [
+      {
+        "template_id": "E5",
+        "meaning": "Write pipeline: a DataNode starts receiving a replica (the IP is the upstream sender)",
+        "expected": 3,
+        "got": 1
+      },
+      {
+        "template_id": "E9",
+        "meaning": "Write pipeline: replica fully received (64 MiB typically)",
+        "expected": 3,
+        "got": 0
+      },
+      {
+        "template_id": "E11",
+        "meaning": "Write pipeline: acknowledgement thread finished normally",
+        "expected": 3,
+        "got": 0
+      },
+      {
+        "template_id": "E26",
+        "meaning": "NameNode confirmed a replica on a node (the node identity used for per-node signals)",
+        "expected": 3,
+        "got": 0
+      }
+    ],
+    "extra_vs_nearest_normal": [],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:5543015",
+        "ts": 1226356732,
+        "time": "2008-11-10 22:38:52",
+        "template_id": "E5",
+        "body": "Receiving block blk_-101140094574068250 src: /10.251.110.196:38660 dest: /10.251.110.196:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:5543032",
+        "ts": 1226356732,
+        "time": "2008-11-10 22:38:52",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/randtxt3/_temporary/_task_200811101024_0007_m_000836_0/part-00836. blk_-101140094574068250"
+      }
+    ]
+  },
+  {
+    "kind": "caught",
+    "label_note": "type 0",
+    "block_id": "blk_-1013257026675853438",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 05:13:48",
+      "first": "2008-11-11 05:13:48",
+      "last": "2008-11-11 07:59:20",
+      "alloc_ts": 1226380428,
+      "last_ts": 1226390360
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": false,
+        "rules_fired": []
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 1,
+        "nearest_normal_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x4",
+        "nearest_normal_train_blocks": 10,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 1.0,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x5",
+    "missing_vs_nearest_normal": [],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E26",
+        "meaning": "NameNode confirmed a replica on a node (the node identity used for per-node signals)",
+        "expected": 4,
+        "got": 5
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:7678786",
+        "ts": 1226380428,
+        "time": "2008-11-11 05:13:48",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1013257026675853438 src: /10.251.31.85:49718 dest: /10.251.31.85:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7678790",
+        "ts": 1226380428,
+        "time": "2008-11-11 05:13:48",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1013257026675853438 src: /10.251.202.181:60493 dest: /10.251.202.181:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7678849",
+        "ts": 1226380428,
+        "time": "2008-11-11 05:13:48",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1013257026675853438 src: /10.251.202.181:55300 dest: /10.251.202.181:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7678889",
+        "ts": 1226380428,
+        "time": "2008-11-11 05:13:48",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand5/_temporary/_task_200811101024_0011_m_001131_0/part-01131. blk_-1013257026675853438"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7682953",
+        "ts": 1226380461,
+        "time": "2008-11-11 05:14:21",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-1013257026675853438 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7682954",
+        "ts": 1226380461,
+        "time": "2008-11-11 05:14:21",
+        "template_id": "E9",
+        "body": "Received block blk_-1013257026675853438 of size 67108864 from /10.251.31.85"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7683125",
+        "ts": 1226380462,
+        "time": "2008-11-11 05:14:22",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-1013257026675853438 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7683126",
+        "ts": 1226380462,
+        "time": "2008-11-11 05:14:22",
+        "template_id": "E9",
+        "body": "Received block blk_-1013257026675853438 of size 67108864 from /10.251.202.181"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7683163",
+        "ts": 1226380462,
+        "time": "2008-11-11 05:14:22",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.31.85:50010 is added to blk_-1013257026675853438 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7683178",
+        "ts": 1226380462,
+        "time": "2008-11-11 05:14:22",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.107.50:50010 is added to blk_-1013257026675853438 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7683206",
+        "ts": 1226380463,
+        "time": "2008-11-11 05:14:23",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-1013257026675853438 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7683207",
+        "ts": 1226380463,
+        "time": "2008-11-11 05:14:23",
+        "template_id": "E9",
+        "body": "Received block blk_-1013257026675853438 of size 67108864 from /10.251.202.181"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7683342",
+        "ts": 1226380463,
+        "time": "2008-11-11 05:14:23",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.202.181:50010 is added to blk_-1013257026675853438 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8711336",
+        "ts": 1226387079,
+        "time": "2008-11-11 07:04:39",
+        "template_id": "E25",
+        "body": "BLOCK* ask 10.251.202.181:50010 to replicate blk_-1013257026675853438 to datanode(s) 10.251.39.179:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8725381",
+        "ts": 1226387170,
+        "time": "2008-11-11 07:06:10",
+        "template_id": "E18",
+        "body": "10.251.202.181:50010 Starting thread to transfer block blk_-1013257026675853438 to 10.251.39.179:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8725459",
+        "ts": 1226387170,
+        "time": "2008-11-11 07:06:10",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1013257026675853438 src: /10.251.202.181:33237 dest: /10.251.202.181:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8729926",
+        "ts": 1226387206,
+        "time": "2008-11-11 07:06:46",
+        "template_id": "E16",
+        "body": "10.251.202.181:50010:Transmitted block blk_-1013257026675853438 to /10.251.39.179:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8729988",
+        "ts": 1226387206,
+        "time": "2008-11-11 07:06:46",
+        "template_id": "E6",
+        "body": "Received block blk_-1013257026675853438 src: /10.251.202.181:33237 dest: /10.251.202.181:50010 of size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8730006",
+        "ts": 1226387206,
+        "time": "2008-11-11 07:06:46",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.39.179:50010 is added to blk_-1013257026675853438 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8861114",
+        "ts": 1226388224,
+        "time": "2008-11-11 07:23:44",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.107.50:50010 is added to blk_-1013257026675853438 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:8866100",
+        "ts": 1226388248,
+        "time": "2008-11-11 07:24:08",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1013257026675853438 file /mnt/hadoop/dfs/data/current/subdir59/blk_-1013257026675853438"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9168899",
+        "ts": 1226390189,
+        "time": "2008-11-11 07:56:29",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1013257026675853438 is added to invalidSet of 10.251.107.50:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9168900",
+        "ts": 1226390189,
+        "time": "2008-11-11 07:56:29",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1013257026675853438 is added to invalidSet of 10.251.202.181:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9168901",
+        "ts": 1226390189,
+        "time": "2008-11-11 07:56:29",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1013257026675853438 is added to invalidSet of 10.251.39.179:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9280453",
+        "ts": 1226390335,
+        "time": "2008-11-11 07:58:55",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1013257026675853438 file /mnt/hadoop/dfs/data/current/subdir62/blk_-1013257026675853438"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9298817",
+        "ts": 1226390347,
+        "time": "2008-11-11 07:59:07",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1013257026675853438 file /mnt/hadoop/dfs/data/current/subdir42/blk_-1013257026675853438"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9315999",
+        "ts": 1226390360,
+        "time": "2008-11-11 07:59:20",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1013257026675853438 file /mnt/hadoop/dfs/data/current/subdir18/blk_-1013257026675853438"
+      }
+    ]
+  },
+  {
+    "kind": "caught",
+    "label_note": "type 4",
+    "block_id": "blk_-1772502581387873802",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 07:56:12",
+      "first": "2008-11-11 07:56:12",
+      "last": "2008-11-11 08:55:08",
+      "alloc_ts": 1226390172,
+      "last_ts": 1226393708
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": true,
+        "rules_fired": [
+          {
+            "rule": "R3",
+            "text": "symptom template present",
+            "detail": "E28 x3: A node reported a replica of a file that was already deleted"
+          }
+        ]
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 6,
+        "nearest_normal_vector": "E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3",
+        "nearest_normal_train_blocks": 102444,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 0.92,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x3 E9x3 E11x3 E21x3 E22x1 E26x3 E28x3",
+    "missing_vs_nearest_normal": [
+      {
+        "template_id": "E23",
+        "meaning": "NameNode scheduled a replica on a node for deletion",
+        "expected": 3,
+        "got": 0
+      }
+    ],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E28",
+        "meaning": "A node reported a replica of a file that was already deleted",
+        "expected": 0,
+        "got": 3
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:9112296",
+        "ts": 1226390172,
+        "time": "2008-11-11 07:56:12",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1772502581387873802 src: /10.251.74.134:53928 dest: /10.251.74.134:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9112303",
+        "ts": 1226390172,
+        "time": "2008-11-11 07:56:12",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1772502581387873802 src: /10.251.30.101:48254 dest: /10.251.30.101:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9112304",
+        "ts": 1226390172,
+        "time": "2008-11-11 07:56:12",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1772502581387873802 src: /10.251.30.101:33645 dest: /10.251.30.101:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9112751",
+        "ts": 1226390172,
+        "time": "2008-11-11 07:56:12",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand6/_temporary/_task_200811101024_0013_m_001990_1/part-01990. blk_-1772502581387873802"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114539",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-1772502581387873802 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114540",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E9",
+        "body": "Received block blk_-1772502581387873802 of size 14944693 from /10.251.74.134"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114541",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-1772502581387873802 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114542",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E9",
+        "body": "Received block blk_-1772502581387873802 of size 14944693 from /10.251.30.101"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114543",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-1772502581387873802 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114544",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E9",
+        "body": "Received block blk_-1772502581387873802 of size 14944693 from /10.251.30.101"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114545",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E28",
+        "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-1772502581387873802 on 10.251.30.101:50010 size 14944693 But it does not belong to any file."
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114546",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.30.101:50010 is added to blk_-1772502581387873802 size 14944693"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114547",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E28",
+        "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-1772502581387873802 on 10.251.74.227:50010 size 14944693 But it does not belong to any file."
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114548",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.74.227:50010 is added to blk_-1772502581387873802 size 14944693"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114549",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E28",
+        "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-1772502581387873802 on 10.251.74.134:50010 size 14944693 But it does not belong to any file."
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9114550",
+        "ts": 1226390174,
+        "time": "2008-11-11 07:56:14",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.74.134:50010 is added to blk_-1772502581387873802 size 14944693"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9344381",
+        "ts": 1226390433,
+        "time": "2008-11-11 08:00:33",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1772502581387873802 file /mnt/hadoop/dfs/data/current/subdir39/blk_-1772502581387873802"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9424274",
+        "ts": 1226391006,
+        "time": "2008-11-11 08:10:06",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1772502581387873802 file /mnt/hadoop/dfs/data/current/subdir36/blk_-1772502581387873802"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9782808",
+        "ts": 1226393708,
+        "time": "2008-11-11 08:55:08",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1772502581387873802 file /mnt/hadoop/dfs/data/current/subdir45/blk_-1772502581387873802"
+      }
+    ]
+  },
+  {
+    "kind": "caught",
+    "label_note": "type 1",
+    "block_id": "blk_-1036135461109137003",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 07:50:28",
+      "first": "2008-11-11 07:50:28",
+      "last": "2008-11-11 09:01:50",
+      "alloc_ts": 1226389828,
+      "last_ts": 1226394110
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": true,
+        "rules_fired": [
+          {
+            "rule": "R3",
+            "text": "symptom template present",
+            "detail": "E27 x1: A node reported a replica the NameNode already had"
+          }
+        ]
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 1,
+        "nearest_normal_vector": "E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3",
+        "nearest_normal_train_blocks": 102444,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 1.0,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3 E27x1",
+    "missing_vs_nearest_normal": [],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E27",
+        "meaning": "A node reported a replica the NameNode already had",
+        "expected": 0,
+        "got": 1
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:9075529",
+        "ts": 1226389828,
+        "time": "2008-11-11 07:50:28",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1036135461109137003 src: /10.251.214.18:40110 dest: /10.251.214.18:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9075550",
+        "ts": 1226389828,
+        "time": "2008-11-11 07:50:28",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1036135461109137003 src: /10.251.201.204:48328 dest: /10.251.201.204:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9075574",
+        "ts": 1226389828,
+        "time": "2008-11-11 07:50:28",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1036135461109137003 src: /10.251.214.18:33542 dest: /10.251.214.18:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9075611",
+        "ts": 1226389828,
+        "time": "2008-11-11 07:50:28",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand6/_temporary/_task_200811101024_0013_m_001850_0/part-01850. blk_-1036135461109137003"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082090",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-1036135461109137003 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082091",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E9",
+        "body": "Received block blk_-1036135461109137003 of size 67108864 from /10.251.214.18"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082126",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-1036135461109137003 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082127",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E9",
+        "body": "Received block blk_-1036135461109137003 of size 67108864 from /10.251.201.204"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082186",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-1036135461109137003 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082187",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E9",
+        "body": "Received block blk_-1036135461109137003 of size 67108864 from /10.251.214.18"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082232",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.201.204:50010 is added to blk_-1036135461109137003 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082247",
+        "ts": 1226389875,
+        "time": "2008-11-11 07:51:15",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.214.18:50010 is added to blk_-1036135461109137003 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082763",
+        "ts": 1226389878,
+        "time": "2008-11-11 07:51:18",
+        "template_id": "E27",
+        "body": "BLOCK* NameSystem.addStoredBlock: Redundant addStoredBlock request received for blk_-1036135461109137003 on 10.251.31.180:50010 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9082793",
+        "ts": 1226389878,
+        "time": "2008-11-11 07:51:18",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.31.180:50010 is added to blk_-1036135461109137003 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9895491",
+        "ts": 1226393967,
+        "time": "2008-11-11 08:59:27",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1036135461109137003 is added to invalidSet of 10.251.201.204:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9895492",
+        "ts": 1226393967,
+        "time": "2008-11-11 08:59:27",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1036135461109137003 is added to invalidSet of 10.251.214.18:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9895493",
+        "ts": 1226393967,
+        "time": "2008-11-11 08:59:27",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1036135461109137003 is added to invalidSet of 10.251.31.180:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9948593",
+        "ts": 1226394082,
+        "time": "2008-11-11 09:01:22",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1036135461109137003 file /mnt/hadoop/dfs/data/current/subdir30/blk_-1036135461109137003"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9974833",
+        "ts": 1226394104,
+        "time": "2008-11-11 09:01:44",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1036135461109137003 file /mnt/hadoop/dfs/data/current/subdir25/blk_-1036135461109137003"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9984065",
+        "ts": 1226394110,
+        "time": "2008-11-11 09:01:50",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1036135461109137003 file /mnt/hadoop/dfs/data/current/subdir4/blk_-1036135461109137003"
+      }
+    ]
+  },
+  {
+    "kind": "caught",
+    "label_note": "type 21",
+    "block_id": "blk_-5902826556389637287",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 09:56:13",
+      "first": "2008-11-11 09:56:13",
+      "last": "2008-11-11 10:02:08",
+      "alloc_ts": 1226397373,
+      "last_ts": 1226397728
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": true,
+        "rules_fired": [
+          {
+            "rule": "R3",
+            "text": "symptom template present",
+            "detail": "E20 x1: Delete requested for a replica the DataNode does not hold"
+          }
+        ]
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 5,
+        "nearest_normal_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x4",
+        "nearest_normal_train_blocks": 10,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 1.0,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x4 E6x1 E9x3 E11x3 E13x3 E16x1 E18x1 E20x1 E21x4 E22x1 E23x4 E25x1 E26x4",
+    "missing_vs_nearest_normal": [],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E13",
+        "meaning": "Write pipeline received an empty packet",
+        "expected": 0,
+        "got": 3
+      },
+      {
+        "template_id": "E20",
+        "meaning": "Delete requested for a replica the DataNode does not hold",
+        "expected": 0,
+        "got": 1
+      },
+      {
+        "template_id": "E23",
+        "meaning": "NameNode scheduled a replica on a node for deletion",
+        "expected": 3,
+        "got": 4
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:10455172",
+        "ts": 1226397373,
+        "time": "2008-11-11 09:56:13",
+        "template_id": "E5",
+        "body": "Receiving block blk_-5902826556389637287 src: /10.251.65.237:45027 dest: /10.251.65.237:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10455179",
+        "ts": 1226397373,
+        "time": "2008-11-11 09:56:13",
+        "template_id": "E5",
+        "body": "Receiving block blk_-5902826556389637287 src: /10.251.65.237:43186 dest: /10.251.65.237:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10455251",
+        "ts": 1226397373,
+        "time": "2008-11-11 09:56:13",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand8/_temporary/_task_200811101024_0015_m_001770_1/part-01770. blk_-5902826556389637287"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10455317",
+        "ts": 1226397374,
+        "time": "2008-11-11 09:56:14",
+        "template_id": "E5",
+        "body": "Receiving block blk_-5902826556389637287 src: /10.251.193.224:55622 dest: /10.251.193.224:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460297",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E13",
+        "body": "Receiving empty packet for block blk_-5902826556389637287"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460300",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-5902826556389637287 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460301",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E9",
+        "body": "Received block blk_-5902826556389637287 of size 62127624 from /10.251.193.224"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460324",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E13",
+        "body": "Receiving empty packet for block blk_-5902826556389637287"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460325",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-5902826556389637287 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460326",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E9",
+        "body": "Received block blk_-5902826556389637287 of size 62127624 from /10.251.65.237"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460327",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E13",
+        "body": "Receiving empty packet for block blk_-5902826556389637287"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460328",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-5902826556389637287 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460329",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E9",
+        "body": "Received block blk_-5902826556389637287 of size 62127624 from /10.251.65.237"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460360",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.65.237:50010 is added to blk_-5902826556389637287 size 62127624"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460367",
+        "ts": 1226397408,
+        "time": "2008-11-11 09:56:48",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.26.131:50010 is added to blk_-5902826556389637287 size 62127624"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460525",
+        "ts": 1226397410,
+        "time": "2008-11-11 09:56:50",
+        "template_id": "E25",
+        "body": "BLOCK* ask 10.251.26.131:50010 to replicate blk_-5902826556389637287 to datanode(s) 10.250.17.177:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460671",
+        "ts": 1226397411,
+        "time": "2008-11-11 09:56:51",
+        "template_id": "E18",
+        "body": "10.251.26.131:50010 Starting thread to transfer block blk_-5902826556389637287 to 10.250.17.177:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460793",
+        "ts": 1226397411,
+        "time": "2008-11-11 09:56:51",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.193.224:50010 is added to blk_-5902826556389637287 size 62127624"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10460848",
+        "ts": 1226397412,
+        "time": "2008-11-11 09:56:52",
+        "template_id": "E5",
+        "body": "Receiving block blk_-5902826556389637287 src: /10.251.26.131:48237 dest: /10.251.26.131:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10463847",
+        "ts": 1226397432,
+        "time": "2008-11-11 09:57:12",
+        "template_id": "E6",
+        "body": "Received block blk_-5902826556389637287 src: /10.251.26.131:48237 dest: /10.251.26.131:50010 of size 62127624"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10463859",
+        "ts": 1226397432,
+        "time": "2008-11-11 09:57:12",
+        "template_id": "E16",
+        "body": "10.251.26.131:50010:Transmitted block blk_-5902826556389637287 to /10.250.17.177:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10463941",
+        "ts": 1226397432,
+        "time": "2008-11-11 09:57:12",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.17.177:50010 is added to blk_-5902826556389637287 size 62127624"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10464372",
+        "ts": 1226397436,
+        "time": "2008-11-11 09:57:16",
+        "template_id": "E21",
+        "body": "Deleting block blk_-5902826556389637287 file /mnt/hadoop/dfs/data/current/subdir28/blk_-5902826556389637287"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10485923",
+        "ts": 1226397699,
+        "time": "2008-11-11 10:01:39",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-5902826556389637287 is added to invalidSet of 10.250.17.177:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10485924",
+        "ts": 1226397699,
+        "time": "2008-11-11 10:01:39",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-5902826556389637287 is added to invalidSet of 10.251.193.224:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10485925",
+        "ts": 1226397699,
+        "time": "2008-11-11 10:01:39",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-5902826556389637287 is added to invalidSet of 10.251.26.131:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10485926",
+        "ts": 1226397699,
+        "time": "2008-11-11 10:01:39",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-5902826556389637287 is added to invalidSet of 10.251.65.237:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10487163",
+        "ts": 1226397703,
+        "time": "2008-11-11 10:01:43",
+        "template_id": "E21",
+        "body": "Deleting block blk_-5902826556389637287 file /mnt/hadoop/dfs/data/current/subdir19/blk_-5902826556389637287"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10493311",
+        "ts": 1226397724,
+        "time": "2008-11-11 10:02:04",
+        "template_id": "E20",
+        "body": "Unexpected error trying to delete block blk_-5902826556389637287. BlockInfo not found in volumeMap."
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10493717",
+        "ts": 1226397726,
+        "time": "2008-11-11 10:02:06",
+        "template_id": "E21",
+        "body": "Deleting block blk_-5902826556389637287 file /mnt/hadoop/dfs/data/current/subdir1/blk_-5902826556389637287"
+      }
+    ]
+  },
+  {
+    "kind": "caught",
+    "label_note": "type 7",
+    "block_id": "blk_-1066559417651901357",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 09:23:03",
+      "first": "2008-11-11 09:23:03",
+      "last": "2008-11-11 09:23:07",
+      "alloc_ts": 1226395383,
+      "last_ts": 1226395387
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": false,
+        "rules_fired": []
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 3,
+        "nearest_normal_vector": "E5x3 E9x3 E11x3 E22x1 E26x3",
+        "nearest_normal_train_blocks": 5,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": false,
+        "p_anomaly": 0.455,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x3 E9x3 E11x3 E13x3 E22x1 E26x3",
+    "missing_vs_nearest_normal": [],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E13",
+        "meaning": "Write pipeline received an empty packet",
+        "expected": 0,
+        "got": 3
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:10193914",
+        "ts": 1226395383,
+        "time": "2008-11-11 09:23:03",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1066559417651901357 src: /10.251.43.115:54036 dest: /10.251.43.115:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194007",
+        "ts": 1226395383,
+        "time": "2008-11-11 09:23:03",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand8/_temporary/_task_200811101024_0015_m_000532_0/part-00532. blk_-1066559417651901357"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194102",
+        "ts": 1226395384,
+        "time": "2008-11-11 09:23:04",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1066559417651901357 src: /10.251.43.115:50662 dest: /10.251.43.115:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194106",
+        "ts": 1226395384,
+        "time": "2008-11-11 09:23:04",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1066559417651901357 src: /10.251.195.70:58710 dest: /10.251.195.70:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194387",
+        "ts": 1226395386,
+        "time": "2008-11-11 09:23:06",
+        "template_id": "E13",
+        "body": "Receiving empty packet for block blk_-1066559417651901357"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194394",
+        "ts": 1226395386,
+        "time": "2008-11-11 09:23:06",
+        "template_id": "E13",
+        "body": "Receiving empty packet for block blk_-1066559417651901357"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194395",
+        "ts": 1226395386,
+        "time": "2008-11-11 09:23:06",
+        "template_id": "E13",
+        "body": "Receiving empty packet for block blk_-1066559417651901357"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194396",
+        "ts": 1226395386,
+        "time": "2008-11-11 09:23:06",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-1066559417651901357 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194397",
+        "ts": 1226395386,
+        "time": "2008-11-11 09:23:06",
+        "template_id": "E9",
+        "body": "Received block blk_-1066559417651901357 of size 3538507 from /10.251.195.70"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194441",
+        "ts": 1226395386,
+        "time": "2008-11-11 09:23:06",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.199.245:50010 is added to blk_-1066559417651901357 size 3538507"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194543",
+        "ts": 1226395387,
+        "time": "2008-11-11 09:23:07",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-1066559417651901357 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194544",
+        "ts": 1226395387,
+        "time": "2008-11-11 09:23:07",
+        "template_id": "E9",
+        "body": "Received block blk_-1066559417651901357 of size 3538507 from /10.251.43.115"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194553",
+        "ts": 1226395387,
+        "time": "2008-11-11 09:23:07",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-1066559417651901357 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194554",
+        "ts": 1226395387,
+        "time": "2008-11-11 09:23:07",
+        "template_id": "E9",
+        "body": "Received block blk_-1066559417651901357 of size 3538507 from /10.251.43.115"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194580",
+        "ts": 1226395387,
+        "time": "2008-11-11 09:23:07",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.195.70:50010 is added to blk_-1066559417651901357 size 3538507"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10194598",
+        "ts": 1226395387,
+        "time": "2008-11-11 09:23:07",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.43.115:50010 is added to blk_-1066559417651901357 size 3538507"
+      }
+    ]
+  },
+  {
+    "kind": "missed",
+    "label_note": "type 0",
+    "block_id": "blk_-1022466911704795762",
+    "split": "test",
+    "flagged": false,
+    "time_window": {
+      "alloc": "2008-11-11 05:01:14",
+      "first": "2008-11-11 05:01:14",
+      "last": "2008-11-11 07:58:56",
+      "alloc_ts": 1226379674,
+      "last_ts": 1226390336
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": false,
+        "rules_fired": []
+      },
+      "novelty": {
+        "flag": false,
+        "distance_to_nearest_normal": 0,
+        "nearest_normal_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x4",
+        "nearest_normal_train_blocks": 10,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 1.0,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x4",
+    "missing_vs_nearest_normal": [],
+    "extra_vs_nearest_normal": [],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:7577572",
+        "ts": 1226379674,
+        "time": "2008-11-11 05:01:14",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1022466911704795762 src: /10.251.106.10:59221 dest: /10.251.106.10:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7577598",
+        "ts": 1226379674,
+        "time": "2008-11-11 05:01:14",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1022466911704795762 src: /10.250.14.38:47761 dest: /10.250.14.38:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7577599",
+        "ts": 1226379674,
+        "time": "2008-11-11 05:01:14",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1022466911704795762 src: /10.251.106.10:41001 dest: /10.251.106.10:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7577632",
+        "ts": 1226379674,
+        "time": "2008-11-11 05:01:14",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand5/_temporary/_task_200811101024_0011_m_000289_0/part-00289. blk_-1022466911704795762"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7580997",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-1022466911704795762 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7580998",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E9",
+        "body": "Received block blk_-1022466911704795762 of size 67108864 from /10.251.106.10"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7581047",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-1022466911704795762 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7581048",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E9",
+        "body": "Received block blk_-1022466911704795762 of size 67108864 from /10.250.14.38"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7581054",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-1022466911704795762 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7581055",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E9",
+        "body": "Received block blk_-1022466911704795762 of size 67108864 from /10.251.106.10"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7581114",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.7.32:50010 is added to blk_-1022466911704795762 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7581134",
+        "ts": 1226379700,
+        "time": "2008-11-11 05:01:40",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.14.38:50010 is added to blk_-1022466911704795762 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7599732",
+        "ts": 1226379837,
+        "time": "2008-11-11 05:03:57",
+        "template_id": "E25",
+        "body": "BLOCK* ask 10.250.14.38:50010 to replicate blk_-1022466911704795762 to datanode(s) 10.251.43.210:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7599903",
+        "ts": 1226379838,
+        "time": "2008-11-11 05:03:58",
+        "template_id": "E18",
+        "body": "10.250.14.38:50010 Starting thread to transfer block blk_-1022466911704795762 to 10.251.43.210:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7599964",
+        "ts": 1226379838,
+        "time": "2008-11-11 05:03:58",
+        "template_id": "E5",
+        "body": "Receiving block blk_-1022466911704795762 src: /10.250.14.38:45984 dest: /10.250.14.38:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7601431",
+        "ts": 1226379849,
+        "time": "2008-11-11 05:04:09",
+        "template_id": "E6",
+        "body": "Received block blk_-1022466911704795762 src: /10.250.14.38:45984 dest: /10.250.14.38:50010 of size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7601439",
+        "ts": 1226379849,
+        "time": "2008-11-11 05:04:09",
+        "template_id": "E16",
+        "body": "10.250.14.38:50010:Transmitted block blk_-1022466911704795762 to /10.251.43.210:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7601468",
+        "ts": 1226379849,
+        "time": "2008-11-11 05:04:09",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.43.210:50010 is added to blk_-1022466911704795762 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7601849",
+        "ts": 1226379852,
+        "time": "2008-11-11 05:04:12",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.106.10:50010 is added to blk_-1022466911704795762 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:7605874",
+        "ts": 1226379882,
+        "time": "2008-11-11 05:04:42",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1022466911704795762 file /mnt/hadoop/dfs/data/current/blk_-1022466911704795762"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9129067",
+        "ts": 1226390180,
+        "time": "2008-11-11 07:56:20",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1022466911704795762 is added to invalidSet of 10.250.14.38:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9129068",
+        "ts": 1226390180,
+        "time": "2008-11-11 07:56:20",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1022466911704795762 is added to invalidSet of 10.250.7.32:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9129069",
+        "ts": 1226390180,
+        "time": "2008-11-11 07:56:20",
+        "template_id": "E23",
+        "body": "BLOCK* NameSystem.delete: blk_-1022466911704795762 is added to invalidSet of 10.251.43.210:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9238828",
+        "ts": 1226390280,
+        "time": "2008-11-11 07:58:00",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1022466911704795762 file /mnt/hadoop/dfs/data/current/subdir12/blk_-1022466911704795762"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9257682",
+        "ts": 1226390314,
+        "time": "2008-11-11 07:58:34",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1022466911704795762 file /mnt/hadoop/dfs/data/current/subdir24/blk_-1022466911704795762"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9281969",
+        "ts": 1226390336,
+        "time": "2008-11-11 07:58:56",
+        "template_id": "E21",
+        "body": "Deleting block blk_-1022466911704795762 file /mnt/hadoop/dfs/data/current/subdir29/blk_-1022466911704795762"
+      }
+    ]
+  },
+  {
+    "kind": "false_positive",
+    "label_note": "normal",
+    "block_id": "blk_-100589041704503944",
+    "split": "test",
+    "flagged": true,
+    "time_window": {
+      "alloc": "2008-11-11 08:23:41",
+      "first": "2008-11-11 08:23:41",
+      "last": "2008-11-11 09:17:35",
+      "alloc_ts": 1226391821,
+      "last_ts": 1226395055
+    },
+    "detectors": {
+      "lifecycle": {
+        "flag": false,
+        "rules_fired": []
+      },
+      "novelty": {
+        "flag": true,
+        "distance_to_nearest_normal": 7,
+        "nearest_normal_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x4",
+        "nearest_normal_train_blocks": 10,
+        "compared_templates": "write/replicate/delete phases (reads and verification ignored)"
+      },
+      "random_forest": {
+        "flag": true,
+        "p_anomaly": 0.85,
+        "role": "supervised upper bound only"
+      }
+    },
+    "block_vector": "E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x1 E22x1 E25x1 E26x5",
+    "missing_vs_nearest_normal": [
+      {
+        "template_id": "E21",
+        "meaning": "DataNode deleted a replica file",
+        "expected": 4,
+        "got": 1
+      },
+      {
+        "template_id": "E23",
+        "meaning": "NameNode scheduled a replica on a node for deletion",
+        "expected": 3,
+        "got": 0
+      }
+    ],
+    "extra_vs_nearest_normal": [
+      {
+        "template_id": "E26",
+        "meaning": "NameNode confirmed a replica on a node (the node identity used for per-node signals)",
+        "expected": 4,
+        "got": 5
+      }
+    ],
+    "lines": [
+      {
+        "event_id": "hdfs_v1:HDFS.log:9534014",
+        "ts": 1226391821,
+        "time": "2008-11-11 08:23:41",
+        "template_id": "E5",
+        "body": "Receiving block blk_-100589041704503944 src: /10.250.15.240:45019 dest: /10.250.15.240:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9534068",
+        "ts": 1226391821,
+        "time": "2008-11-11 08:23:41",
+        "template_id": "E5",
+        "body": "Receiving block blk_-100589041704503944 src: /10.250.15.240:41413 dest: /10.250.15.240:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9534073",
+        "ts": 1226391821,
+        "time": "2008-11-11 08:23:41",
+        "template_id": "E5",
+        "body": "Receiving block blk_-100589041704503944 src: /10.251.39.160:50944 dest: /10.251.39.160:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9534129",
+        "ts": 1226391821,
+        "time": "2008-11-11 08:23:41",
+        "template_id": "E22",
+        "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand7/_temporary/_task_200811101024_0014_m_001166_0/part-01166. blk_-100589041704503944"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546626",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E11",
+        "body": "PacketResponder 1 for block blk_-100589041704503944 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546627",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E9",
+        "body": "Received block blk_-100589041704503944 of size 67108864 from /10.250.15.240"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546658",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E11",
+        "body": "PacketResponder 2 for block blk_-100589041704503944 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546659",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E9",
+        "body": "Received block blk_-100589041704503944 of size 67108864 from /10.250.15.240"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546660",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E11",
+        "body": "PacketResponder 0 for block blk_-100589041704503944 terminating"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546661",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E9",
+        "body": "Received block blk_-100589041704503944 of size 67108864 from /10.251.39.160"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546697",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.39.160:50010 is added to blk_-100589041704503944 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546705",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.6.4:50010 is added to blk_-100589041704503944 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:9546724",
+        "ts": 1226391921,
+        "time": "2008-11-11 08:25:21",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.15.240:50010 is added to blk_-100589041704503944 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10124244",
+        "ts": 1226394876,
+        "time": "2008-11-11 09:14:36",
+        "template_id": "E25",
+        "body": "BLOCK* ask 10.250.6.4:50010 to replicate blk_-100589041704503944 to datanode(s) 10.251.43.192:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10125263",
+        "ts": 1226394879,
+        "time": "2008-11-11 09:14:39",
+        "template_id": "E18",
+        "body": "10.250.6.4:50010 Starting thread to transfer block blk_-100589041704503944 to 10.251.43.192:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10125667",
+        "ts": 1226394879,
+        "time": "2008-11-11 09:14:39",
+        "template_id": "E5",
+        "body": "Receiving block blk_-100589041704503944 src: /10.250.6.4:50403 dest: /10.250.6.4:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10128629",
+        "ts": 1226394904,
+        "time": "2008-11-11 09:15:04",
+        "template_id": "E16",
+        "body": "10.250.6.4:50010:Transmitted block blk_-100589041704503944 to /10.251.43.192:50010"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10128665",
+        "ts": 1226394904,
+        "time": "2008-11-11 09:15:04",
+        "template_id": "E6",
+        "body": "Received block blk_-100589041704503944 src: /10.250.6.4:50403 dest: /10.250.6.4:50010 of size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10128685",
+        "ts": 1226394904,
+        "time": "2008-11-11 09:15:04",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.43.192:50010 is added to blk_-100589041704503944 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10148172",
+        "ts": 1226395048,
+        "time": "2008-11-11 09:17:28",
+        "template_id": "E26",
+        "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.39.160:50010 is added to blk_-100589041704503944 size 67108864"
+      },
+      {
+        "event_id": "hdfs_v1:HDFS.log:10149978",
+        "ts": 1226395055,
+        "time": "2008-11-11 09:17:35",
+        "template_id": "E21",
+        "body": "Deleting block blk_-100589041704503944 file /mnt/hadoop/dfs/data/current/subdir39/blk_-100589041704503944"
+      }
+    ]
+  }
+]

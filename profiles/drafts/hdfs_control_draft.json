@@ -1,0 +1,58 @@
+{
+  "dataset": "hdfs_control_draft",
+  "status": "draft - needs human approval",
+  "description": "LLM-drafted profile for HDFS.log",
+  "default_raw_path": "data/raw/HDFS_v1/HDFS.log",
+  "line_format": {
+    "regex": "^(?P<date>\\d{6})\\s+(?P<time>\\d{6})\\s+(?P<pid>\\d+)\\s+(?P<severity>\\w+)\\s+(?P<component>[^:]+):\\s*(?P<body>.*)$",
+    "timestamp": {
+      "fields": [
+        "date",
+        "time"
+      ],
+      "format": "%y%m%d %H%M%S",
+      "default_year": 2008
+    },
+    "severity_field": "severity",
+    "component_field": "component",
+    "body_field": "body"
+  },
+  "grouping": {
+    "mode": "session",
+    "entity_type": "block",
+    "key": {
+      "source": "body",
+      "regex": "(?:blk_[\\w-]+)"
+    }
+  },
+  "masks": [],
+  "label_source": {
+    "type": "TODO"
+  },
+  "split": {
+    "train_end": "2008-11-11 04:00:42",
+    "valid_end": "2008-11-11 07:31:26"
+  },
+  "horizons_s": [
+    5,
+    60,
+    600
+  ],
+  "lead_margin_s": 300,
+  "draft_meta": {
+    "model": "openai/gpt-oss-120b",
+    "llm_calls": 1,
+    "revisions": 0,
+    "grouping_rationale": "Blocks are identified by the blk_... token appearing in the message body; grouping by this token captures the lifecycle of each block.",
+    "llm_notes": "Verify that the date field always represents YYMMDD (e.g., 081109 = 2008\u201111\u201109). If logs span multiple years, adjust default_year or include year in the timestamp format.",
+    "needs_ingest_default_year": false,
+    "onboardable_with_current_ingest": false,
+    "review_checklist": [
+      "check the regex on rejected lines",
+      "confirm grouping key and window",
+      "confirm or supply the label source",
+      "set split cut-offs and horizons",
+      "remove the status field once approved"
+    ]
+  }
+}

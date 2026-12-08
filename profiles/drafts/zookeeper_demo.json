@@ -1,0 +1,59 @@
+{
+  "dataset": "zookeeper_demo",
+  "status": "draft - needs human approval",
+  "description": "LLM-drafted profile for Zookeeper.log",
+  "default_raw_path": "/home/sinha/code/bosch/data/raw/Zookeeper/Zookeeper.log",
+  "line_format": {
+    "regex": "^(?P<date>\\d{4}-\\d{2}-\\d{2}) (?P<time>\\d{2}:\\d{2}:\\d{2}),\\d{3} - (?P<severity>\\w+)\\s+\\[(?P<component>.*?)\\] - (?P<body>.*)$",
+    "timestamp": {
+      "fields": [
+        "date",
+        "time"
+      ],
+      "format": "%Y-%m-%d %H:%M:%S",
+      "default_year": null
+    },
+    "severity_field": "severity",
+    "component_field": "component",
+    "body_field": "body"
+  },
+  "grouping": {
+    "mode": "session",
+    "entity_type": "session",
+    "key": {
+      "source": "body",
+      "regex": "sessionid: (0x[0-9a-fA-F]+)"
+    }
+  },
+  "masks": [],
+  "label_source": {
+    "type": "TODO",
+    "note": "No label file supplied; labeling to be defined manually."
+  },
+  "split": {
+    "train_end": "2015-07-29 19:35:36",
+    "valid_end": "2015-07-30 20:34:52"
+  },
+  "horizons_s": [
+    5,
+    60,
+    600
+  ],
+  "lead_margin_s": 300,
+  "draft_meta": {
+    "model": "openai/gpt-oss-120b",
+    "llm_calls": 1,
+    "revisions": 0,
+    "grouping_rationale": "Lines contain a session identifier (e.g., \"sessionid: 0x...\") in the message; grouping by this ID captures each logical session.",
+    "llm_notes": "Verify that the component field captures all bracketed prefixes correctly, especially those containing colons or slashes. Ensure the body regex for session IDs matches all relevant lines and does not miss variations.",
+    "needs_ingest_default_year": false,
+    "onboardable_with_current_ingest": false,
+    "review_checklist": [
+      "check the regex on rejected lines",
+      "confirm grouping key and window",
+      "confirm or supply the label source",
+      "set split cut-offs and horizons",
+      "remove the status field once approved"
+    ]
+  }
+}

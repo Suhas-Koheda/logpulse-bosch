@@ -1,0 +1,148 @@
+{
+  "lines": 5000,
+  "errors": [],
+  "parse_rate": 0.7036,
+  "ts_rate": 1.0,
+  "ts_plausible_rate": 1.0,
+  "key_coverage": 1.0,
+  "ts_min": "2017-12-23 22:15:46",
+  "ts_max": "2017-12-31 23:52:25",
+  "ordering_nondecreasing_rate": 1.0,
+  "drain_templates": 72,
+  "unique_masked_keys": 72,
+  "failing": [
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-2:26:59:59|Step_LSC|30002312|onExtend:1514048869000 0 0 5"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-11:51:3:17|Step_SPUtils|30002312| getTodayTotalDetailSteps = 1514087400000##1720##556680##8661##16256##76106847"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-11:51:12:29|Step_ExtSDM|30002312|calculateCaloriesWithCache totalCalories=37219"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-11:51:12:37|Step_ExtSDM|30002312|calculateAltitudeWithCache totalAltitude=0"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-11:51:16:32|Step_StandReportReceiver|30002312|REPORT : 1745 1245 37377 0"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-15:30:59:90|HiH_HiHealthDataInsertStore|30002312|saveStatData() type =40004,time = 1514044800000,statClient = 2,who is 1"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-16:49:14:26|Step_ExtSDM|30002312|calculateCaloriesWithCache totalCalories=28019"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-16:49:28:12|Step_StandReportReceiver|30002312|REPORT : 6358 4539 136188 0"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-16:49:30:17|Step_ExtSDM|30002312|calculateAltitudeWithCache totalAltitude=0"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-16:50:7:7|Step_SPUtils|30002312|setTodayTotalDetailSteps=1514105340000##6419##569439##8661##16256##4658591"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-17:12:25:12|Step_ExtSDM|30002312|calculateAltitudeWithCache totalAltitude=0"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-17:12:28:6|Step_SPUtils|30002312| getTodayTotalDetailSteps = 1514106660000##7279##570164##8661##16256##5999098"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-17:12:33:17|Step_ExtSDM|30002312|calculateCaloriesWithCache totalCalories=48639"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-17:12:45:7|Step_SPUtils|30002312| getTodayTotalDetailSteps = 1514106660000##7311##570164##8661##16256##6016095"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-18:2:58:23|Step_ScreenUtil|30002312|isScreenOn false"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-18:31:54:47|Step_ExtSDM|30002312|calculateCaloriesWithCache totalCalories=90354"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-18:58:21:38|Step_ExtSDM|30002312|calculateCaloriesWithCache totalCalories=144877"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-18:58:26:41|Step_SPUtils|30002312|setTodayTotalDetailSteps=1514113020000##10396##610916##8661##23262##12357108"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-19:1:48:20|HiH_HiHealthDataInsertStore|30002312|saveStatData() type =40004,time = 1514044800000,statClient = 2,who is 1"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-19:1:48:37|HiH_HiSyncControl|30002312|checkInsertStatus stepSum or calorieSum is enough"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-19:2:0:99|Step_LSC|30002312|processHandleBroadcastAction action:android.intent.action.TIME_TICK"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:6:30:14|Step_ExtSDM|30002312|calculateAltitudeWithCache totalAltitude=210"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:8:19:34|Step_ExtSDM|30002312|calculateAltitudeWithCache totalAltitude=210"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:12:13:44|Step_LSC|30002312|onStandStepChanged 6510"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:12:48:52|Step_LSC|30002312|onExtend:1514117569000 1 0 4"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:12:53:82|HiH_HiSyncUtil|30002312|checkFirstSyncByType no such data in db ,type is 1 deviceCode is 0"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:13:8:42|Step_LSC|30002312|onStandStepChanged 6621"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:13:8:42|Step_LSC|30002312|onStandStepChanged 6621"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:13:21:57|Step_LSC|30002312|onExtend:1514117602000 1 0 4"
+    },
+    {
+      "reason": "regex_no_match",
+      "line": "20171224-20:29:6:7|Step_ExtSDM|30002312|calculateCaloriesWithCache totalCalories=233587"
+    }
+  ],
+  "matched_examples": [
+    "20171223-22:15:46:679|Step_ExtSDM|30002312|calculateAltitudeWithCache totalAltitude=240",
+    "20171223-22:15:49:652|Step_SPUtils|30002312| getTodayTotalDetailSteps = 1514038440000##7039##548365##8661##15306##27192971",
+    "20171223-22:15:58:175|Step_StandReportReceiver|30002312|REPORT : 7053 5035 151075 240",
+    "20171223-22:17:55:348|Step_LSC|30002312|onStandStepChanged 3677",
+    "20171223-22:17:57:349|Step_LSC|30002312|onStandStepChanged 3679"
+  ],
+  "passed": false,
+  "dataset": "new_source",
+  "raw_path": "/home/sinha/code/bosch/data/raw/HealthApp/HealthApp.log",
+  "llm_calls": 2,
+  "revisions": 1,
+  "validated_on": "5000 random lines + 1000 contiguous lines"
+}

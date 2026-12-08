@@ -1,0 +1,24 @@
+template,field,lines,nodes,days,min,median,p99,max,example
+E38,symbol,201206,1653,184,0,14.0,35.0,35,"CE sym 0, at 0x0b8580c0, mask 0x10"
+E354,ddr_errors,28485,1572,169,1,1.0,43.159999999999854,724871808,total of 1 ddr error(s) detected and corrected
+E355,ddr_errors,10415,1059,48,1,2.0,740.5000000000437,146554178,total of 1 ddr error(s) detected and corrected over 389 seconds
+E355,seconds,10415,1059,48,0,3360.0,91226.86,259184,
+E11,l3_errors,4978,286,167,1,17.0,464213546.2700032,3553249878,3450051 L3 EDRAM error(s) (dcr 0x0157) detected and corrected
+E22,interrupts,135096,65534,3,659,10712.0,10780.0,146558026,10732 total interrupts. 0 critical input interrupts. 0 microseconds total spent 
+E22,crit_interrupts,135096,65534,3,0,0.0,0.0,1,
+E22,crit_us_total,135096,65534,3,0,0.0,0.0,460715,
+E22,crit_us_max,135096,65534,3,0,0.0,0.0,460715,
+E12,rbs_us,135096,65534,3,0,0.0,0.0,843704037,0 microseconds spent in the rbs signal handler during 0 calls. 0 microseconds wa
+E12,rbs_calls,135096,65534,3,0,0.0,0.0,146554178,
+E12,rbs_us_max,135096,65534,3,0,0.0,0.0,720945,
+E6,dh_align_exc,295764,63134,15,2,2201500.0,1373539109.4399998,1489332256,1347195 double-hummer alignment exceptions
+E9,fp_align_exc,267725,47418,18,1,15.0,26802406.32000001,95397627,3 floating point alignment exceptions
+E69,core_files,62484,1024,73,1,64.0,128.0,128,ciod: generated 64 core files for program /bgl/apps/scaletest/performance/IMB_2.
+E197,dirty_lines,3149,131,3,0,284.0,1021.0,1021,L1 DCACHE summary averages: #ofDirtyLines: 457 out of 1024 #ofDirtyDblWord: 1632
+E197,dirty_dblword,3149,131,3,0,878.0,3631.0,3631,
+E259,slept_s,2670,971,4,1,21.0,30.0,30,"NFS Mount failed on bglio848, slept 19 seconds, retrying (1)"
+E259,retry,2670,971,4,1,1.0,2.0,2,
+E59,image_bytes,1512,528,12,269199248,381013696.0,1380561852.8,1663615088,ciod: Error loading /home/spelce1/SPPM_VERIFY/sppm/run/sppm: program image too b
+E59,limit_bytes,1512,528,12,266076160,266076160.0,532152320.0,534511616,
+E18,torus_rx_errors,10487,1554,165,1,1.0,5112.899999999921,296004549,17 torus receiver x+ input pipe error(s) (dcr 0x02ec) detected and corrected
+E21,torus_errors,1049,430,33,1,14263902.0,29150408.72,29522765,403136 torus sender z+ retransmission error(s) (dcr 0x02f8) detected and correct

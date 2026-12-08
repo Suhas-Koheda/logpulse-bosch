@@ -1,0 +1,467 @@
+=== SIZE / TIME ===
+rows 4747963
+time range (local, from full timestamp): 2005-06-03 15:42:50.363779 -> 2006-01-04 08:00:05.233639
+time range (UTC, from unix ts): 2005-06-03 22:42:50 -> 2006-01-04 16:00:05
+span days: 214.7
+local - UTC offset (hours) counts:
+-7.0    3669612
+-8.0    1078351
+unix ts non-decreasing in file order: True  #decreases: 0
+
+largest gaps between consecutive lines (hours, start UTC-7 local approx):
+     49.0 h  from 2005-07-31 12:10:13
+     17.8 h  from 2005-12-04 17:52:26
+     15.3 h  from 2005-08-03 17:19:24
+     14.8 h  from 2005-09-13 17:26:47
+     14.3 h  from 2005-12-16 20:13:04
+     14.3 h  from 2005-09-05 12:39:35
+     13.8 h  from 2005-07-29 22:15:47
+     13.5 h  from 2005-08-05 20:02:14
+     13.0 h  from 2005-10-05 15:20:46
+     12.7 h  from 2005-07-29 08:38:30
+     11.6 h  from 2005-09-04 20:34:07
+     11.5 h  from 2005-10-01 20:02:49
+     11.4 h  from 2005-08-13 22:00:06
+     10.8 h  from 2005-10-04 16:33:16
+     10.7 h  from 2005-11-28 19:14:01
+gaps > 1h: 1005  > 6h: 62  > 24h: 1
+
+lines/day: days in span 216 days with 0 lines 1
+count       216.000000
+mean      21981.310185
+std       51783.586490
+min           0.000000
+25%        2587.500000
+50%        4932.500000
+75%       13785.750000
+max      381827.000000
+top 10 busiest days:
+2005-07-09    381827
+2005-06-14    381561
+2005-12-01    271341
+2005-11-03    200937
+2005-07-23    200654
+2005-07-13    198992
+2005-06-11    152669
+2005-11-04    150957
+2005-07-01    143474
+2005-07-28    116943
+
+lines per month:
+time
+2005-06    1240932
+2005-07    1667866
+2005-08     403715
+2005-09     219277
+2005-10     153351
+2005-11     638208
+2005-12     421645
+2006-01       2969
+Freq: M
+
+lines/hour describe:
+count      5154.000000
+mean        921.219053
+std        6141.756740
+min           0.000000
+25%           0.000000
+50%          13.000000
+75%         130.000000
+max      160082.000000
+hours with 0 lines: 1536 of 5154
+share of all lines in top 1% of hours: 55.1%
+share of all lines in top 10 hours: 21.5%
+hour-of-day profile (avg lines):
+time
+0      49008
+1      32817
+2     100483
+3      88668
+4     166727
+5     107534
+6     207875
+7     160628
+8     315017
+9     308801
+10    379141
+11    388648
+12    354389
+13    121802
+14    147154
+15    211362
+16    272738
+17    299297
+18    226921
+19    196321
+20    180307
+21    202694
+22     76490
+23    153141
+day-of-week profile:
+time
+Saturday     932934
+Thursday     914707
+Tuesday      829180
+Friday       625382
+Sunday       531780
+Wednesday    528349
+Monday       385631
+
+=== FIELDS ===
+type:
+type
+RAS     4643748
+NULL     104215
+component:
+component
+KERNEL       4324967
+APP           228536
+DISCOVERY      97172
+MMCS           88930
+HARDWARE        5148
+MONITOR         1681
+LINKCARD        1170
+CMCS             211
+BGLMASTER        145
+SERV_NET           3
+level:
+level
+INFO       3735823
+FATAL       855501
+ERROR       112355
+WARNING      23357
+SEVERE       19213
+FAILURE       1714
+component x level:
+level      ERROR  FAILURE   FATAL     INFO  SEVERE  WARNING
+component                                                  
+APP            0        0  228536        0       0        0
+BGLMASTER      0       49       0       96       0        0
+CMCS           0        0       0      211       0        0
+DISCOVERY  23825        0       0    35942   18324    19081
+HARDWARE       0        0       0        0     873     4275
+KERNEL         0        0  626756  3698211       0        0
+LINKCARD       0        0     206      964       0        0
+MMCS       88529        0       3      398       0        0
+MONITOR        0     1665       0        0      16        0
+SERV_NET       1        0       0        1       0        1
+node_repeat equals node: 0.9999317602095888
+
+=== NODES ===
+unique node strings: 69252
+node kinds (lines):
+node_kind
+compute_node        4152035
+io_node              400923
+NULL                  89296
+node_card             73545
+UNKNOWN_LOCATION      27039
+link_card              3909
+midplane                777
+other                   324
+service_card             97
+rack                     18
+unique per kind:
+node_kind
+NULL                    1
+UNKNOWN_LOCATION        1
+compute_node        65537
+io_node              1024
+link_card             524
+midplane              112
+node_card            2025
+other                   1
+rack                    8
+service_card           19
+racks 64 midplanes 128 nodecards 2049
+top 15 nodes by lines:
+node
+R30-M0-N9-C:J16-U01    152329
+NULL                    89296
+R02-M1-N0-C:J12-U11     64651
+R37-M1-NC-C:J02-U11     35288
+UNKNOWN_LOCATION        27039
+R16-M1-N2-C:J17-U01     16921
+R26-M0-N0-I:J18-U11     14876
+R02-M0-N4-C:J04-U11     14051
+R06-M1-N6-C:J15-U01      4763
+R55-M0-N9-C:J06-U11      4751
+R26-M0-NB-C:J07-U01      4720
+R30-M0-N7-C:J09-U01      4510
+R23-M0-N8-C:J15-U11      4344
+R03-M0-NB-C:J10-U11      4044
+R63-M0-N3-C:J02-U11      3855
+top 10 nodes share: 8.9%; top 100: 11.5%; top 1%(692): 17.3%
+lines per node describe:
+count     69252.000000
+mean         68.560663
+std         746.663859
+min           1.000000
+25%          10.000000
+50%          46.000000
+75%          82.000000
+max      152329.000000
+compute nodes that ever logged: 65537 (BG/L has 65,536 compute nodes)
+io nodes that ever logged: 1024 (LLNL BG/L: 1,024 I/O nodes)
+
+=== TEMPLATES ===
+distinct templates used: 369 (of 369 defined incl. X*/unmatched)
+distinct masked keys (own masking): 15025
+  top   1 templates cover 35.9% of lines
+  top   3 templates cover 51.5% of lines
+  top   5 templates cover 61.4% of lines
+  top  10 templates cover 74.3% of lines
+  top  20 templates cover 83.7% of lines
+  top  50 templates cover 93.5% of lines
+templates with <10 lines: 63  <100: 182  single-line: 23
+top 25 templates:
+               lines   share alert_share                                                                                    template
+template_id                                                                                                                         
+E168         1706751  35.95%        0.0%                                                                              generating <*>
+E173          442966   9.33%        0.0%                                                                            iar <*> dear <*>
+E6            295764   6.23%        0.0%                                                      <*> double-hummer alignment exceptions
+E9            267725   5.64%        0.0%                                                     <*> floating point alignment exceptions
+E38           201206   4.24%        0.0%                                                                  CE sym <*> at <*> mask <*>
+E15           152735   3.22%      100.0%                                                                     <*> TLB error interrupt
+E12           135096   2.85%        0.0%  <*> microseconds spent in the rbs signal handler during <*> calls. <*> microseconds was th
+E22           135096   2.85%        0.0%  <*> total interrupts. <*> critical input interrupts. <*> microseconds total spent on criti
+E189          105924   2.23%        0.0%                                                    instruction cache parity error corrected
+E180           84168   1.77%        0.0%  idoproxydb hit ASSERT condition: ASSERT expression=<*> Source file=<*> Source line=<*> Fun
+E98            63493   1.34%      100.0%                                                                      data storage interrupt
+E69            62484   1.32%        0.0%                                              ciod: generated <*> core files for program <*>
+E187           51227   1.08%        0.0%                                                                    instruction address: <*>
+E56            46480   0.98%        0.0%         ciod: Error loading <*> invalid or missing program image, No such file or directory
+E73            43647   0.92%        0.0%                                    ciod: LOGIN chdir(<*>) failed: No such file or directory
+E57            43040   0.91%        0.0%                 ciod: Error loading <*> invalid or missing program image, Permission denied
+E78            39457   0.83%        0.0%                                                       ciod: Received signal <*> <*> <*> <*>
+X3             34470   0.73%        0.0%                                                                             <EMPTY MESSAGE>
+E5             33939   0.71%        0.0%                    <*> ddr errors(s) detected and corrected on rank <*> symbol <*>, bit <*>
+E354           28485   0.60%        0.0%                                            total of <*> ddr error(s) detected and corrected
+E65            26546   0.56%      100.0%         ciod: Error reading message prefix on CioStream socket to <*> Link has been severed
+E203           26426   0.56%      100.0%                                                    Lustre mount FAILED : <*> : point /p/gb1
+X1             23105   0.49%      100.0%  ciod: Error reading message prefix after <*> on CioStream socket to <*> Link has been seve
+E195           22177   0.47%        0.0%  Kernel detected <*> integer alignment exceptions <*> iar <*> dear <*> <*> iar <*> dear <*>
+E54            22032   0.46%        0.0%                 ciod: Error loading <*> invalid or missing program image, Exec format error
+
+=== LABELS ===
+alert lines: 348,460 (7.34%)
+alert categories: 41
+            lines  share
+label                   
+KERNDTLB   152734  43.8%
+KERNSTOR    63491  18.2%
+APPSEV      49651  14.2%
+KERNMNTF    31531   9.0%
+KERNTERM    23338   6.7%
+KERNREC      6145   1.8%
+APPREAD      5983   1.7%
+KERNRTSP     3983   1.1%
+APPRES       2370   0.7%
+APPUNAV      2048   0.6%
+APPTO        1991   0.6%
+KERNMICRO    1503   0.4%
+APPOUT        816   0.2%
+KERNMNT       720   0.2%
+APPBUSY       512   0.1%
+KERNMC        342   0.1%
+APPCHILD      320   0.1%
+KERNSOCK      209   0.1%
+KERNPOW       192   0.1%
+LINKIAP       166   0.0%
+APPALLOC      144   0.0%
+KERNSERV       94   0.0%
+MASABNORM      37   0.0%
+LINKDISC       24   0.0%
+KERNPAN        18   0.0%
+KERNCON        16   0.0%
+KERNNOETH      14   0.0%
+LINKPAP        14   0.0%
+MONPOW         12   0.0%
+APPTORUS       10   0.0%
+MASNORM        10   0.0%
+KERNPROG        5   0.0%
+KERNFLOAT       3   0.0%
+KERNRTSA        3   0.0%
+MMCS            3   0.0%
+LINKBLL         2   0.0%
+MONNULL         2   0.0%
+KERNBIT         1   0.0%
+KERNEXT         1   0.0%
+KERNTLBE        1   0.0%
+MONILL          1   0.0%
+level x alert:
+is_alert    False    True      All
+level                             
+ERROR      112355       0   112355
+FAILURE      1652      62     1714
+FATAL      507103  348398   855501
+INFO      3735823       0  3735823
+SEVERE      19213       0    19213
+WARNING     23357       0    23357
+All       4399503  348460  4747963
+component x alert:
+is_alert     False    True      All
+component                          
+APP         164691   63845   228536
+BGLMASTER       98      47      145
+CMCS           211       0      211
+DISCOVERY    97172       0    97172
+HARDWARE      5148       0     5148
+KERNEL     4040623  284344  4324967
+LINKCARD       964     206     1170
+MMCS         88927       3    88930
+MONITOR       1666      15     1681
+SERV_NET         3       0        3
+All        4399503  348460  4747963
+rule 'level in FATAL/FAILURE => alert': precision 0.407 recall 1.000
+rule 'level in FATAL/FAILURE/SEVERE/ERROR => alert': precision 0.352 recall 1.000
+label x level (alert categories):
+level      FAILURE   FATAL
+label                     
+APPALLOC         0     144
+APPBUSY          0     512
+APPCHILD         0     320
+APPOUT           0     816
+APPREAD          0    5983
+APPRES           0    2370
+APPSEV           0   49651
+APPTO            0    1991
+APPTORUS         0      10
+APPUNAV          0    2048
+KERNBIT          0       1
+KERNCON          0      16
+KERNDTLB         0  152734
+KERNEXT          0       1
+KERNFLOAT        0       3
+KERNMC           0     342
+KERNMICRO        0    1503
+KERNMNT          0     720
+KERNMNTF         0   31531
+KERNNOETH        0      14
+KERNPAN          0      18
+KERNPOW          0     192
+KERNPROG         0       5
+KERNREC          0    6145
+KERNRTSA         0       3
+KERNRTSP         0    3983
+KERNSERV         0      94
+KERNSOCK         0     209
+KERNSTOR         0   63491
+KERNTERM         0   23338
+KERNTLBE         0       1
+LINKBLL          0       2
+LINKDISC         0      24
+LINKIAP          0     166
+LINKPAP          0      14
+MASABNORM       37       0
+MASNORM         10       0
+MMCS             0       3
+MONILL           1       0
+MONNULL          2       0
+MONPOW          12       0
+
+templates purely non-alert: 310, purely alert: 54, mixed: 5
+lines in mixed templates: 75,431 (1.59%)
+'label = majority label of its template' -> precision 1.0000 recall 0.9995 F1 0.9998
+'label = majority of (template,component,level)' -> precision 1.0000 recall 0.9995 F1 0.9998
+biggest mixed templates (alert share = mean):
+                 mean   size                                template
+template_id                                                         
+E98          0.999969  63493                  data storage interrupt
+E204         0.023834   6755                       machine check <*>
+E302         0.001364   3667                       program interrupt
+E235         0.999335   1504                   Microloader Assertion
+E8           0.833333     12  <*> exited normally with exit code <*>
+
+  template E98: alert by level/component
+label            -  KERNSTOR
+component level             
+KERNEL    FATAL  0     63491
+          INFO   2         0
+
+  template E204: alert by level/component
+label               -  KERNMC
+component level              
+KERNEL    FATAL  6591     161
+          INFO      3       0
+
+  template E302: alert by level/component
+label               -  KERNPROG
+component level                
+KERNEL    FATAL     0         5
+          INFO   3662         0
+
+  template E235: alert by level/component
+label            -  KERNMICRO
+component level              
+KERNEL    FATAL  0       1503
+          INFO   1          0
+
+  template E8: alert by level/component
+label              -  MASNORM
+component level              
+BGLMASTER FAILURE  2       10
+
+alert category -> top templates:
+  KERNDTLB  E15(152734) <*> TLB error interrupt
+  KERNSTOR  E98(63491) data storage interrupt
+  APPSEV    E65(26546) ciod: Error reading message prefix on CioStream socket to <*; X1(23105) ciod: Error reading message prefix after <*> on CioStream so
+  KERNMNTF  E203(26426) Lustre mount FAILED : <*> : point /p/gb1; E202(5105) Lustre mount FAILED : <*> : block_id : location
+  KERNTERM  E324(18587) rts: kernel terminated for reason <*>; E325(3334) rts: kernel terminated for reason 1001rts: bad message heade; E327(1139) rts: kernel terminated for reason 1004rts: bad message heade
+  KERNREC   E140(6144) Error receiving packet on tree network, expecting type <*> i; E141(1) Error receiving packet on tree network, packet index <*> gre
+  APPREAD   E66(5983) ciod: failed to read message prefix on control stream (CioSt
+  KERNRTSP  E328(3983) rts panic! - stopping execution
+  APPRES    E63(2256) ciod: Error reading message prefix on CioStream socket to <*; E62(114) ciod: Error reading message prefix after LOAD_MESSAGE on Cio
+  APPUNAV   E53(2048) ciod: Error creating node map from file <*> Resource tempora
+  APPTO     E64(1991) ciod: Error reading message prefix on CioStream socket to <*
+  KERNMICRO E235(1503) Microloader Assertion
+  APPOUT    E72(816) ciod: LOGIN chdir(<*>) failed: Input/output error
+  KERNMNT   E144(720) Error: unable to mount filesystem
+  APPBUSY   E49(512) ciod: Error creating node map from file <*> Device or resour
+  KERNMC    E204(161) machine check <*>; E209(57) machine check interrupt <*> L3 major internal error; E211(49) machine check interrupt <*> L2 dcache unit data parity error
+  APPCHILD  E50(320) ciod: Error creating node map from file <*> No child process
+  KERNSOCK  E219(168) MailboxMonitor::serviceMailboxes() lib_ido_error: -1019 sock; E178(41) idoproxy communication failure: socket closed
+  KERNPOW   E285(192) Power deactivated: <*>
+  LINKIAP   E239(166) MidplaneSwitchController::receiveTrain() iap failed: <*> <*>
+  APPALLOC  E48(144) ciod: Error creating node map from file <*> Cannot allocate 
+  KERNSERV  E286(94) Power Good signal deactivated: <*> A service action may be r
+  MASABNORM E7(34) <*> exited abnormally due to signal: Aborted; E253(3) mmcs_server exited abnormally due to signal: Segmentation fa
+  LINKDISC  E240(24) MidplaneSwitchController::sendTrain() port disconnected: <*>
+  KERNPAN   E196(18) kernel panic
+  KERNCON   E2(16) <*> <*> <*> BGLERR_IDO_PKT_TIMEOUT connection lost to node/l
+  KERNNOETH E260(14) no ethernet link
+  LINKPAP   E238(14) MidplaneSwitchController::parityAlignment() pap failed: <*> 
+  MONPOW    E261(6) No power module <*> found found on link card; E287(4) power module status fault detected on node card. status regi; E256(2) monitor caught java.lang.UnsupportedOperationException: powe
+  APPTORUS  E155(10) external input interrupt <*> <*> uncorrectable torus error
+  MASNORM   E8(10) <*> exited normally with exit code <*>
+  KERNPROG  E302(5) program interrupt
+  KERNFLOAT E160(3) floating point unavailable interrupt
+  KERNRTSA  E317(2) rts assertion failed: `personality->version == BGLPERSONALIT; E318(1) rts assertion failed: `vaddr % PAGE_SIZE_1M == 0' in `int in
+  MMCS      E199(3) L3 major internal error
+  LINKBLL   E237(2) MidplaneSwitchController::clearPort() bll_clear_port failed:
+  MONNULL   E369(2) While inserting monitor info into DB caught java.lang.NullPo
+  KERNBIT   E111(1) ddr: redundant bit steering failed, sequencer timeout
+  KERNEXT   E154(1) external input interrupt <*> <*> tree header with no target 
+  KERNTLBE  E15(1) <*> TLB error interrupt
+  MONILL    E254(1) monitor caught java.lang.IllegalStateException: while execut
+
+FATAL/FAILURE but NOT alert - top templates:
+             lines                                                                             template
+template_id                                                                                            
+E187         47563                                                             instruction address: <*>
+E56          46480  ciod: Error loading <*> invalid or missing program image, No such file or directory
+E73          43647                             ciod: LOGIN chdir(<*>) failed: No such file or directory
+E57          43040          ciod: Error loading <*> invalid or missing program image, Permission denied
+E54          22032          ciod: Error loading <*> invalid or missing program image, Exec format error
+E1           18517                                                      <*>:<*> <*>:<*> <*>:<*> <*>:<*>
+E95          14497                                                                    data address: <*>
+E206         14355                                        machine check: i-fetch......................0
+E147         14351                                                     exception syndrome register: <*>
+E161         13038                                                          floating pt ex mode <*> <*>
+E99          12322                                                   data store interrupt caused by <*>
+E305         10258                                                       program interrupt: illegal <*>
+
+INFO but alert - top templates:
+Empty DataFrame
+Columns: [lines, template]
+Index: []

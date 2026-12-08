@@ -1,0 +1,22 @@
+# secrets and environments
+.env
+.venv/
+# data and generated stores (kept on disk, not versioned)
+data/
+bundles/
+.cache/
+traces/
+# caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# large binary outputs
+*.parquet
+*.joblib
+*.pkl
+*.npz
+*.lgb.txt
+*.zip
+*.tar.gz
+*.zip?download=*
+*.egg-info/

@@ -1,0 +1,30 @@
+template_id,n,pct,template,levels,components,cum_pct
+E5,1723232,15.4196,<*>Receiving block<*>src:<*>dest:<*>,INFO,dfs.DataNode$DataXceiver,15.42
+E26,1719741,15.3883,<*>BLOCK* NameSystem<*>addStoredBlock: blockMap updated:<*>is added to<*>size<*>,INFO,dfs.FSNamesystem,30.808
+E11,1706679,15.2714,<*>PacketResponder <*> for block <*> terminating<*>,INFO,dfs.DataNode$PacketResponder,46.079
+E9,1706514,15.27,<*>Received block<*>of size<*>from<*>,INFO,dfs.DataNode$PacketResponder,61.349
+E21,1402047,12.5456,<*>Deleting block<*>file<*>,INFO,dfs.FSDataset,73.895
+E23,1396174,12.493,<*>BLOCK* NameSystem<*>delete:<*>is added to invalidSet of<*>,INFO,dfs.FSNamesystem,86.388
+E22,575061,5.1457,<*>BLOCK* NameSystem<*>allocateBlock:<*>,INFO,dfs.FSNamesystem,91.534
+E3,428726,3.8363,<*>Served block<*>to<*>,INFO,dfs.DataNode$DataXceiver,95.37
+E4,356207,3.1874,<*>Got exception while serving<*>to<*>,WARN,dfs.DataNode$DataXceiver,98.557
+E2,120036,1.0741,<*>Verification succeeded for<*>,INFO,dfs.DataBlockScanner,99.631
+E6,7097,0.0635,<*>Received block<*>src:<*>dest:<*>of size<*>,INFO,dfs.DataNode$DataXceiver,99.695
+E18,7002,0.0627,<*>Starting thread to transfer block<*>to<*>,INFO,dfs.DataNode,99.758
+E25,7002,0.0627,<*>BLOCK* ask<*>to replicate<*>to<*>,INFO,dfs.FSNamesystem,99.82
+E16,6937,0.0621,<*>:Transmitted block<*>to<*>,INFO,dfs.DataNode$DataTransfer,99.882
+E20,5545,0.0496,<*>Unexpected error trying to delete block<*>BlockInfo not found in volumeMap<*>,WARN,dfs.FSDataset,99.932
+E7,3416,0.0306,<*>writeBlock<*>received exception<*>,INFO,dfs.DataNode$DataXceiver,99.963
+E13,1464,0.0131,<*>Receiving empty packet for block<*>,INFO,dfs.DataNode$BlockReceiver,99.976
+E28,1288,0.0115,<*>BLOCK* NameSystem<*>addStoredBlock: addStoredBlock request received for<*>on<*>size<*>But it does not belong to any file.,INFO,dfs.FSNamesystem,99.987
+E27,975,0.0087,<*>BLOCK* NameSystem<*>addStoredBlock: Redundant addStoredBlock request received for<*>on<*>size<*>,WARN,dfs.FSNamesystem,99.996
+E14,155,0.0014,<*>Exception in receiveBlock for block<*>,INFO,dfs.DataNode$BlockReceiver,99.997
+E10,108,0.001,<*>PacketResponder<*>Exception<*>,INFO,dfs.DataNode$PacketResponder,99.998
+E15,65,0.0006,<*>Changing block file offset of block<*>from<*>to<*>meta file offset to<*>,INFO,dfs.DataNode$BlockReceiver,99.999
+E8,49,0.0004,<*>PacketResponder<*>for block<*>Interrupted<*>,INFO,dfs.DataNode$PacketResponder,99.999
+E29,47,0.0004,<*>PendingReplicationMonitor timed out block<*>,WARN,dfs.PendingReplicationBlocks$PendingReplicationMonitor,100.0
+E12,34,0.0003,<*>:Exception writing block<*>to mirror<*>,INFO,dfs.DataNode$BlockReceiver,100.0
+E1,10,0.0001,<*>Adding an already existing block<*>,WARN,dfs.DataBlockScanner,100.0
+E17,9,0.0001,<*>:Failed to transfer<*>to<*>got<*>,WARN,dfs.DataNode$DataTransfer,100.0
+E19,5,0.0,<*>Reopen Block<*>,INFO,dfs.FSDataset,100.0
+E24,4,0.0,<*>BLOCK* Removing block<*>from neededReplications as it does not belong to any file<*>,INFO,dfs.FSNamesystem,100.0

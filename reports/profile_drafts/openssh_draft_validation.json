@@ -1,0 +1,27 @@
+{
+  "lines": 5000,
+  "errors": [],
+  "parse_rate": 1.0,
+  "ts_rate": 1.0,
+  "ts_plausible_rate": 1.0,
+  "key_coverage": 1.0,
+  "ts_min": "2023-01-01 00:29:54",
+  "ts_max": "2023-12-31 23:56:16",
+  "ordering_nondecreasing_rate": 1.0,
+  "drain_templates": 36,
+  "unique_masked_keys": 44,
+  "failing": [],
+  "matched_examples": [
+    "Dec 10 08:39:49 LabSZ sshd[24408]: Failed password for root from 106.5.5.195 port 50719 ssh2",
+    "Dec 10 09:12:06 LabSZ sshd[24471]: Failed password for invalid user user from 103.99.0.122 port 49813 ssh2",
+    "Dec 10 09:14:41 LabSZ sshd[24547]: reverse mapping checking getaddrinfo for customer-187-141-143-180-sta.uninet-ide.com.mx [187.141.143.180] failed - POSSIBLE BREAK-IN ATTEMPT!",
+    "Dec 10 09:16:48 LabSZ sshd[24595]: pam_unix(sshd:auth): check pass; user unknown",
+    "Dec 10 09:17:52 LabSZ sshd[24622]: pam_unix(sshd:auth): check pass; user unknown"
+  ],
+  "passed": true,
+  "dataset": "openssh_draft",
+  "raw_path": "data/raw/OpenSSH/SSH.log",
+  "llm_calls": 2,
+  "revisions": 1,
+  "validated_on": "5000 random lines + 1000 contiguous lines"
+}

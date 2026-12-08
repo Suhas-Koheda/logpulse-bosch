@@ -1,0 +1,34 @@
+dataset,features,pr_auc,roc_auc,r_precision,test_base_rate,note
+HDFS_v1,all families,0.843,0.998,0.881,0.0246,
+HDFS_v1,without counts,0.84,0.998,0.882,0.0246,
+HDFS_v1,without rarity,0.975,0.999,0.857,0.0246,
+HDFS_v1,without timing,0.96,0.999,0.855,0.0246,
+HDFS_v1,without severity,0.869,0.998,0.881,0.0246,
+HDFS_v1,without entity_history,0.852,0.997,0.881,0.0246,
+HDFS_v1,counts only,0.955,0.999,0.856,0.0246,
+HDFS_v1,rarity only,0.328,0.852,0.284,0.0246,
+HDFS_v1,timing only,0.443,0.904,0.389,0.0246,
+HDFS_v1,severity only,0.019,0.312,0.013,0.0246,
+HDFS_v1,entity_history only,0.354,0.66,0.337,0.0246,
+BGL,all families,0.964,0.997,0.928,0.1115,
+BGL,without counts,0.897,0.99,0.848,0.1115,
+BGL,without rarity,0.972,0.998,0.932,0.1115,
+BGL,without timing,0.966,0.997,0.932,0.1115,
+BGL,without severity,0.464,0.847,0.282,0.1115,
+BGL,without entity_history,0.967,0.998,0.945,0.1115,
+BGL,counts only,0.41,0.712,0.33,0.1115,
+BGL,rarity only,0.352,0.777,0.306,0.1115,
+BGL,timing only,0.154,0.61,0.058,0.1115,
+BGL,severity only,0.547,0.948,0.502,0.1115,
+BGL,entity_history only,0.219,0.754,0.227,0.1115,
+OpenStack,all families,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,without counts,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,without rarity,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,without timing,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,without severity,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,without entity_history,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,counts only,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,rarity only,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,timing only,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,severity only,,,,,"too few labelled anomalies (train 0, test 4)"
+OpenStack,entity_history only,,,,,"too few labelled anomalies (train 0, test 4)"

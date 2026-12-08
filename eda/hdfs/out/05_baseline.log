@@ -1,0 +1,35 @@
+
+==== split: random stratified 70/30  train=402,542 blocks (2.928% anom)  test=172,519 (2.928% anom)
+  rule: any WARN line                                     P=0.061 R=0.484 F1=0.109
+  rule: contains anomaly-only template (15 tpls)          P=0.978 R=0.672 F1=0.796
+  rule: anomaly-only template OR incomplete pipeline      P=0.982 R=0.843 F1=0.907
+  novelty: count-vector unseen in normal train            P=0.995 R=0.981 F1=0.988
+  IsolationForest (unsupervised)                          P=0.803 R=0.580 F1=0.674 AP=0.710
+  LogisticRegression (balanced)                           P=0.954 R=0.999 F1=0.976 AP=0.991
+  RandomForest                                            P=0.996 R=1.000 F1=0.998 AP=0.999
+  RF top features: {'E20': 0.251, 'E26': 0.173, 'E11': 0.101, 'E9': 0.1, 'E5': 0.072, 'E21': 0.057, 'E27': 0.049, 'E28': 0.039}
+  RF false negatives: 2; by type: {21.0: 1, 0.0: 1}
+
+chronological cut at 2008-11-11 06:00:46
+
+==== split: chronological (first 70% of blocks by start time -> last 30%)  train=402,532 blocks (3.258% anom)  test=172,529 (2.158% anom)
+  rule: any WARN line                                     P=1.000 R=0.446 F1=0.617
+  rule: contains anomaly-only template (15 tpls)          P=1.000 R=0.721 F1=0.838
+  rule: anomaly-only template OR incomplete pipeline      P=1.000 R=0.904 F1=0.950
+  novelty: count-vector unseen in normal train            P=0.979 R=1.000 F1=0.990
+  IsolationForest (unsupervised)                          P=0.445 R=0.576 F1=0.502 AP=0.746
+  LogisticRegression (balanced)                           P=0.978 R=0.996 F1=0.987 AP=0.995
+  RandomForest                                            P=0.999 R=0.998 F1=0.998 AP=1.000
+  RF top features: {'E20': 0.226, 'E26': 0.175, 'E9': 0.101, 'E11': 0.099, 'E5': 0.082, 'E21': 0.07, 'E28': 0.044, 'E27': 0.043}
+  RF false negatives: 9; by type: {0.0: 3, 7.0: 3, 17.0: 2, 1.0: 1}
+
+==== early detection (chronological split; RandomForest on counts of events seen within T s of allocation)
+  T<=         1s  lines seen  19.5%  P=0.940 R=0.013 F1=0.025 AP=0.055  recall by type: 0:0.01, 1:0.00, 3:0.00, 5:0.00, 7:0.23, 12:0.01, 31:0.00
+  T<=         5s  lines seen  21.8%  P=0.721 R=0.427 F1=0.536 AP=0.403  recall by type: 0:0.10, 1:0.01, 3:1.00, 5:0.01, 7:0.80, 12:0.01, 31:0.85
+  T<=        30s  lines seen  34.1%  P=0.965 R=0.497 F1=0.656 AP=0.516  recall by type: 0:0.18, 1:0.16, 3:1.00, 5:0.04, 7:0.99, 12:0.01, 31:1.00
+  T<=        60s  lines seen  63.5%  P=0.967 R=0.548 F1=0.699 AP=0.574  recall by type: 0:0.19, 1:0.83, 3:1.00, 5:0.05, 7:0.99, 12:0.01, 31:1.00
+  T<=       300s  lines seen  67.1%  P=0.940 R=0.585 F1=0.721 AP=0.605  recall by type: 0:0.32, 1:0.99, 3:1.00, 5:0.06, 7:1.00, 12:0.01, 31:1.00
+  T<=      3600s  lines seen  73.2%  P=0.916 R=0.635 F1=0.750 AP=0.699  recall by type: 0:0.49, 1:0.98, 3:1.00, 5:0.15, 7:0.99, 12:0.03, 31:1.00
+  T<=     21600s  lines seen  85.5%  P=0.979 R=0.997 F1=0.988 AP=0.990  recall by type: 0:0.99, 1:1.00, 3:1.00, 5:1.00, 7:0.99, 12:1.00, 31:1.00
+  T<=1000000000s  lines seen 100.0%  P=0.999 R=0.998 F1=0.998 AP=1.000  recall by type: 0:0.99, 1:1.00, 3:1.00, 5:1.00, 7:0.98, 12:1.00, 31:1.00
+saved fig4

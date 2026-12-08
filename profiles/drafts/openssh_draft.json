@@ -1,0 +1,65 @@
+{
+  "dataset": "openssh_draft",
+  "status": "draft - needs human approval",
+  "description": "LLM-drafted profile for SSH.log",
+  "default_raw_path": "data/raw/OpenSSH/SSH.log",
+  "line_format": {
+    "regex": "^(?P<month>\\w{3})\\s+(?P<day>\\d{1,2})\\s+(?P<time>\\d{2}:\\d{2}:\\d{2})\\s+(?P<host>\\S+)\\s+(?P<component>\\w+)\\[(?P<pid>\\d+)\\]:\\s+(?P<message>.*)$",
+    "timestamp": {
+      "fields": [
+        "month",
+        "day",
+        "time"
+      ],
+      "format": "%b %d %H:%M:%S",
+      "default_year": 2023
+    },
+    "severity_field": "severity",
+    "component_field": "component",
+    "body_field": "message"
+  },
+  "grouping": {
+    "mode": "session",
+    "entity_type": "session",
+    "key": {
+      "source": "field",
+      "field": "pid"
+    }
+  },
+  "masks": [
+    {
+      "name": "user",
+      "regex": "\\b(?:Invalid user|invalid user|Failed password for (?:invalid )?user) (\\w+)\\b"
+    }
+  ],
+  "label_source": {
+    "type": "TODO",
+    "note": "No external label file; labeling would be based on heuristics such as presence of \"POSSIBLE BREAK-IN ATTEMPT\" or failed authentication messages."
+  },
+  "split": {
+    "train_end": "2023-12-10 15:36:19",
+    "valid_end": "2023-12-16 21:17:44"
+  },
+  "horizons_s": [
+    5,
+    60,
+    600
+  ],
+  "lead_margin_s": 300,
+  "draft_meta": {
+    "model": "openai/gpt-oss-120b",
+    "llm_calls": 2,
+    "revisions": 1,
+    "grouping_rationale": "The sshd process id (pid) uniquely identifies each SSH connection/session; using it groups all related events.",
+    "llm_notes": "Added default_year (2023) so timestamps become plausible. The regex matches all provided lines; lines that are continuation of multi\u2011line messages (none in this sample) would be ignored. Verify that pid truly stays constant for a given SSH session; if a higher\u2011level session identifier appears in the message body, consider switching key.source to \"body\" with an appropriate regex.",
+    "needs_ingest_default_year": true,
+    "onboardable_with_current_ingest": false,
+    "review_checklist": [
+      "check the regex on rejected lines",
+      "confirm grouping key and window",
+      "confirm or supply the label source",
+      "set split cut-offs and horizons",
+      "remove the status field once approved"
+    ]
+  }
+}

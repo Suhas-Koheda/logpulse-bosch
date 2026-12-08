@@ -1,0 +1,4 @@
+/home/sinha/code/bosch/eda/infra_os/scripts/common.py:76: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return s.fillna("").str.contains(BAD_RX)
+Mac: 107145 records from raw lines; continuation lines merged: 10138; 'last message repeated' records: 4377; header lines without process field: 0 []
+wrote /home/sinha/code/bosch/data/processed/Mac.parquet: (107145, 14), ts range 2017-07-01 08:58:36 .. 2017-07-08 08:52:05, approx templates 1225

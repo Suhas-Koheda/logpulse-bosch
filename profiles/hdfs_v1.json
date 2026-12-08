@@ -1,0 +1,45 @@
+{
+  "dataset": "hdfs_v1",
+  "description": "Hadoop distributed file system log (loghub HDFS_v1); labels per block session",
+  "default_raw_path": "data/raw/HDFS_v1/HDFS.log",
+  "line_format": {
+    "regex": "^(?P<date>\\d{6}) (?P<time>\\d{6}) (?P<thread>\\S+) (?P<severity>[A-Z]+) (?P<component>\\S+): (?P<body>.*)$",
+    "timestamp": {
+      "fields": [
+        "date",
+        "time"
+      ],
+      "format": "%y%m%d %H%M%S"
+    },
+    "severity_field": "severity",
+    "component_field": "component",
+    "body_field": "body"
+  },
+  "grouping": {
+    "mode": "session",
+    "entity_type": "block",
+    "key": {
+      "source": "body",
+      "regex": "blk_-?\\d+"
+    }
+  },
+  "label_source": {
+    "type": "file",
+    "path": "data/raw/HDFS_v1/preprocessed/anomaly_label.csv",
+    "key_column": "BlockId",
+    "label_column": "Label",
+    "positive_values": [
+      "Anomaly"
+    ]
+  },
+  "split": {
+    "train_end": "2008-11-10 10:00:00",
+    "valid_end": "2008-11-11 01:00:00"
+  },
+  "horizons_s": [
+    5,
+    60,
+    600
+  ],
+  "lead_margin_s": 300
+}

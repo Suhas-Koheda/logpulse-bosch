@@ -1,0 +1,973 @@
+{
+  "source": "hdfs_v1",
+  "split": {
+    "train_end": "2008-11-10 10:00:00",
+    "valid_end": "2008-11-11 01:00:00",
+    "train_end_epoch": 1226311200,
+    "valid_end_epoch": 1226365200
+  },
+  "signals": [
+    {
+      "id": "incomplete_write_5s",
+      "title": "Incomplete write within 5 s of allocation",
+      "definition": "Session so far at alloc_ts + 5 s: a writeBlock exception (E7) is present, OR at most one DataNode has started receiving (E5 <= 1; 98.6% of normal blocks already show 3).",
+      "result": {
+        "normal_blocks_at_5s": {
+          "E5==3": 0.9857,
+          "E5<=1": 0.0032,
+          "E7>=1": 0.0
+        },
+        "by_split": {
+          "train": {
+            "flagged": 2822,
+            "tp": 2488,
+            "fp": 334,
+            "fn": 2862,
+            "precision": 0.882,
+            "recall": 0.465,
+            "f1": 0.609
+          },
+          "validation": {
+            "flagged": 1679,
+            "tp": 1177,
+            "fp": 502,
+            "fn": 3582,
+            "precision": 0.701,
+            "recall": 0.247,
+            "f1": 0.366
+          },
+          "test": {
+            "flagged": 3149,
+            "tp": 2224,
+            "fp": 925,
+            "fn": 4505,
+            "precision": 0.706,
+            "recall": 0.331,
+            "f1": 0.45
+          }
+        },
+        "variants": {
+          "E7 present": {
+            "validation": {
+              "flagged": 564,
+              "tp": 564,
+              "fp": 0,
+              "fn": 4195,
+              "precision": 1.0,
+              "recall": 0.119,
+              "f1": 0.212
+            },
+            "test": {
+              "flagged": 1089,
+              "tp": 1089,
+              "fp": 0,
+              "fn": 5640,
+              "precision": 1.0,
+              "recall": 0.162,
+              "f1": 0.279
+            }
+          },
+          "E5 <= 1": {
+            "validation": {
+              "flagged": 1115,
+              "tp": 613,
+              "fp": 502,
+              "fn": 4146,
+              "precision": 0.55,
+              "recall": 0.129,
+              "f1": 0.209
+            },
+            "test": {
+              "flagged": 2061,
+              "tp": 1136,
+              "fp": 925,
+              "fn": 5593,
+              "precision": 0.551,
+              "recall": 0.169,
+              "f1": 0.258
+            }
+          },
+          "E5 < 3 (any missing receive)": {
+            "validation": {
+              "flagged": 3746,
+              "tp": 1315,
+              "fp": 2431,
+              "fn": 3444,
+              "precision": 0.351,
+              "recall": 0.276,
+              "f1": 0.309
+            },
+            "test": {
+              "flagged": 6649,
+              "tp": 2462,
+              "fp": 4187,
+              "fn": 4267,
+              "precision": 0.37,
+              "recall": 0.366,
+              "f1": 0.368
+            }
+          }
+        },
+        "recall_by_type": {
+          "validation": {
+            "3": {
+              "n": 598,
+              "recall": 1.0
+            },
+            "31": {
+              "n": 663,
+              "recall": 0.854
+            },
+            "7": {
+              "n": 125,
+              "recall": 0.008
+            },
+            "0": {
+              "n": 1507,
+              "recall": 0.003
+            },
+            "5": {
+              "n": 1289,
+              "recall": 0.003
+            },
+            "4": {
+              "n": 5,
+              "recall": 0.0
+            },
+            "1": {
+              "n": 335,
+              "recall": 0.0
+            },
+            "21": {
+              "n": 166,
+              "recall": 0.018
+            }
+          },
+          "test": {
+            "3": {
+              "n": 1109,
+              "recall": 1.0
+            },
+            "31": {
+              "n": 1261,
+              "recall": 0.865
+            },
+            "7": {
+              "n": 291,
+              "recall": 0.003
+            },
+            "0": {
+              "n": 1137,
+              "recall": 0.005
+            },
+            "5": {
+              "n": 2271,
+              "recall": 0.004
+            },
+            "4": {
+              "n": 9,
+              "recall": 0.111
+            },
+            "1": {
+              "n": 438,
+              "recall": 0.0
+            },
+            "21": {
+              "n": 14,
+              "recall": 0.0
+            }
+          }
+        },
+        "lead_time_s": {
+          "vs_reveal_ts_median": -4.0,
+          "vs_reveal_ts_p10": -5.0,
+          "vs_reveal_ts_p90": 0.0,
+          "note": "reveal_ts of types 3/31 is the write failure itself (E7, or the last line of a stalled write), so the 5 s alert coincides with it; the useful lead is against a completion-timeout rule",
+          "completion_timeout_p99_s": 111.0,
+          "lead_vs_timeout_s": 106.0
+        }
+      },
+      "headline": "Catches 100% of type 3 and 86% of type 31 write failures 5 s after allocation (test precision 0.71)",
+      "chart": "charts/incomplete_write_5s.png",
+      "example": {
+        "text": "Block blk_-5683988522655372700 (test split, type 31). Allocated at 2008-11-11 02:39:37; within 5 s only 2 DataNodes started receiving and the writer logged an IOException (E7, at INFO level). The block never gets a 'Received block' or 'blockMap updated' line. Alert fires at 2008-11-11 02:39:42; a completion-timeout rule would wait ~111 s.",
+        "lines": [
+          {
+            "event_id": "hdfs_v1:HDFS.log:6105957",
+            "ts": 1226371177,
+            "time": "2008-11-11 02:39:37",
+            "body": "Receiving block blk_-5683988522655372700 src: /10.251.90.64:37555 dest: /10.251.90.64:50010"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:6106016",
+            "ts": 1226371177,
+            "time": "2008-11-11 02:39:37",
+            "body": "Receiving block blk_-5683988522655372700 src: /10.251.90.64:39359 dest: /10.251.90.64:50010"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:6106032",
+            "ts": 1226371177,
+            "time": "2008-11-11 02:39:37",
+            "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand4/_temporary/_task_200811101024_0009_m_000169_0/part-00169. blk_-5683988522655372700"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:6106405",
+            "ts": 1226371180,
+            "time": "2008-11-11 02:39:40",
+            "body": "writeBlock blk_-5683988522655372700 received exception java.io.IOException: Could not read from stream"
+          }
+        ]
+      }
+    },
+    {
+      "id": "node_late_confirm",
+      "title": "Late confirmations on a node, previous 10-minute bin",
+      "definition": "late_confirm_share of node_windows (share of the node's replica confirmations in bin t that arrived > 120 s after allocation; event-time bins, known at the end of bin t) used to predict that the node is 'hot' in bin t+1 (>= 50% of the >= 10 blocks allocated to it in t+1 are anomalous).",
+      "result": {
+        "rows": {
+          "all": {
+            "node_bins": 21358,
+            "hot_next": 65,
+            "fresh_onsets": 11
+          },
+          "train": {
+            "node_bins": 4226,
+            "hot_next": 20,
+            "fresh_onsets": 1
+          },
+          "validation": {
+            "node_bins": 6670,
+            "hot_next": 21,
+            "fresh_onsets": 4
+          },
+          "test": {
+            "node_bins": 10462,
+            "hot_next": 24,
+            "fresh_onsets": 6
+          }
+        },
+        "auc": {
+          "all": {
+            "late_confirm_share_t": 0.649,
+            "persistence_anom_share_t (uses labels, optimistic)": 0.913,
+            "late_confirm_share_t_fresh_onsets_only": 0.582
+          },
+          "train": {
+            "late_confirm_share_t": 0.657,
+            "persistence_anom_share_t (uses labels, optimistic)": 0.958,
+            "late_confirm_share_t_fresh_onsets_only": 0.337
+          },
+          "validation": {
+            "late_confirm_share_t": 0.596,
+            "persistence_anom_share_t (uses labels, optimistic)": 0.845,
+            "late_confirm_share_t_fresh_onsets_only": 0.309
+          },
+          "test": {
+            "late_confirm_share_t": 0.708,
+            "persistence_anom_share_t (uses labels, optimistic)": 0.936,
+            "late_confirm_share_t_fresh_onsets_only": 0.799
+          }
+        },
+        "lift": {
+          "all": {
+            "p_hot_next_given_late>=0.2": 0.0127,
+            "n_flagged": 790,
+            "p_hot_next_base": 0.003
+          },
+          "train": {
+            "p_hot_next_given_late>=0.2": 0.0286,
+            "n_flagged": 35,
+            "p_hot_next_base": 0.0047
+          },
+          "validation": {
+            "p_hot_next_given_late>=0.2": 0.0068,
+            "n_flagged": 441,
+            "p_hot_next_base": 0.0031
+          },
+          "test": {
+            "p_hot_next_given_late>=0.2": 0.0191,
+            "n_flagged": 314,
+            "p_hot_next_base": 0.0023
+          }
+        },
+        "example_table": [
+          {
+            "bin": "10:00",
+            "confirms": 0,
+            "late_share": 0.0,
+            "median_lag_s": 0.0,
+            "blocks_alloc": 0,
+            "anom_share": 0.0
+          },
+          {
+            "bin": "10:10",
+            "confirms": 0,
+            "late_share": 0.0,
+            "median_lag_s": 0.0,
+            "blocks_alloc": 0,
+            "anom_share": 0.0
+          },
+          {
+            "bin": "10:20",
+            "confirms": 0,
+            "late_share": 0.0,
+            "median_lag_s": 0.0,
+            "blocks_alloc": 0,
+            "anom_share": 0.0
+          },
+          {
+            "bin": "10:30",
+            "confirms": 0,
+            "late_share": 0.0,
+            "median_lag_s": 0.0,
+            "blocks_alloc": 41,
+            "anom_share": 0.85
+          },
+          {
+            "bin": "10:40",
+            "confirms": 0,
+            "late_share": 0.0,
+            "median_lag_s": 0.0,
+            "blocks_alloc": 41,
+            "anom_share": 0.95
+          },
+          {
+            "bin": "10:50",
+            "confirms": 96,
+            "late_share": 0.85,
+            "median_lag_s": 1032.0,
+            "blocks_alloc": 19,
+            "anom_share": 0.0
+          },
+          {
+            "bin": "11:00",
+            "confirms": 49,
+            "late_share": 0.35,
+            "median_lag_s": 105.0,
+            "blocks_alloc": 56,
+            "anom_share": 0.0
+          },
+          {
+            "bin": "11:10",
+            "confirms": 53,
+            "late_share": 0.47,
+            "median_lag_s": 118.0,
+            "blocks_alloc": 51,
+            "anom_share": 0.0
+          },
+          {
+            "bin": "11:20",
+            "confirms": 47,
+            "late_share": 0.68,
+            "median_lag_s": 150.0,
+            "blocks_alloc": 45,
+            "anom_share": 0.02
+          },
+          {
+            "bin": "11:30",
+            "confirms": 43,
+            "late_share": 0.35,
+            "median_lag_s": 101.0,
+            "blocks_alloc": 46,
+            "anom_share": 0.46
+          },
+          {
+            "bin": "11:40",
+            "confirms": 43,
+            "late_share": 0.79,
+            "median_lag_s": 162.0,
+            "blocks_alloc": 40,
+            "anom_share": 1.0
+          },
+          {
+            "bin": "11:50",
+            "confirms": 88,
+            "late_share": 0.0,
+            "median_lag_s": 40.0,
+            "blocks_alloc": 86,
+            "anom_share": 1.0
+          },
+          {
+            "bin": "12:00",
+            "confirms": 89,
+            "late_share": 0.01,
+            "median_lag_s": 49.0,
+            "blocks_alloc": 89,
+            "anom_share": 1.0
+          },
+          {
+            "bin": "12:10",
+            "confirms": 89,
+            "late_share": 0.01,
+            "median_lag_s": 47.0,
+            "blocks_alloc": 86,
+            "anom_share": 1.0
+          },
+          {
+            "bin": "12:20",
+            "confirms": 76,
+            "late_share": 0.0,
+            "median_lag_s": 39.0,
+            "blocks_alloc": 80,
+            "anom_share": 1.0
+          },
+          {
+            "bin": "12:30",
+            "confirms": 81,
+            "late_share": 0.0,
+            "median_lag_s": 37.0,
+            "blocks_alloc": 75,
+            "anom_share": 0.81
+          }
+        ]
+      },
+      "headline": "A node with >= 20% late confirmations is 8x more likely to turn hot in the next 10 min (test 1.9% vs 0.23%); AUC 0.596 validation / 0.708 test, no labels needed",
+      "chart": "charts/node_late_confirm.png",
+      "example": {
+        "text": "10.251.123.33, 2008-11-10. From 11:00 to 11:40, 35%-79% of the replica confirmations on this node arrive more than 120 s after allocation (healthy nodes: ~38 s), while the blocks allocated to it are still normal (anomalous share 0%-2% up to 11:20). The anomalous share then jumps to 46% at 11:30 and 100% from 11:40, a lead of about 30-40 minutes. (The same node had already failed at 10:30-10:40; the 10:50 late-share spike is the tail of that episode.) Lines: block blk_-2092682249949924908, allocated 2008-11-10 11:00:37, confirmed on 10.251.123.33 only 144 s later while its other replicas confirmed normally.",
+        "lines": [
+          {
+            "event_id": "hdfs_v1:HDFS.log:2753942",
+            "ts": 1226314837,
+            "time": "2008-11-10 11:00:37",
+            "body": "BLOCK* NameSystem.allocateBlock: /user/root/rand/_temporary/_task_200811101024_0001_m_000922_0/part-00922. blk_-2092682249949924908"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2772224",
+            "ts": 1226314981,
+            "time": "2008-11-10 11:03:01",
+            "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.7.244:50010 is added to blk_-2092682249949924908 size 67108864"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2772225",
+            "ts": 1226314981,
+            "time": "2008-11-10 11:03:01",
+            "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.123.33:50010 is added to blk_-2092682249949924908 size 67108864"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2772228",
+            "ts": 1226314981,
+            "time": "2008-11-10 11:03:01",
+            "body": "BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.250.10.100:50010 is added to blk_-2092682249949924908 size 67108864"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deletion_burst",
+      "title": "Deletion burst, then a 15-minute elevated-risk window",
+      "definition": "cluster_windows.is_deletion_burst minutes (volume above the train-derived threshold and >= 50% E21/E23 lines), merged when < 5 min apart; risk window = blocks allocated in the 15 minutes after each burst start.",
+      "result": {
+        "burst_minutes": 52,
+        "burst_events": 17,
+        "by_split": {
+          "all": {
+            "blocks_in_window": 91305,
+            "share_of_blocks": 0.159,
+            "share_of_anomalies": 0.171,
+            "rate_in_window": 0.0316,
+            "rate_outside": 0.0288,
+            "share_of_type0_in_window": 0.452
+          },
+          "train": {
+            "blocks_in_window": 16,
+            "share_of_blocks": 0.0,
+            "share_of_anomalies": 0.0,
+            "rate_in_window": 0.125,
+            "rate_outside": 0.0495,
+            "share_of_type0_in_window": 0.0
+          },
+          "validation": {
+            "blocks_in_window": 29233,
+            "share_of_blocks": 0.164,
+            "share_of_anomalies": 0.266,
+            "rate_in_window": 0.0433,
+            "rate_outside": 0.0235,
+            "share_of_type0_in_window": 0.477
+          },
+          "test": {
+            "blocks_in_window": 62056,
+            "share_of_blocks": 0.215,
+            "share_of_anomalies": 0.24,
+            "rate_in_window": 0.026,
+            "rate_outside": 0.0225,
+            "share_of_type0_in_window": 0.484
+          }
+        },
+        "events": [
+          {
+            "burst_start": "2008-11-09 21:38:00",
+            "split": "train",
+            "blocks_next15": 7,
+            "rate_next15": 0.1429,
+            "rate_prev30": 0.0519
+          },
+          {
+            "burst_start": "2008-11-10 02:07:00",
+            "split": "train",
+            "blocks_next15": 9,
+            "rate_next15": 0.1111,
+            "rate_prev30": 0.0634
+          },
+          {
+            "burst_start": "2008-11-10 10:30:00",
+            "split": "validation",
+            "blocks_next15": 6156,
+            "rate_next15": 0.064,
+            "rate_prev30": null
+          },
+          {
+            "burst_start": "2008-11-10 11:36:00",
+            "split": "validation",
+            "blocks_next15": 8415,
+            "rate_next15": 0.0345,
+            "rate_prev30": 0.014
+          },
+          {
+            "burst_start": "2008-11-10 12:40:00",
+            "split": "validation",
+            "blocks_next15": 26,
+            "rate_next15": 0.0385,
+            "rate_prev30": 0.0415
+          },
+          {
+            "burst_start": "2008-11-10 21:01:00",
+            "split": "validation",
+            "blocks_next15": 7135,
+            "rate_next15": 0.0509,
+            "rate_prev30": 0.0048
+          },
+          {
+            "burst_start": "2008-11-10 22:06:00",
+            "split": "validation",
+            "blocks_next15": 7488,
+            "rate_next15": 0.0288,
+            "rate_prev30": 0.0291
+          },
+          {
+            "burst_start": "2008-11-10 23:12:00",
+            "split": "validation",
+            "blocks_next15": 13,
+            "rate_next15": 0.0769,
+            "rate_prev30": 0.0143
+          },
+          {
+            "burst_start": "2008-11-11 02:30:00",
+            "split": "test",
+            "blocks_next15": 5173,
+            "rate_next15": 0.0226,
+            "rate_prev30": null
+          },
+          {
+            "burst_start": "2008-11-11 03:38:00",
+            "split": "test",
+            "blocks_next15": 8478,
+            "rate_next15": 0.0098,
+            "rate_prev30": 0.0229
+          },
+          {
+            "burst_start": "2008-11-11 04:42:00",
+            "split": "test",
+            "blocks_next15": 6760,
+            "rate_next15": 0.0812,
+            "rate_prev30": 0.0176
+          },
+          {
+            "burst_start": "2008-11-11 05:47:00",
+            "split": "test",
+            "blocks_next15": 8449,
+            "rate_next15": 0.0122,
+            "rate_prev30": 0.0343
+          },
+          {
+            "burst_start": "2008-11-11 06:52:00",
+            "split": "test",
+            "blocks_next15": 7900,
+            "rate_next15": 0.0604,
+            "rate_prev30": 0.0173
+          },
+          {
+            "burst_start": "2008-11-11 07:56:00",
+            "split": "test",
+            "blocks_next15": 8130,
+            "rate_next15": 0.0111,
+            "rate_prev30": 0.0493
+          },
+          {
+            "burst_start": "2008-11-11 08:59:00",
+            "split": "test",
+            "blocks_next15": 8415,
+            "rate_next15": 0.0101,
+            "rate_prev30": 0.0131
+          },
+          {
+            "burst_start": "2008-11-11 10:01:00",
+            "split": "test",
+            "blocks_next15": 8748,
+            "rate_next15": 0.0126,
+            "rate_prev30": 0.0111
+          },
+          {
+            "burst_start": "2008-11-11 11:04:00",
+            "split": "test",
+            "blocks_next15": 3,
+            "rate_next15": 0.3333,
+            "rate_prev30": 0.0167
+          }
+        ],
+        "event_study": [
+          {
+            "offset_min": -30,
+            "blocks": 42960,
+            "rate": 0.0277
+          },
+          {
+            "offset_min": -25,
+            "blocks": 40899,
+            "rate": 0.0273
+          },
+          {
+            "offset_min": -20,
+            "blocks": 42565,
+            "rate": 0.0287
+          },
+          {
+            "offset_min": -15,
+            "blocks": 41615,
+            "rate": 0.0279
+          },
+          {
+            "offset_min": -10,
+            "blocks": 42606,
+            "rate": 0.0304
+          },
+          {
+            "offset_min": -5,
+            "blocks": 26476,
+            "rate": 0.0267
+          },
+          {
+            "offset_min": 0,
+            "blocks": 24704,
+            "rate": 0.0282
+          },
+          {
+            "offset_min": 5,
+            "blocks": 31143,
+            "rate": 0.0338
+          },
+          {
+            "offset_min": 10,
+            "blocks": 35458,
+            "rate": 0.0319
+          },
+          {
+            "offset_min": 15,
+            "blocks": 34445,
+            "rate": 0.0229
+          },
+          {
+            "offset_min": 20,
+            "blocks": 36398,
+            "rate": 0.0233
+          },
+          {
+            "offset_min": 25,
+            "blocks": 35665,
+            "rate": 0.0223
+          },
+          {
+            "offset_min": 30,
+            "blocks": 35689,
+            "rate": 0.0234
+          },
+          {
+            "offset_min": 35,
+            "blocks": 36359,
+            "rate": 0.0215
+          },
+          {
+            "offset_min": 40,
+            "blocks": 35302,
+            "rate": 0.023
+          },
+          {
+            "offset_min": 45,
+            "blocks": 36459,
+            "rate": 0.0233
+          },
+          {
+            "offset_min": 50,
+            "blocks": 35214,
+            "rate": 0.0224
+          },
+          {
+            "offset_min": 55,
+            "blocks": 36298,
+            "rate": 0.0267
+          }
+        ]
+      },
+      "headline": "Blocks written in the 15 min after a deletion burst fail more often: validation 4.3% vs 2.4%, test 2.6% vs 2.2%; the windows hold 45% of type-0 anomalies. A workload signal, not a fault",
+      "chart": "charts/deletion_burst.png",
+      "example": {
+        "text": "Deletion burst at 2008-11-11 04:42:00 (210,778 lines in its peak minute, 99% deletes: a normal storm). The 6,760 blocks allocated in the next 15 min had an anomaly rate of 8.1% (previous 30 min: 1.8%). Bursts coincide with job boundaries, so the deletes and the start of the next job cannot be separated.",
+        "lines": [
+          {
+            "event_id": "hdfs_v1:HDFS.log:7036670",
+            "ts": 1226378572,
+            "time": "2008-11-11 04:42:52",
+            "body": "Deleting block blk_5106410203933419922 file /mnt/hadoop/dfs/data/current/subdir17/blk_5106410203933419922"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:7036671",
+            "ts": 1226378572,
+            "time": "2008-11-11 04:42:52",
+            "body": "Deleting block blk_-5565789237864300427 file /mnt/hadoop/dfs/data/current/subdir10/blk_-5565789237864300427"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:7036676",
+            "ts": 1226378572,
+            "time": "2008-11-11 04:42:52",
+            "body": "Deleting block blk_1880418985380258978 file /mnt/hadoop/dfs/data/current/subdir51/blk_1880418985380258978"
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:9249840",
+            "ts": 1226390301,
+            "time": "2008-11-11 07:58:21",
+            "body": "Unexpected error trying to delete block blk_-2552006358156488565. BlockInfo not found in volumeMap."
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:7041969",
+            "ts": 1226378580,
+            "time": "2008-11-11 04:43:00",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-2623416675652331272 on 10.250.11.53:50010 size 27185603 But it does not belong to any file."
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:7041970",
+            "ts": 1226378580,
+            "time": "2008-11-11 04:43:00",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-2623416675652331272 on 10.251.39.160:50010 size 27185603 But it does not belong to any file."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hot_node_persistence",
+      "title": "Hot-node persistence",
+      "definition": "A node-bin (10-min, by block allocation) is hot when >= 50% of the >= 10 blocks with a replica on the node are anomalous. Compare P(hot at t+1 | hot at t) with P(hot at t+1 | not hot at t).",
+      "result": {
+        "all": {
+          "pairs": 20113,
+          "hot_bins": 62,
+          "p_hot_next_given_hot": 0.758,
+          "p_hot_next_given_not_hot": 0.0006,
+          "onsets": 12
+        },
+        "train": {
+          "pairs": 3800,
+          "hot_bins": 19,
+          "p_hot_next_given_hot": 0.947,
+          "p_hot_next_given_not_hot": 0.0,
+          "onsets": 0
+        },
+        "validation": {
+          "pairs": 6054,
+          "hot_bins": 20,
+          "p_hot_next_given_hot": 0.65,
+          "p_hot_next_given_not_hot": 0.00066,
+          "onsets": 4
+        },
+        "test": {
+          "pairs": 10259,
+          "hot_bins": 23,
+          "p_hot_next_given_hot": 0.696,
+          "p_hot_next_given_not_hot": 0.00078,
+          "onsets": 8
+        }
+      },
+      "headline": "After a hot bin the node is hot again 76% of the time, against 0.06% otherwise (12 fresh onsets in total)",
+      "chart": "charts/hot_node_persistence.png",
+      "example": {
+        "text": "10.251.106.10 is hot in 14 of the 10-minute allocation bins between 23:20 on 2008-11-09 and 02:10 on 2008-11-10 (anomalous share up to 0.98). It is the node behind almost all 'does not belong to any file' reports (E28), shown below.",
+        "lines": [
+          {
+            "event_id": "hdfs_v1:HDFS.log:2635975",
+            "ts": 1226313988,
+            "time": "2008-11-10 10:46:28",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-3900210459225445502 on 10.251.106.10:50010 size 67108864 But it does not belong to any file."
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2635976",
+            "ts": 1226313988,
+            "time": "2008-11-10 10:46:28",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-3922164663332754587 on 10.251.106.10:50010 size 67108864 But it does not belong to any file."
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2635977",
+            "ts": 1226313988,
+            "time": "2008-11-10 10:46:28",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-3924196280428197314 on 10.251.106.10:50010 size 67108864 But it does not belong to any file."
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2635978",
+            "ts": 1226313988,
+            "time": "2008-11-10 10:46:28",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-3925152232773628926 on 10.251.106.10:50010 size 67108864 But it does not belong to any file."
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2635979",
+            "ts": 1226313988,
+            "time": "2008-11-10 10:46:28",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-3941153900006219579 on 10.251.106.10:50010 size 67108864 But it does not belong to any file."
+          },
+          {
+            "event_id": "hdfs_v1:HDFS.log:2635980",
+            "ts": 1226313988,
+            "time": "2008-11-10 10:46:28",
+            "body": "BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for blk_-3949277357447031040 on 10.251.106.10:50010 size 67108864 But it does not belong to any file."
+          }
+        ]
+      }
+    }
+  ],
+  "non_signal": {
+    "id": "warn_volume",
+    "result": {
+      "series": "10-minute rolling sums of per-minute counts; Pearson r",
+      "lags_min": [
+        -60,
+        -55,
+        -50,
+        -45,
+        -40,
+        -35,
+        -30,
+        -25,
+        -20,
+        -15,
+        -10,
+        -5,
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60
+      ],
+      "r": {
+        "warn_all": [
+          0.189,
+          0.16,
+          0.121,
+          0.077,
+          0.031,
+          -0.015,
+          -0.06,
+          -0.106,
+          -0.152,
+          -0.198,
+          -0.249,
+          -0.298,
+          -0.325,
+          -0.332,
+          -0.334,
+          -0.334,
+          -0.33,
+          -0.322,
+          -0.312,
+          -0.298,
+          -0.276,
+          -0.244,
+          -0.206,
+          -0.167,
+          -0.13
+        ],
+        "warn_normal_blocks": [
+          0.186,
+          0.157,
+          0.118,
+          0.074,
+          0.028,
+          -0.017,
+          -0.063,
+          -0.109,
+          -0.155,
+          -0.201,
+          -0.252,
+          -0.301,
+          -0.33,
+          -0.338,
+          -0.338,
+          -0.336,
+          -0.331,
+          -0.323,
+          -0.313,
+          -0.299,
+          -0.276,
+          -0.245,
+          -0.207,
+          -0.168,
+          -0.13
+        ]
+      },
+      "r_lag0_all": -0.325,
+      "r_lag0_normal_blocks": -0.33,
+      "best_positive_lead_r_all": -0.13,
+      "best_positive_lead_min": 60
+    },
+    "chart": "charts/warn_crosscorr.png",
+    "headline": "WARN volume does not lead anomalies: r = -0.33 at lag 0 and at most -0.13 when WARN leads (best at 60 min)"
+  },
+  "facts": [
+    {
+      "id": "warn_negative",
+      "headline": "More warnings, fewer real problems: WARN volume and anomaly onsets move in opposite directions (r = -0.33)",
+      "number": "r = -0.33",
+      "chart": "charts/fact_warn_negative.png"
+    },
+    {
+      "id": "errors_in_spikes",
+      "headline": "Real errors hide inside harmless spikes: deletion-burst minutes are 2.2% of the time and 26% of all lines, yet hold 37% of anomaly-only events",
+      "number": "37%",
+      "chart": "charts/fact_errors_in_spikes.png",
+      "detail": {
+        "burst_minutes": 52,
+        "share_minutes": 0.0224,
+        "share_lines": 0.2572,
+        "share_anomaly_only_events": 0.3743,
+        "anomaly_only_events": 13174
+      }
+    },
+    {
+      "id": "slow_node",
+      "headline": "A slow node the labels miss: 10.251.39.160 confirms replicas of normal blocks in a median of 77 s, against 37-39 s for the middle 90% of nodes",
+      "number": "77 s vs 37-39 s",
+      "chart": "charts/fact_slow_node.png",
+      "detail": {
+        "basis": "normal blocks only; per-replica lag = E26 confirmation time - E22 allocation time; nodes with >= 100 confirmations",
+        "slow_node_median_s": 77.0,
+        "second_node": "10.251.123.33",
+        "second_node_median_s": 54.0,
+        "healthy_p5_s": 37.0,
+        "healthy_p95_s": 39.0,
+        "nodes": 202
+      }
+    }
+  ],
+  "caveats": [
+    "Labels come from loghub's hand-written rules over the same events, so label-based numbers are partly circular.",
+    "Timestamps have 1-second resolution; per-node confirmation lags are only meaningful at tens of seconds.",
+    "Deletion bursts coincide with MapReduce job boundaries: the risk window is a workload signal, not proof that deletes cause failures.",
+    "Node identity comes from NameNode confirmations (E26); replicas that were never confirmed cannot be attributed to a node.",
+    "The persistence baseline uses labels of the current bin, which a live system would only know after the anomalies reveal themselves.",
+    "Burst threshold is computed on train minutes only (median + 5 MAD), so it differs from the EDA's whole-period threshold."
+  ]
+}

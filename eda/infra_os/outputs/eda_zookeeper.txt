@@ -1,0 +1,180 @@
+
+==============================================================================
+1. FORMAT
+==============================================================================
+raw example: 2015-07-29 17:41:41,536 - INFO  [main:QuorumPeerConfig@101] - Reading configuration from: /etc/zookeeper/conf/zoo.cfg
+raw example: 2015-07-29 19:23:35,386 - INFO  [/10.10.34.12:3888:QuorumCnxManager$Listener@493] - Received connection request /10.10.34.11:58544
+fields: date time,ms | level | [thread:Class@sourceLine] | message
+file segments (server myid -> first line, lines): {np.int64(1): {'min': 1, 'size': 26554}, np.int64(2): {'min': 26555, 'size': 25712}, np.int64(3): {'min': 52267, 'size': 22114}}
+within-server out-of-order lines (time goes backwards): 413, min step -8.845 s
+
+==============================================================================
+2. SCALE / TIME
+==============================================================================
+lines 74380; span 2015-07-29 17:41:41.536000 .. 2015-08-25 11:26:28.159000 = 26.7 days
+lines per day: {'2015-07-29': 55637, '2015-07-30': 6512, '2015-07-31': 3623, '2015-08-01': 0, '2015-08-02': 0, '2015-08-03': 0, '2015-08-04': 0, '2015-08-05': 0, '2015-08-06': 0, '2015-08-07': 162, '2015-08-08': 0, '2015-08-09': 0, '2015-08-10': 1761, '2015-08-11': 12, '2015-08-12': 0, '2015-08-13': 0, '2015-08-14': 0, '2015-08-15': 0, '2015-08-16': 0, '2015-08-17': 0, '2015-08-18': 222, '2015-08-19': 0, '2015-08-20': 2212, '2015-08-21': 180, '2015-08-22': 0, '2015-08-23': 0, '2015-08-24': 1622, '2015-08-25': 2437}
+days with zero lines: 17 of 28
+active hours (>=1 line): 53 of 643; busiest hour 2015-07-29 19:00:00 with 53620 lines (72.1% of the whole file)
+share of lines on 2015-07-29: 74.8%
+hours where server 1 logs and 2,3 are silent: 20
+
+==============================================================================
+3. LEVELS / THREADS / COMPONENTS
+==============================================================================
+level        ERROR   INFO   WARN    All
+server_myid                            
+1               13   8760  17781  26554
+2              595   9451  15666  25712
+3                9   7045  15060  22114
+All            617  25256  48507  74380
+thread types: {'SendWorker:<N>': 20780, 'RecvWorker:<N>': 20778, '<IP>': 10429, 'NIOServerCxn.Factory:<IP><IP>': 9487, 'QuorumPeer[myid=<N>]/<N>:<N>:<N>:<N>:<N>:<N>:<N>:<N>:<N>': 4992, 'CommitProcessor:<N>': 1858, 'ProcessThread(sid:<N> cport:-<N>):': 1811, 'SessionTracker': 1764, 'LearnerHandler-<IP>': 1333, 'WorkerReceiver[myid=<N>]': 505, 'main': 435, 'WorkerSender[myid=<N>]': 121, 'Thread-<N>': 38, 'SyncThread:<N>': 38, 'FollowerRequestProcessor:<N>': 11}
+component (Java class): {'QuorumCnxManager$SendWorker': 20780, 'QuorumCnxManager$RecvWorker': 20778, 'QuorumCnxManager$Listener': 10465, 'ZooKeeperServer': 7402, 'NIOServerCnxn': 3772, 'QuorumCnxManager': 2604, 'NIOServerCnxnFactory': 2056, 'FastLeaderElection': 1876, 'PrepRequestProcessor': 1813, 'LearnerHandler': 1288, 'Environment': 540, 'QuorumPeer': 248, 'Learner': 129, 'DatadirCleanupManager': 108, 'Leader': 78}
+distinct 10.10.34.x IPs mentioned: 32 -> ['10.10.34.11', '10.10.34.12', '10.10.34.13', '10.10.34.14', '10.10.34.15', '10.10.34.16', '10.10.34.17', '10.10.34.18', '10.10.34.19', '10.10.34.20', '10.10.34.21', '10.10.34.22', '10.10.34.23', '10.10.34.24', '10.10.34.25', '10.10.34.26', '10.10.34.27', '10.10.34.28', '10.10.34.29', '10.10.34.30', '10.10.34.31', '10.10.34.32', '10.10.34.33', '10.10.34.34', '10.10.34.35', '10.10.34.36', '10.10.34.37', '10.10.34.38', '10.10.34.39', '10.10.34.40', '10.10.34.41', '10.10.34.42']
+peer id -> IP (from 'Cannot open channel'): [['2', '10.10.34.12'], ['3', '10.10.34.13'], ['1', '10.10.34.11']]
+
+==============================================================================
+4. TEMPLATES
+==============================================================================
+{'n_lines': 74380, 'n_templates': 109, 'top1_share': 0.14021242269427264, 'top10_share': 0.83482118849153, 'templates_for_90pct': 13, 'templates_for_99pct': 57, 'singletons': 2, 'templates_lt10': 22}
+template
+Received connection request /<IP>                                                     10429
+Interrupting SendWorker                                                               10390
+Send worker leaving thread                                                            10390
+Connection broken for id <NUM>, my id = <NUM>, error =                                10388
+Interrupted while waiting for message on queue                                        10386
+Cannot open channel to <NUM> at election address /<IP>                                 2584
+Accepted socket connection from /<IP>                                                  2020
+Connection request from old client /<IP>; will be dropped if server is in r-o mode     1861
+Established session <HEX> with negotiated timeout <NUM> for client /<IP>               1856
+Client attempting to establish new session at /<IP>                                    1790
+Processed session termination for sessionid: <HEX>                                     1790
+Expiring session <HEX>, timeout of <NUM>ms exceeded                                    1762
+Closed socket connection for client /<IP> which had sessionid <HEX>                    1749
+caught end of stream exception                                                         1670
+Notification time out: <NUM>                                                           1322
+ERROR templates: {'Unexpected exception causing shutdown while sock still open': 590, 'Unexpected Exception:': 27}
+WARN templates (top): {'Interrupting SendWorker': 10390, 'Send worker leaving thread': 10390, 'Connection broken for id <NUM>, my id = <NUM>, error =': 10388, 'Interrupted while waiting for message on queue': 10386, 'Cannot open channel to <NUM> at election address /<IP>': 2584, 'Connection request from old client /<IP>; will be dropped if server is in r-o mode': 1861, 'caught end of stream exception': 1670, '******* GOODBYE /<IP> ********': 590, 'Exception causing close of session <HEX> due to java.io.IOException: ZooKeeperServer not running': 159, 'Got zxid <HEX> expected <HEX>': 28}
+
+==============================================================================
+5a. INCIDENT: 2015-07-29 19:03-19:40 election-port connection storm
+==============================================================================
+lines per minute: {'19:03': 24, '19:04': 112, '19:13': 361, '19:14': 504, '19:15': 504, '19:16': 504, '19:17': 511, '19:18': 539, '19:19': 83, '19:20': 156, '19:21': 1791, '19:22': 3199, '19:23': 3240, '19:24': 3240, '19:25': 3000, '19:26': 2295, '19:27': 1845, '19:28': 3510, '19:29': 3440, '19:30': 3240, '19:31': 3240, '19:32': 3240, '19:33': 3355, '19:34': 3395, '19:35': 3240, '19:36': 3240, '19:37': 1203, '19:38': 4, '19:39': 4, '19:48': 59, '19:52': 208, '19:53': 147, '19:54': 81, '19:55': 65, '19:56': 24, '19:57': 15, '19:58': 2}
+'Connection broken' lines in the hour: 10362; peer ids named: {'188978561024': 10356, '3': 3, '2': 2, '1': 1}
+per-server counts of the 5-line reconnect cycle: {np.int64(1): 3493, np.int64(3): 3435, np.int64(2): 3434}
+connection requests by source IP: {'10.10.34.11': 3598, '10.10.34.13': 3383, '10.10.34.12': 3380}
+ERROR lines in that hour by minute/server: {('19:03', 2): 12, ('19:04', 2): 16, ('19:13', 2): 48, ('19:14', 2): 72, ('19:15', 2): 72, ('19:16', 2): 72, ('19:17', 2): 73, ('19:18', 2): 77, ('19:19', 2): 24, ('19:20', 2): 78, ('19:21', 2): 36, ('19:53', 2): 1, ('19:54', 1): 1}
+first lines of the ERROR burst:
+   2015-07-29 19:03:35.413000 | 2 | ERROR | LearnerHandler-/10.10.34.11:52224 | LearnerHandler | Unexpected exception causing shutdown while sock still open
+   2015-07-29 19:03:35.413000 | 2 | ERROR | LearnerHandler-/10.10.34.11:52225 | LearnerHandler | Unexpected exception causing shutdown while sock still open
+   2015-07-29 19:03:35.414000 | 2 | ERROR | LearnerHandler-/10.10.34.11:52226 | LearnerHandler | Unexpected exception causing shutdown while sock still open
+first lines of the reconnect cycle:
+   2015-07-29 19:04:02.385000 | 1 | WARN | RecvWorker:188978561024 | QuorumCnxManager$RecvWorker | Connection broken for id 188978561024, my id = 1, error = 
+   2015-07-29 19:04:02.385000 | 1 | WARN | RecvWorker:188978561024 | QuorumCnxManager$RecvWorker | Connection broken for id 188978561024, my id = 1, error = 
+   2015-07-29 19:04:02.386000 | 1 | WARN | RecvWorker:188978561024 | QuorumCnxManager$RecvWorker | Interrupting SendWorker
+   2015-07-29 19:04:02.387000 | 1 | WARN | SendWorker:188978561024 | QuorumCnxManager$SendWorker | Interrupted while waiting for message on queue
+   2015-07-29 19:04:02.387000 | 1 | WARN | SendWorker:188978561024 | QuorumCnxManager$SendWorker | Send worker leaving thread
+   2015-07-29 19:04:09.053000 | 1 | INFO | /10.10.34.11:3888 | QuorumCnxManager$Listener | Received connection request /10.10.34.11:45303
+   2015-07-29 19:04:09.054000 | 1 | INFO | /10.10.34.11:3888 | QuorumCnxManager$Listener | Received connection request /10.10.34.11:45304
+
+==============================================================================
+5b. LEADER ELECTIONS
+==============================================================================
+elections completed (per-server 'ELECTION TOOK' lines): 49; by role {'FOLLOWING': 34, 'LEADING': 15}
+election duration ms: {'count': 49.0, 'mean': 1489903.0, 'std': 10177449.0, 'min': 39.0, '25%': 243.0, '50%': 518.0, '75%': 26532.0, 'max': 71276526.0}
+leaders over time (ts, myid, ms):
+                     ts  server_myid     ms
+2015-07-29 17:42:30.412            2    253
+2015-07-30 17:52:33.048            3    532
+2015-07-30 17:55:49.224            1  67069
+2015-07-30 23:46:30.537            3   5278
+2015-07-30 23:52:50.737            2   6255
+2015-07-31 15:31:42.703            2  26532
+2015-07-31 15:36:21.001            2   2556
+2015-08-07 07:27:46.634            3    260
+2015-08-10 18:23:49.416            3    290
+2015-08-10 18:25:21.172            3    306
+2015-08-18 16:09:18.795            2   1824
+2015-08-20 17:14:13.844            2 104757
+2015-08-25 11:14:52.051            2    253
+2015-08-25 11:19:49.199            3    254
+2015-08-25 11:23:57.969            3    267
+process (re)starts per server: {np.int64(1): 12, np.int64(2): 12, np.int64(3): 12}
+LOOKING (election entered) events: 49; right after a process start: 36; after losing the leader (no restart): 13
+epochs seen in zxids (each new leader = new epoch): min 0 max 15
+
+==============================================================================
+5c. INCIDENT: 2015-08-24 15:26 -> 08-25 11:26 server 1 isolated (no quorum)
+==============================================================================
+lines by server: {np.int64(1): 3724, np.int64(3): 125, np.int64(2): 106}
+server-1 templates: {'Cannot open channel to <NUM> at election address /<IP>': 2413, 'Notification time out: <NUM>': 1203, 'Notification: <NUM> (n.leader), <HEX> (n.zxid), <HEX> (n.round), LOOKING (n.state), <NUM> (n.sid), <HEX> (n.peerEPoch), LOOKING (my state)': 14, 'Shutting down': 8, 'Snapshotting: <HEX> to <PATH><HEX>': 6}
+   2015-08-24 15:26:54.671000 | 1 | INFO | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | QuorumPeer | LOOKING
+   2015-08-24 15:26:54.674000 | 1 | INFO | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | FastLeaderElection | New election. My id =  1, proposed zxid=0xc0000018f
+   2015-08-24 15:26:54.678000 | 1 | INFO | WorkerReceiver[myid=1] | FastLeaderElection | Notification: 1 (n.leader), 0xc0000018f (n.zxid), 0x1 (n.round), LOOKING (n.state), 1 (n.sid), 0xc (n.peerEPoch), LOOKING (my state)
+   2015-08-24 15:26:57.688000 | 1 | WARN | WorkerSender[myid=1] | QuorumCnxManager | Cannot open channel to 2 at election address /10.10.34.12:3888
+   2015-08-24 15:27:00.681000 | 1 | WARN | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | QuorumCnxManager | Cannot open channel to 2 at election address /10.10.34.12:3888
+   2015-08-24 15:27:00.682000 | 1 | INFO | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | FastLeaderElection | Notification time out: 400
+   2015-08-25 11:23:57.387000 | 1 | INFO | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | Learner | Getting a diff from the leader 0xd0000001b
+   2015-08-25 11:23:57.389000 | 1 | INFO | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | FileTxnSnapLog | Snapshotting: 0xd0000001b to /var/lib/zookeeper/version-2/snapshot.d0000001b
+   2015-08-25 11:23:57.392000 | 1 | INFO | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | FileTxnSnapLog | Snapshotting: 0xd0000001b to /var/lib/zookeeper/version-2/snapshot.d0000001b
+Notification time-out values (ms) overall: {400: 23, 800: 20, 1600: 18, 3200: 16, 6400: 13, 12800: 12, 25600: 12, 51200: 10, 60000: 1198}
+Notification time-out by server: {np.int64(1): {'size': 1257, 'max': 60000}, np.int64(2): {'size': 31, 'max': 60000}, np.int64(3): {'size': 34, 'max': 60000}}
+what ends it (first lines from servers 2,3 after server 1 restarted at 15:26):
+   2015-08-25 11:14:51.480000 | 2 | INFO | main | QuorumPeerConfig | Reading configuration from: /etc/zookeeper/conf/zoo.cfg
+   2015-08-25 11:14:51.497000 | 2 | INFO | main | QuorumPeerConfig | Defaulting to majority quorums
+   2015-08-25 11:14:51.514000 | 2 | INFO | main | DatadirCleanupManager | autopurge.snapRetainCount set to 3
+   2015-08-25 11:14:51.200000 | 1 | INFO | QuorumPeer[myid=1]/0:0:0:0:0:0:0:0:2181 | Follower | FOLLOWING - LEADER ELECTION TOOK - 71276526
+
+==============================================================================
+5d. SESSIONS
+==============================================================================
+sessions established: 1856; expired: 1762; 'caught end of stream' WARN: 1670; 'ZooKeeperServer not running' closes: 159
+expiries by server (only the leader expires sessions): {np.int64(2): 1318, np.int64(1): 306, np.int64(3): 138}
+top expiry hours: {'2015-07-30 16:00:00': 196, '2015-07-31 21:00:00': 144, '2015-08-20 17:00:00': 115, '2015-08-10 18:00:00': 107, '2015-07-31 00:00:00': 98, '2015-07-29 21:00:00': 97}
+session-id top byte (= id of server that created the session): {1: 2477, 2: 2409, 3: 2350, 0: 159}
+   check: Established-session lines whose id top byte == logging server: 99.4%
+distinct client IPs: 32
+
+==============================================================================
+6. PRECURSORS
+==============================================================================
+WARN+ERROR per minute: median over all minutes 0.0, mean 1.28
+   election (lost leader) at 2015-07-29 19:53:00: WARN/ERROR in previous 30 min = 35811 (last 10 min = 67); top {'Connection broken for id <NUM>, my id = <NUM>, error =': 8932, 'Interrupting SendWorker': 8932}
+   election (lost leader) at 2015-07-30 17:52:00: WARN/ERROR in previous 30 min = 97 (last 10 min = 25); top {'caught end of stream exception': 49, 'Connection request from old client /<IP>; will be dropped if server is in r-o mode': 37}
+   election (lost leader) at 2015-07-30 17:54:00: WARN/ERROR in previous 30 min = 82 (last 10 min = 41); top {'caught end of stream exception': 34, 'Connection request from old client /<IP>; will be dropped if server is in r-o mode': 21}
+   election (lost leader) at 2015-07-30 23:43:00: WARN/ERROR in previous 30 min = 0 (last 10 min = 0); top {}
+   election (lost leader) at 2015-07-30 23:49:00: WARN/ERROR in previous 30 min = 44 (last 10 min = 44); top {'Cannot open channel to <NUM> at election address /<IP>': 21, 'Connection broken for id <NUM>, my id = <NUM>, error =': 4}
+   election (lost leader) at 2015-07-31 15:33:00: WARN/ERROR in previous 30 min = 25 (last 10 min = 15); top {'Cannot open channel to <NUM> at election address /<IP>': 13, 'Connection broken for id <NUM>, my id = <NUM>, error =': 2}
+   election (lost leader) at 2015-08-20 17:12:00: WARN/ERROR in previous 30 min = 0 (last 10 min = 0); top {}
+   election (lost leader) at 2015-08-25 11:19:00: WARN/ERROR in previous 30 min = 59 (last 10 min = 19); top {'Cannot open channel to <NUM> at election address /<IP>': 54, 'Got zxid <HEX> expected <HEX>': 2}
+   election (lost leader) at 2015-08-25 11:20:00: WARN/ERROR in previous 30 min = 73 (last 10 min = 33); top {'Cannot open channel to <NUM> at election address /<IP>': 55, 'Unexpected exception, tries=<NUM>, connecting to /<IP>': 2}
+15 min before the 19:13 storm: 136 lines; levels {'WARN': 92, 'ERROR': 28, 'INFO': 16}; templates {'Unexpected exception causing shutdown while sock still open': 28, '******* GOODBYE /<IP> ********': 28, 'Received connection request /<IP>': 16, 'Connection broken for id <NUM>, my id = <NUM>, error =': 16}
+
+==============================================================================
+7. CORRELATION ACROSS SERVERS
+==============================================================================
+   new leader 2 at 2015-07-29 17:42:30.412000: servers LOOKING in previous 5 min: [1, 2], restarts in previous 5 min: [1, 2]
+   new leader 3 at 2015-07-30 17:52:33.048000: servers LOOKING in previous 5 min: [3], restarts in previous 5 min: []
+   new leader 1 at 2015-07-30 17:55:49.224000: servers LOOKING in previous 5 min: [1, 2, 3], restarts in previous 5 min: [2]
+   new leader 3 at 2015-07-30 23:46:30.537000: servers LOOKING in previous 5 min: [1, 2, 3], restarts in previous 5 min: [2, 3]
+   new leader 2 at 2015-07-30 23:52:50.737000: servers LOOKING in previous 5 min: [1, 2], restarts in previous 5 min: [2]
+   new leader 2 at 2015-07-31 15:31:42.703000: servers LOOKING in previous 5 min: [1, 2], restarts in previous 5 min: [1, 2]
+   new leader 2 at 2015-07-31 15:36:21.001000: servers LOOKING in previous 5 min: [1, 2, 3], restarts in previous 5 min: [1, 2, 3]
+   new leader 3 at 2015-08-07 07:27:46.634000: servers LOOKING in previous 5 min: [2, 3], restarts in previous 5 min: [2, 3]
+   new leader 3 at 2015-08-10 18:23:49.416000: servers LOOKING in previous 5 min: [3], restarts in previous 5 min: [3]
+   new leader 3 at 2015-08-10 18:25:21.172000: servers LOOKING in previous 5 min: [1, 2, 3], restarts in previous 5 min: [1, 2, 3]
+   new leader 2 at 2015-08-18 16:09:18.795000: servers LOOKING in previous 5 min: [1, 2], restarts in previous 5 min: [1, 2]
+   new leader 2 at 2015-08-20 17:14:13.844000: servers LOOKING in previous 5 min: [1, 2, 3], restarts in previous 5 min: []
+   new leader 2 at 2015-08-25 11:14:52.051000: servers LOOKING in previous 5 min: [2], restarts in previous 5 min: [2]
+   new leader 3 at 2015-08-25 11:19:49.199000: servers LOOKING in previous 5 min: [1, 2, 3], restarts in previous 5 min: [2, 3]
+   new leader 3 at 2015-08-25 11:23:57.969000: servers LOOKING in previous 5 min: [1, 3], restarts in previous 5 min: [3]
+
+==============================================================================
+8. METRIC-LIKE SIGNALS
+==============================================================================
+election duration (ms): see 5b; notification back-off (ms): see 5c
+negotiated session timeout ms: {10000: 1696, 20000: 160}
+expired-session timeout ms: {'10000': 1602, '20000': 160}
+snapshots: 65; zxid counter (low 32 bits) at snapshot max 5476
+client connections accepted: 2020; per active hour median 81.0
+
+figure written

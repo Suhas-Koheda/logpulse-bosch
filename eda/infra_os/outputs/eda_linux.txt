@@ -1,0 +1,122 @@
+/home/sinha/code/bosch/eda/infra_os/scripts/eda_linux.py:116: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  print(b.sort_values("n", ascending=False).head(8)[["rhost", "n", "start", "dur_min", "rate_per_min"]].round(1).to_string(index=False))
+
+==============================================================================
+1. FORMAT / QUIRKS
+==============================================================================
+example lines (reconstructed from parsed fields):
+   Jun  9 06:06:20 combo syslogd 1.4.1: restart.
+   Nov 18 09:42:53 combo kernel: Out of Memory: Killed process 10085 (httpd).
+   Dec  5 09:35:59 combo kernel: Out of Memory: Killed process 5051 (httpd).
+hosts: {'combo': 25567} -> single machine; there is no severity/level field
+embedded full dates used to infer the missing year: ['Jun 2005', 'Jul 2005', 'Aug 2005', 'Sep 2005', 'Oct 2005', 'Nov 2005', 'Dec 2005', 'Jan 2006', 'Feb 2006']
+lines whose timestamp is earlier than the previous line: 111
+lines without a [pid]: 14525; empty component: 18
+
+==============================================================================
+2. SCALE / TIME
+==============================================================================
+lines 25567; span 2005-06-09 06:06:17 .. 2006-02-28 04:48:54 = 263.9 days
+days 265; zero-line days 2; median/day 37.0, mean 96.5, max 1791 on 2005-11-21
+lines per month: {'2005-06': 1605, '2005-07': 1659, '2005-08': 1208, '2005-09': 1829, '2005-10': 1540, '2005-11': 9315, '2005-12': 4750, '2006-01': 2439, '2006-02': 1222}
+hour-of-day: {0: 937, 1: 820, 2: 891, 3: 1021, 4: 2402, 5: 1303, 6: 1376, 7: 1081, 8: 723, 9: 1359, 10: 1163, 11: 1342, 12: 2061, 13: 927, 14: 1514, 15: 937, 16: 754, 17: 873, 18: 604, 19: 632, 20: 856, 21: 629, 22: 556, 23: 806}
+day-of-week (0=Mon): {0: 5218, 1: 4612, 2: 3318, 3: 2795, 4: 2674, 5: 3093, 6: 3857}
+days with robust z > 5 (volume anomalies): {'2005-06-09': 338, '2005-06-10': 338, '2005-07-27': 335, '2005-09-19': 333, '2005-09-28': 434, '2005-10-25': 434, '2005-11-18': 258, '2005-11-19': 438, '2005-11-20': 856, '2005-11-21': 1791, '2005-11-22': 1080, '2005-11-23': 824, '2005-11-24': 278, '2005-11-25': 411, '2005-11-28': 538, '2005-11-29': 880, '2005-11-30': 555, '2005-12-03': 1006, '2005-12-04': 1239, '2005-12-05': 841, '2005-12-06': 867, '2006-01-26': 779}
+
+==============================================================================
+3. COMPONENTS (process names)
+==============================================================================
+{'kernel': 13670, 'sshd(pam_unix)': 4996, 'ftpd': 3453, 'su(pam_unix)': 944, 'udev': 484, 'named': 320, 'logrotate': 231, 'telnetd': 179, 'unix_chkpwd': 153, 'smartd': 92, 'xinetd': 90, 'ntpd': 80, 'cups': 78, 'gpm': 64, 'klogind': 50, 'syslogd': 42, 'apmd': 32, 'sendmail': 32, 'rpc.statd': 31, 'snmpd': 29, 'rc': 28, 'squid': 28, 'syslog': 24, 'login(pam_unix)': 23, 'privoxy': 20}
+
+==============================================================================
+4. TEMPLATES
+==============================================================================
+{'n_lines': 25567, 'n_templates': 738, 'top1_share': 0.34822231783157975, 'top10_share': 0.7816716861579379, 'templates_for_90pct': 99, 'templates_for_99pct': 483, 'singletons': 298, 'templates_lt10': 636}
+template
+Out of Memory: Killed process <NUM> (httpd).                                                          8903
+connection from <IP> (<HOST>) at <DATE>                                                               3357
+authentication failure; logname= uid=<NUM> euid=<NUM> tty=NODEVssh ruser= rhost=<HOST> user=<USER>    2876
+Out of Memory: Killed process <NUM> (python).                                                         1153
+check pass; user <USER>                                                                               1043
+authentication failure; logname= uid=<NUM> euid=<NUM> tty=NODEVssh ruser= rhost=<HOST>                1041
+session closed for user <USER>                                                                         561
+session opened for user <USER> by (uid=<NUM>)                                                          552
+creating device node '<PATH>'                                                                          268
+ALERT exited abnormally with [<NUM>]                                                                   231
+Out of Memory: Killed process <NUM> (sendmail).                                                        230
+removing device node '<PATH>'                                                                          216
+listening on IPv<NUM> interface eth<NUM>, <IP>#<NUM>                                                   184
+[<<NUM>>] do_page_fault+<HEX>/<HEX>                                                                    175
+ttloop: peer died: Invalid or incomplete multibyte or wide character                                   112
+without the OOM storm lines: {'n_lines': 15163, 'n_templates': 718, 'top1_share': 0.2213941832091275, 'top10_share': 0.6811976521796478, 'templates_for_90pct': 218, 'templates_for_99pct': 567, 'singletons': 287, 'templates_lt10': 623}
+
+==============================================================================
+5a. PERIODIC / NORMAL PATTERNS
+==============================================================================
+syslogd 'restart.' lines: 42; weekday {'Sunday': 33, 'Thursday': 2, 'Friday': 2, 'Wednesday': 2, 'Tuesday': 2, 'Monday': 1}; hour {4: 33, 9: 2, 12: 2, 6: 1, 11: 1, 14: 1, 5: 1, 10: 1}
+logrotate lines: 231 ({'ALERT exited abnormally with [1]': 231}); hour {4: 231}
+su sessions: 944; users {'cyrus': 462, 'news': 462, 'htt': 16, 'test': 4}; hour {4: 880, 5: 36, 6: 10}
+reboots (kernel 'Linux version' banner): 8 at ['2005-06-09 06:06', '2005-06-10 11:31', '2005-07-27 14:41', '2005-09-19 05:57', '2005-09-28 09:10', '2005-10-25 10:08', '2005-12-06 12:22', '2006-01-26 12:22']
+
+==============================================================================
+5b. INCIDENT: Out-of-Memory killer storm
+==============================================================================
+OOM kill lines: 10404 (40.7% of the file); victims {'httpd': 8903, 'python': 1153, 'sendmail': 230, 'mrtg': 50, 'mysqld': 25, 'updatedb': 12}
+first 2005-11-15 04:30:29, last 2005-12-09 04:58:54
+OOM kills per day: {'2005-11-15': 88, '2005-11-16': 86, '2005-11-17': 144, '2005-11-18': 173, '2005-11-19': 328, '2005-11-20': 848, '2005-11-21': 1750, '2005-11-22': 404, '2005-11-23': 371, '2005-11-24': 234, '2005-11-25': 223, '2005-11-26': 212, '2005-11-27': 77, '2005-11-28': 514, '2005-11-29': 727, '2005-11-30': 530, '2005-12-01': 69, '2005-12-02': 216, '2005-12-03': 960, '2005-12-04': 1162, '2005-12-05': 816, '2005-12-06': 397, '2005-12-07': 0, '2005-12-08': 56, '2005-12-09': 19}
+'page allocation failure' lines: 88, first 2005-11-21 12:41:10
+kernel 'Call Trace' dumps: 88, first 2005-11-21 12:41:10
+'VM: killing process' lines: 28
+   Nov 15 04:30:29 combo kernel: Out of Memory: Killed process 28473 (httpd).
+   Nov 15 04:35:29 combo kernel: Out of Memory: Killed process 28474 (httpd).
+   Nov 21 12:41:10 combo kernel: httpd: page allocation failure. order:0, mode:0xd2
+7 days before the first OOM: 328 lines, kernel lines 7, keyword-bad lines 111 -> top {'authentication failure; logname= uid=<NUM> euid=<NUM> tty=NODEVssh ruser= rhost=<HOST>': 61, 'authentication failure; logname= uid=<NUM> euid=<NUM> tty=NODEVssh ruser= rhost=<HOST> user=<USER>': 47, 'hda: DMA timeout retry': 1}
+OOM lines after the 2005-12-06 12:22 reboot: 75 (last 2005-12-09 04:58:54)
+
+==============================================================================
+5c. INCIDENT: SSH authentication-failure storms (brute force)
+==============================================================================
+sshd auth failures: 3917 from 345 remote hosts on 177 days; users {'root': 2244, '<unknown user>': 1041, 'test': 405, 'nobody': 96, 'fax': 29}
+'check pass; user unknown' lines: 1043
+bursts (same remote host, gaps <10 min): 418; bursts with >=20 failures: 26, covering 874 of 3917 failures
+                                       rhost  n               start  dur_min  rate_per_min
+                               219.150.28.34 85 2005-09-25 14:06:07     11.4           7.4
+                               220.82.197.48 80 2005-08-29 07:22:24      1.5          53.3
+                             150.183.249.110 80 2005-07-10 16:01:43      1.6          50.5
+                                   85.17.1.3 64 2005-10-15 15:49:47      1.4          45.2
+                                211.98.81.12 52 2005-11-17 14:27:43      1.5          34.3
+                       pc180-233.nttu.edu.tw 42 2005-11-19 11:52:22      1.5          27.7
+212-41-230-229.hebragasse.xdsl-line.inode.at 40 2006-01-16 04:52:26      6.2           6.4
+                                62.205.38.26 32 2005-09-04 15:00:09      1.5          21.6
+   Sep 25 14:06:07 combo sshd(pam_unix)[23166]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=219.150.28.34  user=root
+   Sep 25 14:06:07 combo sshd(pam_unix)[23172]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=219.150.28.34  user=root
+   Sep 25 14:06:07 combo sshd(pam_unix)[23173]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=219.150.28.34  user=root
+sshd 'session opened' (successful logins): 82
+weekly sshd failures: median 79.0, max 280
+
+==============================================================================
+5d. ftpd connection floods
+==============================================================================
+ftp connections: 3357 from 134 IPs; top {'211.107.232.1': 241, '84.57.172.16': 189, '211.72.151.162': 93, '202.82.200.188': 56, '218.146.61.230': 51}
+max connections from one IP in one minute: {('84.57.172.16', Timestamp('2005-11-05 06:44:00')): 46, ('84.57.172.16', Timestamp('2005-11-05 06:43:00')): 41, ('216.206.24.5', Timestamp('2005-10-12 21:52:00')): 39, ('84.57.172.16', Timestamp('2005-11-05 06:42:00')): 34, ('84.57.172.16', Timestamp('2005-11-05 06:41:00')): 31}
+   Nov  5 06:40:45 combo ftpd[11256]: connection from 84.57.172.16 (dslb-084-057-172-016.pools.arcor-ip.net) at Sat Nov  5 06:40:45 2005 
+   Nov  5 06:40:45 combo ftpd[11252]: connection from 84.57.172.16 (dslb-084-057-172-016.pools.arcor-ip.net) at Sat Nov  5 06:40:45 2005 
+remote hosts seen in BOTH ssh failures and ftp connections: 1
+
+==============================================================================
+6. PRECURSORS / NORMAL vs ABNORMAL
+==============================================================================
+hourly lines: median 0.0, p99 69, max 714 at 2006-01-26 12:00:00
+Sunday 04:00 hour (weekly rotation) median lines 8.0 vs all-hours median 0.0
+OOM daily counts show a 6-day ramp before the 2005-11-21 peak: [88, 86, 144, 173, 328, 848, 1750]
+
+==============================================================================
+8. METRIC-LIKE SIGNALS
+==============================================================================
+boot-time memory lines: 10428; e.g. ['0MB HIGHMEM available.', '126MB LOWMEM available.', 'Memory: 125312k/129720k available (1540k kernel code, 3860k reserved, 599k data, 144k init, 0k highmem)']
+CPU speed banner: ['Calibrating delay loop... 1441.79 BogoMIPS', 'Calibrating delay loop... 1445.88 BogoMIPS']
+smartd (disk health) templates: {'smartd version <NUM> Copyright (C) <NUM>-<NUM> Bruce Allen': 8, 'Home page is <URL>': 8, 'Opened configuration file <PATH>': 8, 'Configuration file <PATH> parsed.': 8}
+'timed out after N seconds' lines: 36; values {'900': 36}
+order of page allocation failures: {'0': 88}
+
+figure written

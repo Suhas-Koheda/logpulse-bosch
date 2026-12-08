@@ -1,0 +1,4 @@
+part,blocks,anom,rate,t5,t31,t3,t0,t4,t1,t21,t7,t_other,episodes(t0),episodes(span overlaps),anom_reveal_after_boundary,anom_trace_ends_after_boundary,normal_trace_ends_after_boundary,E3_lines,E4_lines
+1,108047,5350,0.0495,607,1301,1243,165,1226,180,544,60,24,3,3,2257.0,2656.0,99344.0,255191,197808
+2,150364,4370,0.0291,1135,575,533,1475,5,295,166,121,65,2,2,250.0,1370.0,41844.0,119032,131975
+3,316650,7118,0.0225,2425,1349,1174,1169,9,478,14,295,205,2,2,,,,54503,26424

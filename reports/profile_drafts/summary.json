@@ -1,0 +1,62 @@
+{
+ "rows": [
+  {
+   "format": "Zookeeper (Java log4j)",
+   "dataset": "zookeeper_draft",
+   "parse_rate": 1.0,
+   "ts_rate": 1.0,
+   "ts_plausible_rate": 1.0,
+   "ordering": 1.0,
+   "key_coverage": 0.0266,
+   "templates": 74,
+   "unique_keys": 79,
+   "revisions": 0,
+   "grouping": "session:sessionid: (0x[0-9a-fA-F]+)",
+   "label_source": "TODO",
+   "needs_default_year": false,
+   "onboardable": false,
+   "seconds": 87
+  },
+  {
+   "format": "OpenSSH (syslog, no year)",
+   "dataset": "openssh_draft",
+   "parse_rate": 1.0,
+   "ts_rate": 1.0,
+   "ts_plausible_rate": 1.0,
+   "ordering": 1.0,
+   "key_coverage": 1.0,
+   "templates": 36,
+   "unique_keys": 44,
+   "revisions": 1,
+   "grouping": "session:pid",
+   "label_source": "TODO",
+   "needs_default_year": true,
+   "onboardable": false,
+   "seconds": 230
+  },
+  {
+   "format": "HDFS (control: hand-written profile exists)",
+   "dataset": "hdfs_control_draft",
+   "parse_rate": 1.0,
+   "ts_rate": 1.0,
+   "ts_plausible_rate": 1.0,
+   "ordering": 1.0,
+   "key_coverage": 1.0,
+   "templates": 17,
+   "unique_keys": 17,
+   "revisions": 0,
+   "grouping": "session:(?:blk_[\\w-]+)",
+   "label_source": "TODO",
+   "needs_default_year": false,
+   "onboardable": false,
+   "seconds": 25
+  }
+ ],
+ "llm_usage_this_run": {
+  "calls": 49,
+  "cache_hits": 20,
+  "prompt_tokens": 41090,
+  "completion_tokens": 12137,
+  "errors": 1
+ }
+}

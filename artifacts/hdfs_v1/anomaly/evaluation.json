@@ -1,0 +1,896 @@
+{
+  "source": "hdfs_v1",
+  "split": {
+    "train_end": "2008-11-10 10:00:00",
+    "valid_end": "2008-11-11 01:00:00",
+    "train_end_epoch": 1226311200,
+    "valid_end_epoch": 1226365200
+  },
+  "split_sizes": {
+    "train": {
+      "blocks": 108047,
+      "anomalous": 5350
+    },
+    "validation": {
+      "blocks": 178016,
+      "anomalous": 4759
+    },
+    "test": {
+      "blocks": 288998,
+      "anomalous": 6729
+    }
+  },
+  "detectors": [
+    {
+      "id": "lifecycle",
+      "name": "Lifecycle rules (R1 or R2 or R3)",
+      "per_split": {
+        "validation": {
+          "precision": 0.9667,
+          "recall": 0.6884,
+          "f1": 0.8041,
+          "tp": 3276,
+          "fp": 113,
+          "fn": 1483,
+          "flagged": 3389
+        },
+        "test": {
+          "precision": 0.983,
+          "recall": 0.8157,
+          "f1": 0.8916,
+          "tp": 5489,
+          "fp": 95,
+          "fn": 1240,
+          "flagged": 5584
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.1181
+          },
+          "5": {
+            "n": 1289,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 663,
+            "recall": 1.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 1.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 125,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 22,
+            "recall": 1.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 1261,
+            "recall": 1.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.2005
+          },
+          "3": {
+            "n": 1109,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 95,
+            "recall": 1.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 0.2258
+          },
+          "9": {
+            "n": 26,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "r1",
+      "name": "R1 alone: fewer E26 than E5",
+      "per_split": {
+        "validation": {
+          "precision": 1.0,
+          "recall": 0.2685,
+          "f1": 0.4234,
+          "tp": 1278,
+          "fp": 0,
+          "fn": 3481,
+          "flagged": 1278
+        },
+        "test": {
+          "precision": 0.9996,
+          "recall": 0.3602,
+          "f1": 0.5296,
+          "tp": 2424,
+          "fp": 1,
+          "fn": 4305,
+          "flagged": 2425
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.0
+          },
+          "5": {
+            "n": 1289,
+            "recall": 0.0
+          },
+          "31": {
+            "n": 663,
+            "recall": 1.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 0.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 0.0
+          },
+          "7": {
+            "n": 125,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 22,
+            "recall": 0.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 0.0
+          },
+          "31": {
+            "n": 1261,
+            "recall": 1.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.0
+          },
+          "3": {
+            "n": 1109,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 0.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 95,
+            "recall": 0.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 0.0
+          },
+          "9": {
+            "n": 26,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "name": "R2 alone: incomplete pipeline at +600s",
+      "per_split": {
+        "validation": {
+          "precision": 0.9313,
+          "recall": 0.3047,
+          "f1": 0.4592,
+          "tp": 1450,
+          "fp": 107,
+          "fn": 3309,
+          "flagged": 1557
+        },
+        "test": {
+          "precision": 0.9648,
+          "recall": 0.3834,
+          "f1": 0.5488,
+          "tp": 2580,
+          "fp": 94,
+          "fn": 4149,
+          "flagged": 2674
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.1148
+          },
+          "5": {
+            "n": 1289,
+            "recall": 0.0008
+          },
+          "31": {
+            "n": 663,
+            "recall": 1.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 0.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 0.0
+          },
+          "7": {
+            "n": 125,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 22,
+            "recall": 0.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 0.0026
+          },
+          "31": {
+            "n": 1261,
+            "recall": 1.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.131
+          },
+          "3": {
+            "n": 1109,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 0.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 95,
+            "recall": 0.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 0.0323
+          },
+          "9": {
+            "n": 26,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "name": "R3 alone: symptom template (E7/E20/E27/E28)",
+      "per_split": {
+        "validation": {
+          "precision": 0.9976,
+          "recall": 0.5257,
+          "f1": 0.6886,
+          "tp": 2502,
+          "fp": 6,
+          "fn": 2257,
+          "flagged": 2508
+        },
+        "test": {
+          "precision": 1.0,
+          "recall": 0.6285,
+          "f1": 0.7719,
+          "tp": 4229,
+          "fp": 0,
+          "fn": 2500,
+          "flagged": 4229
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.0033
+          },
+          "5": {
+            "n": 1289,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 663,
+            "recall": 1.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 0.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 1.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 125,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 22,
+            "recall": 1.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 1261,
+            "recall": 1.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.073
+          },
+          "3": {
+            "n": 1109,
+            "recall": 0.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 95,
+            "recall": 1.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 0.2258
+          },
+          "9": {
+            "n": 26,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "novelty",
+      "name": "Lifecycle-vector novelty (unseen in normal train)",
+      "per_split": {
+        "validation": {
+          "precision": 0.974,
+          "recall": 0.6142,
+          "f1": 0.7534,
+          "tp": 2923,
+          "fp": 78,
+          "fn": 1836,
+          "flagged": 3001
+        },
+        "test": {
+          "precision": 0.7297,
+          "recall": 0.6586,
+          "f1": 0.6923,
+          "tp": 4432,
+          "fp": 1642,
+          "fn": 2297,
+          "flagged": 6074
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.7034
+          },
+          "5": {
+            "n": 1289,
+            "recall": 0.0504
+          },
+          "31": {
+            "n": 663,
+            "recall": 1.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 1.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 0.0241
+          },
+          "7": {
+            "n": 125,
+            "recall": 1.0
+          },
+          "12": {
+            "n": 22,
+            "recall": 1.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 0.1717
+          },
+          "31": {
+            "n": 1261,
+            "recall": 1.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.6368
+          },
+          "3": {
+            "n": 1109,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 1.0
+          },
+          "12": {
+            "n": 95,
+            "recall": 1.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 1.0
+          },
+          "9": {
+            "n": 26,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "agent",
+      "name": "Agent verdict: lifecycle OR novelty",
+      "per_split": {
+        "validation": {
+          "precision": 0.9618,
+          "recall": 0.9214,
+          "f1": 0.9412,
+          "tp": 4385,
+          "fp": 174,
+          "fn": 374,
+          "flagged": 4559
+        },
+        "test": {
+          "precision": 0.7903,
+          "recall": 0.9443,
+          "f1": 0.8605,
+          "tp": 6354,
+          "fp": 1686,
+          "fn": 375,
+          "flagged": 8040
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.7532
+          },
+          "5": {
+            "n": 1289,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 663,
+            "recall": 1.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 1.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 125,
+            "recall": 1.0
+          },
+          "12": {
+            "n": 22,
+            "recall": 1.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 1261,
+            "recall": 1.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.6719
+          },
+          "3": {
+            "n": 1109,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 1.0
+          },
+          "12": {
+            "n": 95,
+            "recall": 1.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 1.0
+          },
+          "9": {
+            "n": 26,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "random_forest",
+      "name": "RandomForest on 29 counts (supervised upper bound)",
+      "per_split": {
+        "validation": {
+          "precision": 0.9788,
+          "recall": 0.9983,
+          "f1": 0.9885,
+          "tp": 4751,
+          "fp": 103,
+          "fn": 8,
+          "flagged": 4854
+        },
+        "test": {
+          "precision": 0.8013,
+          "recall": 0.9842,
+          "f1": 0.8834,
+          "tp": 6623,
+          "fp": 1642,
+          "fn": 106,
+          "flagged": 8265
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.9993
+          },
+          "5": {
+            "n": 1289,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 663,
+            "recall": 1.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 1.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 125,
+            "recall": 1.0
+          },
+          "12": {
+            "n": 22,
+            "recall": 1.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 1261,
+            "recall": 1.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.9991
+          },
+          "3": {
+            "n": 1109,
+            "recall": 1.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 0.701
+          },
+          "12": {
+            "n": 95,
+            "recall": 1.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 0.7742
+          },
+          "9": {
+            "n": 26,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": "warn_reference",
+      "name": "Reference only, not a detector: any WARN line",
+      "per_split": {
+        "validation": {
+          "precision": 0.0451,
+          "recall": 0.6258,
+          "f1": 0.0841,
+          "tp": 2978,
+          "fp": 63102,
+          "fn": 1781,
+          "flagged": 66080
+        },
+        "test": {
+          "precision": 0.9993,
+          "recall": 0.4371,
+          "f1": 0.6081,
+          "tp": 2941,
+          "fp": 2,
+          "fn": 3788,
+          "flagged": 2943
+        }
+      },
+      "recall_by_type": {
+        "validation": {
+          "0": {
+            "n": 1507,
+            "recall": 0.7492
+          },
+          "5": {
+            "n": 1289,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 663,
+            "recall": 0.0
+          },
+          "3": {
+            "n": 598,
+            "recall": 0.0
+          },
+          "1": {
+            "n": 335,
+            "recall": 1.0
+          },
+          "21": {
+            "n": 166,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 125,
+            "recall": 0.024
+          },
+          "12": {
+            "n": 22,
+            "recall": 1.0
+          }
+        },
+        "test": {
+          "5": {
+            "n": 2271,
+            "recall": 1.0
+          },
+          "31": {
+            "n": 1261,
+            "recall": 0.0
+          },
+          "0": {
+            "n": 1137,
+            "recall": 0.073
+          },
+          "3": {
+            "n": 1109,
+            "recall": 0.0
+          },
+          "1": {
+            "n": 438,
+            "recall": 1.0
+          },
+          "7": {
+            "n": 291,
+            "recall": 0.0
+          },
+          "12": {
+            "n": 95,
+            "recall": 1.0
+          },
+          "8": {
+            "n": 31,
+            "recall": 1.0
+          },
+          "9": {
+            "n": 26,
+            "recall": 0.1538
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "The dataset's labels were produced by hand-written rules over these same HDFS events, so high scores are partly circular.",
+    "Detection here uses each block's full trace (offline). Early prediction from partial traces is Day 2.",
+    "Log level is never used as a symptom; the WARN row is shown only to demonstrate why.",
+    "Anomaly Type codes are used only to report recall per type; their meanings are inferred, not documented."
+  ],
+  "spike_triage": {
+    "threshold_lines_per_min": 5435.9,
+    "high_volume_minutes": 973,
+    "verdict_counts": {
+      "write-phase volume (workload, not a symptom)": 921,
+      "normal deletion storm": 52
+    },
+    "top10": [
+      {
+        "time": "2008-11-11 04:43:00",
+        "n_lines": 210778,
+        "delete_share": 0.994,
+        "n_blocks_allocated": 172,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-10 21:01:00",
+        "n_lines": 193604,
+        "delete_share": 1.0,
+        "n_blocks_allocated": 0,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-10 10:31:00",
+        "n_lines": 185420,
+        "delete_share": 0.998,
+        "n_blocks_allocated": 29,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-10 10:30:00",
+        "n_lines": 128416,
+        "delete_share": 1.0,
+        "n_blocks_allocated": 0,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-11 07:56:00",
+        "n_lines": 113175,
+        "delete_share": 0.981,
+        "n_blocks_allocated": 404,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-11 08:59:00",
+        "n_lines": 111285,
+        "delete_share": 0.98,
+        "n_blocks_allocated": 410,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-11 11:04:00",
+        "n_lines": 110351,
+        "delete_share": 0.999,
+        "n_blocks_allocated": 3,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-10 22:06:00",
+        "n_lines": 109471,
+        "delete_share": 0.999,
+        "n_blocks_allocated": 7,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-11 06:52:00",
+        "n_lines": 109028,
+        "delete_share": 0.98,
+        "n_blocks_allocated": 412,
+        "verdict": "normal deletion storm"
+      },
+      {
+        "time": "2008-11-11 02:30:00",
+        "n_lines": 104684,
+        "delete_share": 0.995,
+        "n_blocks_allocated": 21,
+        "verdict": "normal deletion storm"
+      }
+    ],
+    "rule": "n_lines > 5435.9 and delete_share >= 0.5 => normal deletion storm (never an anomaly by itself)"
+  }
+}

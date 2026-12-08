@@ -1,0 +1,38 @@
+dataset hdfs_v1  bundle 7220149da8ec2ee9  (/home/sinha/code/bosch/bundles/hdfs_v1/7220149da8ec2ee9)
+selected 5944 block  | trained anything: no
+  model       h5: High     73  Medium      0  Low    5,871
+  model      h60: High     67  Medium      2  Low    5,875
+  model     h600: High     84  Medium      0  Low    5,860
+  model     full: High    227  Medium      0  Low    5,717
+drift: 113,647 events, unseen-template share 0.000, JS divergence 0.259  -> ok
+
+blk_-7239650535489703113  start 2008-11-11 05:00:01  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The block started with two receive records and an allocation request, then an unexpected IOException appeared at 4 seconds, and the usual third receive record was missing. This deviation from the normal pattern signals a read error during block write.
+    cites: hdfs_v1:HDFS.log:7566913, hdfs_v1:HDFS.log:7567643
+blk_1109512175175699137  start 2008-11-11 05:00:09  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The block entity only recorded a single receive event (T0001) and a block allocation request (T0007) within 0 seconds, whereas the normal pattern expects three receive events. This missing activity deviates from the expected sequence almost immediately, indicating a problem.
+    cites: hdfs_v1:HDFS.log:7568223, hdfs_v1:HDFS.log:7568376
+blk_5746391198503812790  start 2008-11-11 05:00:10  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The block started with two receive records and an allocation request, then an unexpected IOException appeared at 5 seconds, and the usual third receive record was missing. The extra error event and missing routine record indicate a problem with reading the block data.
+    cites: hdfs_v1:HDFS.log:7568428, hdfs_v1:HDFS.log:7569123
+blk_-944038089386421678  start 2008-11-11 05:00:25  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The entity recorded only one block-receiving event (T0001) and one allocation request (T0007) within 0 seconds, whereas the normal pattern expects three T0001 events. This missing activity occurs immediately at start, indicating an incomplete transfer sequence, which the model flags as high‑risk.
+    cites: hdfs_v1:HDFS.log:7570660, hdfs_v1:HDFS.log:7570774
+blk_8324163952677825395  start 2008-11-11 05:00:38  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The entity only recorded a single block receipt (T0001) and a block allocation request (T0007) within 0 seconds, missing the two additional block receipt events expected in a normal sequence. This deviation occurred immediately at the start, indicating an incomplete data transfer pattern, which is a sign of a problem.
+    cites: hdfs_v1:HDFS.log:7572560, hdfs_v1:HDFS.log:7572643
+blk_1666332920375683429  start 2008-11-11 05:00:41  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The block started with two receive events and an allocation request, then an unexpected IOException appeared at 4 seconds, which is not present in the normal pattern. The missing third receive event and the extra error indicate a problem reading data.
+    cites: hdfs_v1:HDFS.log:7572937, hdfs_v1:HDFS.log:7572984, hdfs_v1:HDFS.log:7573685
+blk_5043804364218284150  start 2008-11-11 05:00:52  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The block started with two receive events and an allocation request, then an unexpected IOException appeared at 4 seconds, and the usual third receive event was missing. This deviation from the normal pattern indicates a read error during block write, which is a clear problem.
+    cites: hdfs_v1:HDFS.log:7574481, hdfs_v1:HDFS.log:7575076
+blk_-3538217661859448983  start 2008-11-11 05:00:53  [test]  h5=1.00/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The block started with two receive records (T0001) and an allocation request (T0007), then an unexpected IOException (T0011) appeared after 4 seconds, deviating from the normal pattern that would include a third receive record and later cleanup steps. The missing third T0001 and the extra T0011 indicate a problem with reading the block data.
+    cites: hdfs_v1:HDFS.log:7574640, hdfs_v1:HDFS.log:7575223
+blk_-1394293979146731719  start 2008-11-11 05:00:56  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The entity recorded only one block-receiving event (T0001) instead of the three expected in a normal sequence, and the sequence stopped after 0 seconds with no further actions. This missing routine activity suggests an abnormal early termination of the block handling process.
+    cites: hdfs_v1:HDFS.log:7575086, hdfs_v1:HDFS.log:7575150
+blk_3849538507724163385  start 2008-11-11 05:01:15  [test]  h5=0.54/High  h60=1.00/High  h600=1.00/High  full=0.99/High
+    LLM explanation (verdict anomalous; model risk High unchanged): The entity only recorded one block-receiving event (T0001) instead of the three normally seen, and then a block allocation request (T0007). The missing T0001 steps indicate an incomplete transfer sequence, which deviates from the expected pattern early (within 0 seconds). This early deviation suggests a problem with the block handling process.
+    cites: hdfs_v1:HDFS.log:7577733, hdfs_v1:HDFS.log:7577833

@@ -1,0 +1,61 @@
+{
+  "dataset": "new_source",
+  "status": "draft - needs human approval",
+  "description": "LLM-drafted profile for HealthApp.log",
+  "default_raw_path": "/home/sinha/code/bosch/data/raw/HealthApp/HealthApp.log",
+  "line_format": {
+    "regex": "^(?P<date>\\d{8})-(?P<hour>\\d{1,2}):(?P<minute>\\d{1,2}):(?P<second>\\d{1,2}):\\d{3}\\|(?P<component>[^|]+)\\|(?P<pid>\\d+)\\|(?P<body>.*)$",
+    "timestamp": {
+      "fields": [
+        "date",
+        "hour",
+        "minute",
+        "second"
+      ],
+      "format": "%Y%m%d %H %M %S",
+      "default_year": null
+    },
+    "severity_field": "severity",
+    "component_field": "component",
+    "body_field": "body"
+  },
+  "grouping": {
+    "mode": "window",
+    "entity_type": "component",
+    "key": {
+      "source": "field",
+      "field": "component"
+    },
+    "window_s": 3600
+  },
+  "masks": [],
+  "label_source": {
+    "type": "TODO",
+    "note": "No label file or line field indicating normal/abnormal is provided."
+  },
+  "split": {
+    "train_end": "2017-12-29 08:35:56",
+    "valid_end": "2017-12-30 18:17:14"
+  },
+  "horizons_s": [
+    3600,
+    21600
+  ],
+  "lead_margin_s": 300,
+  "draft_meta": {
+    "model": "openai/gpt-oss-120b",
+    "llm_calls": 2,
+    "revisions": 1,
+    "grouping_rationale": "No explicit session identifier exists; grouping by component (logger) within a 1\u2011hour sliding window captures related activity.",
+    "llm_notes": "Adjusted time groups to accept 1\u2011 or 2\u2011digit hour/minute/second, fixing lines like 20171223-22:18:0:171. Milliseconds are ignored. All other lines follow the same pipe\u2011separated structure. If future logs contain severity or other fields, extend the regex accordingly.",
+    "needs_ingest_default_year": false,
+    "onboardable_with_current_ingest": false,
+    "review_checklist": [
+      "check the regex on rejected lines",
+      "confirm grouping key and window",
+      "confirm or supply the label source",
+      "set split cut-offs and horizons",
+      "remove the status field once approved"
+    ]
+  }
+}

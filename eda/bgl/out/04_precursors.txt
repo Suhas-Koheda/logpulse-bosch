@@ -1,0 +1,296 @@
+precursor-family line counts (non-alert lines only):
+fam
+core_dumps(app crash)              1769235
+alignment_exceptions(app)           585666
+other_nonalert_FATAL(reg dumps)     341270
+CE_sym(DDR correctable symbol)      201206
+ciod_job_load_errors                172847
+cache_parity_corrected              119930
+DISCOVERY(any level)                 97172
+MMCS_idoproxy_errors                 88529
+DDR_errors_corrected                 83275
+torus/tree_link_corrected            38641
+L3_EDRAM_corrected                    6492
+HARDWARE(service actions)             5148
+DDR_threshold/bit-steering            2440
+MONITOR(env. monitor)                 1666
+SRAM_corrected_threshold                96
+
+=== A) EARLY WARNING on 5-min grid (anchors = quiet bins, no alert in last 1h) ===
+anchors 53,878 ; base rate P(alert in next 1h) = 10.587%
+window                          family  anchors_flagged flag_rate P(alert|flag) P(alert|no flag) lift recall
+    1h           MONITOR(env. monitor)               43      0.1%         46.5%            10.6% 4.39   0.4%
+    1h            MMCS_idoproxy_errors               99      0.2%         35.4%            10.5% 3.34   0.6%
+    1h            DISCOVERY(any level)             1609      3.0%         20.5%            10.3% 1.94   5.8%
+    1h       HARDWARE(service actions)             1660      3.1%         20.5%            10.3% 1.94   6.0%
+    1h           nonalert_WARN/ERR/SEV             1922      3.6%         20.2%            10.2% 1.91   6.8%
+    1h            ciod_job_load_errors             2065      3.8%         15.1%            10.4% 1.43   5.5%
+    1h  CE_sym(DDR correctable symbol)            17581     32.6%         13.1%             9.3% 1.24  40.5%
+    1h other_nonalert_FATAL(reg dumps)             2002      3.7%         12.0%            10.5% 1.14   4.2%
+    1h            DDR_errors_corrected            20870     38.7%         12.1%             9.7% 1.14  44.1%
+    1h       torus/tree_link_corrected            16526     30.7%         12.1%             9.9% 1.14  35.1%
+    1h               ANY_nonalert_line            35445     65.8%         11.6%             8.6% 1.10  72.1%
+    1h              L3_EDRAM_corrected            13816     25.6%         10.8%            10.5% 1.02  26.1%
+    1h           core_dumps(app crash)             4972      9.2%         10.4%            10.6% 0.98   9.1%
+    1h      DDR_threshold/bit-steering            11716     21.7%         10.2%            10.7% 0.96  20.9%
+    1h        SRAM_corrected_threshold              510      0.9%          9.8%            10.6% 0.93   0.9%
+    1h          cache_parity_corrected             8352     15.5%          9.3%            10.8% 0.88  13.6%
+    1h       alignment_exceptions(app)              807      1.5%          5.9%            10.7% 0.56   0.8%
+    6h            MMCS_idoproxy_errors              995      1.8%         20.1%            10.4% 1.90   3.5%
+    6h           MONITOR(env. monitor)              251      0.5%         17.1%            10.6% 1.62   0.8%
+    6h            DISCOVERY(any level)             6724     12.5%         16.1%             9.8% 1.52  19.0%
+    6h       HARDWARE(service actions)             7225     13.4%         15.9%             9.8% 1.50  20.2%
+    6h           nonalert_WARN/ERR/SEV             7363     13.7%         15.8%             9.8% 1.49  20.3%
+    6h        SRAM_corrected_threshold             2026      3.8%         13.6%            10.5% 1.28   4.8%
+    6h            ciod_job_load_errors             9758     18.1%         12.7%            10.1% 1.20  21.8%
+    6h other_nonalert_FATAL(reg dumps)            21216     39.4%         12.4%             9.4% 1.17  46.0%
+    6h  CE_sym(DDR correctable symbol)            38350     71.2%         11.8%             7.7% 1.11  79.1%
+    6h       torus/tree_link_corrected            41051     76.2%         11.0%             9.4% 1.03  78.8%
+    6h            DDR_errors_corrected            45250     84.0%         10.8%             9.5% 1.02  85.6%
+    6h               ANY_nonalert_line            51307     95.2%         10.8%             7.3% 1.02  96.7%
+    6h              L3_EDRAM_corrected            39306     73.0%         10.5%            10.8% 0.99  72.4%
+    6h           core_dumps(app crash)            15826     29.4%         10.2%            10.7% 0.97  28.4%
+    6h      DDR_threshold/bit-steering            31274     58.0%         10.3%            11.0% 0.97  56.4%
+    6h          cache_parity_corrected            22270     41.3%         10.1%            10.9% 0.95  39.4%
+    6h       alignment_exceptions(app)             2786      5.2%          9.0%            10.7% 0.85   4.4%
+
+=== B) EPISODE-CENTRED: 614 episodes, 250 'fresh' (no alert in previous 6h) ===
+reference bins (no alert within +-6h): 18,847 available, 5000 sampled
+window                          family fresh_eps_with_F ref_with_F  lift
+    1h               ANY_nonalert_line            68.4%      61.0%  1.12
+    1h  CE_sym(DDR correctable symbol)            36.0%      25.3%  1.42
+    1h            DDR_errors_corrected            40.4%      34.8%  1.16
+    1h      DDR_threshold/bit-steering            22.8%      19.8%  1.15
+    1h            DISCOVERY(any level)             2.4%       1.3%  1.88
+    1h       HARDWARE(service actions)             2.4%       1.4%  1.71
+    1h              L3_EDRAM_corrected            27.2%      23.7%  1.15
+    1h            MMCS_idoproxy_errors             0.8%       0.0%   inf
+    1h           MONITOR(env. monitor)             0.4%       0.0%   inf
+    1h        SRAM_corrected_threshold             1.2%       1.3%  0.94
+    1h       alignment_exceptions(app)             0.8%       1.7%  0.47
+    1h          cache_parity_corrected            14.8%      14.9%  0.99
+    1h            ciod_job_load_errors             4.8%       3.3%  1.45
+    1h           core_dumps(app crash)             8.4%       8.3%  1.01
+    1h           nonalert_WARN/ERR/SEV             3.6%       1.5%  2.34
+    1h other_nonalert_FATAL(reg dumps)             2.8%       3.9%  0.73
+    1h       torus/tree_link_corrected            32.0%      25.9%  1.24
+    6h               ANY_nonalert_line            94.8%      91.7%  1.03
+    6h  CE_sym(DDR correctable symbol)            69.6%      57.0%  1.22
+    6h            DDR_errors_corrected            79.2%      75.1%  1.05
+    6h      DDR_threshold/bit-steering            58.8%      54.8%  1.07
+    6h            DISCOVERY(any level)             8.0%       5.8%  1.38
+    6h       HARDWARE(service actions)             8.4%       6.1%  1.39
+    6h              L3_EDRAM_corrected            66.8%      66.8%  1.00
+    6h            MMCS_idoproxy_errors             1.2%       0.0%   inf
+    6h           MONITOR(env. monitor)             0.8%       0.0% 40.00
+    6h        SRAM_corrected_threshold             4.8%       3.5%  1.39
+    6h       alignment_exceptions(app)             3.6%       6.4%  0.56
+    6h          cache_parity_corrected            44.4%      40.6%  1.09
+    6h            ciod_job_load_errors            15.2%      12.4%  1.22
+    6h           core_dumps(app crash)            31.2%      30.7%  1.01
+    6h           nonalert_WARN/ERR/SEV             8.4%       6.2%  1.35
+    6h other_nonalert_FATAL(reg dumps)            15.2%      16.3%  0.93
+    6h       torus/tree_link_corrected            71.6%      67.0%  1.07
+median non-alert lines in [-6h,-5m) before fresh episodes: 366 ; at reference times: 233
+share with ZERO log lines in [-6h,-5m): fresh episodes 5.2% ; reference 8.3%
+
+=== C) NODE-LOCAL: 555 single-node incidents (per-category, 30-min grouping) ===
+by category: {'KERNMC': 259, 'KERNRTSP': 202, 'KERNSOCK': 22, 'KERNCON': 16, 'KERNPAN': 9, 'KERNDTLB': 8, 'KERNNOETH': 8, 'KERNPROG': 4, 'KERNSTOR': 3, 'APPTORUS': 2, 'KERNMICRO': 2, 'KERNTERM': 2, 'APPRES': 2, 'KERNFLOAT': 2, 'KERNRTSA': 2, 'MMCS': 2, 'KERNSERV': 2, 'APPSEV': 2, 'APPREAD': 1, 'KERNMNTF': 1, 'KERNEXT': 1, 'KERNBIT': 1, 'KERNTLBE': 1, 'KERNREC': 1}
+fresh single-node incidents (no alert on that node in prior 6h): 340 ; prior 24h: 321
+ALL 555 single-node incidents (incl. repeats): with >=1 precursor-family line on same node in prior 24h: 272 ; median lead 1.9 min ; share with lead < 1 min: 39%
+340 fresh single-node incidents; window [-6h, -1min) before start; baseline = same nodes at 4000 random alert-free times
+   scope                          family incidents_with_F baseline_with_F lift
+    node            ANY precursor family             6.2%            3.1%  2.0
+    node     ANY family except reg-dumps             6.2%            3.1%  2.0
+    node  CE_sym(DDR correctable symbol)             0.9%            0.1%  5.9
+    node            DDR_errors_corrected             0.9%            0.1%  5.9
+    node      DDR_threshold/bit-steering             0.9%            0.0% 35.3
+    node       alignment_exceptions(app)             0.6%            0.4%  1.5
+    node            ciod_job_load_errors             1.5%            1.1%  1.4
+    node           core_dumps(app crash)             2.1%            1.6%  1.3
+    node       torus/tree_link_corrected             0.9%            0.0%  nan
+nodecard            ANY precursor family            12.6%            9.2%  1.4
+nodecard     ANY family except reg-dumps            12.6%            9.2%  1.4
+nodecard  CE_sym(DDR correctable symbol)             3.2%            1.7%  1.9
+nodecard            DDR_errors_corrected             3.2%            2.0%  1.6
+nodecard      DDR_threshold/bit-steering             1.2%            0.2%  5.9
+nodecard            DISCOVERY(any level)             2.6%            0.6%  4.6
+nodecard       HARDWARE(service actions)             1.2%            0.1%  9.4
+nodecard              L3_EDRAM_corrected             0.0%            0.2%  0.0
+nodecard           MONITOR(env. monitor)             0.0%            0.0%  0.0
+nodecard       alignment_exceptions(app)             0.6%            0.5%  1.1
+nodecard            ciod_job_load_errors             2.1%            2.9%  0.7
+nodecard           core_dumps(app crash)             4.1%            3.0%  1.4
+nodecard other_nonalert_FATAL(reg dumps)             0.3%            0.1%  3.9
+nodecard       torus/tree_link_corrected             1.5%            0.5%  2.7
+midplane            ANY precursor family            42.4%           34.7%  1.2
+midplane     ANY family except reg-dumps            42.1%           34.5%  1.2
+midplane  CE_sym(DDR correctable symbol)            20.6%           16.9%  1.2
+midplane            DDR_errors_corrected            21.2%           20.0%  1.1
+midplane      DDR_threshold/bit-steering             3.2%            2.1%  1.5
+midplane            DISCOVERY(any level)             3.5%            0.7%  5.2
+midplane       HARDWARE(service actions)             2.1%            0.4%  4.6
+midplane              L3_EDRAM_corrected             3.5%            1.8%  2.0
+midplane           MONITOR(env. monitor)             0.6%            0.1%  3.9
+midplane        SRAM_corrected_threshold             0.3%            0.0%  nan
+midplane       alignment_exceptions(app)             0.9%            0.6%  1.4
+midplane          cache_parity_corrected             0.0%            0.9%  0.0
+midplane            ciod_job_load_errors             8.5%            8.1%  1.1
+midplane           core_dumps(app crash)             7.6%            6.6%  1.2
+midplane other_nonalert_FATAL(reg dumps)             1.2%            0.7%  1.7
+midplane       torus/tree_link_corrected            10.0%            5.6%  1.8
+
+per-category share of FRESH single-node incidents with ANY precursor on same node / nodecard / midplane in [-6h,-1min):
+ category   n  node  nodecard  midplane
+   KERNMC 245    3%       11%       42%
+ KERNRTSP  22   18%       18%       45%
+ KERNSOCK  13   15%       15%       38%
+  KERNCON  12    0%        0%       42%
+ KERNDTLB   8   12%       12%       38%
+KERNNOETH   7   29%       43%       57%
+  KERNPAN   7    0%       14%       71%
+ KERNSTOR   3    0%        0%       33%
+ KERNPROG   3    0%        0%       33%
+ KERNTERM   2    0%        0%        0%
+KERNMICRO   2    0%        0%        0%
+KERNFLOAT   2    0%       50%       50%
+
+FRESH(24h) single-node incidents: 321; with >=1 precursor line on SAME node in prior 24h: 55
+  of which first precursor >=10 min before: 46 ; >=60 min: 45
+lead time (minutes from FIRST precursor line to incident) describe:
+count      55.000000
+mean      708.194242
+std       473.825610
+min         0.183333
+10%         2.856667
+25%       350.558333
+50%       767.016667
+75%      1149.816667
+90%      1310.663333
+max      1385.933333
+leads by category (median minutes, count):
+                median  count
+category                     
+KERNMC      662.650000     28
+KERNSOCK    824.650000      6
+KERNNOETH  1141.133333      5
+KERNCON    1218.558333      4
+KERNRTSP      7.566667      3
+KERNPAN     275.475000      2
+KERNBIT       7.566667      1
+APPTORUS    148.200000      1
+APPREAD      43.350000      1
+KERNDTLB    216.316667      1
+most common precursor family sets:
+fams
+ciod_job_load_errors                                                              15
+core_dumps(app crash)                                                             15
+other_nonalert_FATAL(reg dumps)                                                    5
+alignment_exceptions(app)                                                          4
+CE_sym(DDR correctable symbol),DDR_errors_corrected                                4
+alignment_exceptions(app),core_dumps(app crash)                                    3
+ciod_job_load_errors,core_dumps(app crash)                                         3
+DDR_threshold/bit-steering                                                         2
+CE_sym(DDR correctable symbol),DDR_errors_corrected,core_dumps(app crash)          1
+core_dumps(app crash),torus/tree_link_corrected                                    1
+torus/tree_link_corrected                                                          1
+CE_sym(DDR correctable symbol),DDR_errors_corrected,DDR_threshold/bit-steering     1
+
+=== EXAMPLES: fresh single-node incidents preceded by precursors on the same node (lead >= 30 min) ===
+
+--- KERNTLBE on R47-M1-N4-C:J17-U11 at 2005-12-03 07:57:10.801718; 324 precursor lines on that node in prior 24h, first 1313 min before; families: CE_sym(DDR correctable symbol),DDR_errors_corrected,DDR_threshold/bit-steering
+   2005-12-02 10:04:31.312139  -         INFO    55152 ddr error(s) detected and corrected on rank 0, symbol 27 over 515 seconds
+   2005-12-02 10:04:31.467536  -         INFO    CE sym 27, at 0x00008ec0, mask 0x01
+   2005-12-02 10:04:31.608619  -         INFO    CE sym 27, at 0x00010220, mask 0x10
+   2005-12-02 10:04:31.749485  -         INFO    CE sym 27, at 0x000022a0, mask 0x10
+   2005-12-03 05:58:15.088239  -         INFO    CE sym 27, at 0x1ff39400, mask 0x01
+   2005-12-03 05:58:15.201126  -         INFO    total of 333360 ddr error(s) detected and corrected over 2269 seconds
+   2005-12-03 06:12:55.997337  -         INFO    ddr: Suppressing further CE interrupts
+   2005-12-03 07:57:10.801718  KERNTLBE  FATAL   instruction TLB error interrupt
+   2005-12-03 07:57:10.917972  -         FATAL   instruction address: 0xa77cb150
+
+--- KERNMC on R63-M1-NC-C:J06-U01 at 2005-10-04 08:52:14.988610; 57 precursor lines on that node in prior 24h, first 1381 min before; families: CE_sym(DDR correctable symbol),DDR_errors_corrected
+   2005-10-03 09:51:35.891892  -         INFO    1 ddr errors(s) detected and corrected on rank 0, symbol 13, bit 2
+   2005-10-03 09:51:37.176382  -         INFO    CE sym 13, at 0x139582e0, mask 0x20
+   2005-10-03 09:51:38.406698  -         INFO    total of 1 ddr error(s) detected and corrected
+   2005-10-03 10:52:07.289313  -         INFO    2 ddr errors(s) detected and corrected on rank 0, symbol 13, bit 5
+   2005-10-04 08:51:00.242171  -         INFO    CE sym 13, at 0x03972080, mask 0x10
+   2005-10-04 08:51:00.355333  -         INFO    CE sym 13, at 0x039756e0, mask 0x40
+   2005-10-04 08:51:00.512896  -         INFO    total of 7 ddr error(s) detected and corrected
+   2005-10-04 08:52:14.988610  KERNMC    FATAL   machine check interrupt (bit=0x06): L3 major internal error
+   2005-10-04 08:52:15.142325  -         FATAL   instruction address: 0x0000a374
+
+--- KERNMC on R33-M1-ND-C:J15-U11 at 2005-06-08 04:48:44.250931; 5 precursor lines on that node in prior 24h, first 989 min before; families: CE_sym(DDR correctable symbol),DDR_errors_corrected,core_dumps(app crash)
+   2005-06-07 12:19:59.779048  -         INFO    generating core.5080
+   2005-06-07 15:31:11.896525  -         INFO    generating core.5080
+   2005-06-07 19:06:15.163994  -         INFO    1 ddr errors(s) detected and corrected on rank 0, symbol 15, bit 1
+   2005-06-07 19:06:15.317583  -         INFO    CE sym 15, at 0x0d552a20, mask 0x40
+   2005-06-07 19:06:15.589203  -         INFO    total of 1 ddr error(s) detected and corrected
+   2005-06-08 04:48:44.250931  KERNMC    FATAL   machine check interrupt (bit=0x06): L3 major internal error
+   2005-06-08 04:48:44.412214  -         FATAL   instruction address: 0x00009c20
+
+--- KERNMC on R12-M0-N4-C:J05-U11 at 2005-07-24 00:28:49.799532; 15 precursor lines on that node in prior 24h, first 957 min before; families: alignment_exceptions(app),core_dumps(app crash)
+   2005-07-23 08:31:31.501389  -         INFO    generating core.15103
+   2005-07-23 11:27:33.436729  -         INFO    generating core.6911
+   2005-07-23 11:27:33.450556  -         INFO    generating core.15103
+   2005-07-23 17:30:21.417509  -         INFO    15 floating point alignment exceptions
+   2005-07-23 18:10:57.878769  -         INFO    685 floating point alignment exceptions
+   2005-07-23 18:31:53.513457  -         INFO    1005 floating point alignment exceptions
+   2005-07-23 18:31:53.527149  -         INFO    1005 floating point alignment exceptions
+   2005-07-24 00:28:49.799532  KERNMC    FATAL   machine check interrupt
+   2005-07-24 00:28:49.955431  -         FATAL   instruction address: 0x0011ea54
+
+--- KERNMC on R25-M0-N7-C:J04-U01 at 2005-07-04 10:23:09.874471; 7 precursor lines on that node in prior 24h, first 842 min before; families: core_dumps(app crash)
+   2005-07-03 20:20:56.705445  -         INFO    generating core.8395
+   2005-07-03 20:20:56.722643  -         INFO    generating core.24779
+   2005-07-03 21:05:08.334033  -         INFO    generating core.8395
+   2005-07-03 21:05:08.350929  -         INFO    generating core.24779
+   2005-07-04 02:35:27.271223  -         INFO    generating core.8395
+   2005-07-04 02:35:27.288408  -         INFO    generating core.24779
+   2005-07-04 07:31:29.673497  -         INFO    generating core.8395
+   2005-07-04 10:23:09.874471  KERNMC    FATAL   machine check interrupt (bit=0x1d): L2 dcache unit data parity error
+   2005-07-04 10:23:10.031414  -         FATAL   instruction address: 0x00009f90
+
+--- KERNMC on R34-M1-ND-C:J17-U11 at 2005-07-01 23:27:59.124996; 6 precursor lines on that node in prior 24h, first 430 min before; families: alignment_exceptions(app)
+   2005-07-01 16:18:20.551138  -         INFO    1146800 double-hummer alignment exceptions
+   2005-07-01 16:35:52.968624  -         INFO    1146800 double-hummer alignment exceptions
+   2005-07-01 16:56:34.884472  -         INFO    1146800 double-hummer alignment exceptions
+   2005-07-01 17:14:17.192894  -         INFO    1146800 double-hummer alignment exceptions
+   2005-07-01 17:53:17.971673  -         INFO    458720 double-hummer alignment exceptions
+   2005-07-01 18:14:44.017897  -         INFO    1146800 double-hummer alignment exceptions
+   2005-07-01 23:27:59.124996  KERNMC    FATAL   machine check interrupt
+   2005-07-01 23:27:59.211438  -         FATAL   instruction address: 0x000168ac
+
+--- KERNSOCK on R00-M0-NC-I:J18-U11 at 2005-08-23 18:33:39.409972; 6 precursor lines on that node in prior 24h, first 823 min before; families: ciod_job_load_errors,core_dumps(app crash)
+   2005-08-23 04:50:10.475707  -         FATAL   ciod: LOGIN chdir(/home/germann2/BGL-demo) failed: No such file or directory
+   2005-08-23 04:55:16.783402  -         FATAL   ciod: LOGIN chdir(/home/germann2/BGL-demo) failed: No such file or directory
+   2005-08-23 04:57:32.313979  -         FATAL   ciod: LOGIN chdir(/home/germann2/BGL-demo) failed: No such file or directory
+   2005-08-23 10:14:17.410899  -         INFO    ciod: generated 127 core files for program /home/germann2/BGL-demo/SPaSM_mpi
+   2005-08-23 10:20:59.117119  -         INFO    ciod: generated 128 core files for program /home/germann2/BGL-demo/SPaSM_mpi
+   2005-08-23 10:29:29.809592  -         INFO    ciod: generated 127 core files for program /home/germann2/BGL-demo/SPaSM_mpi
+   2005-08-23 18:33:39.409972  KERNSOCK  FATAL   MailboxMonitor::serviceMailboxes() lib_ido_error: -1019 socket closed
+
+--- KERNRTSP on R07-M0-NE-C:J17-U01 at 2005-06-30 18:57:20.261722; 5 precursor lines on that node in prior 24h, first 1158 min before; families: core_dumps(app crash),torus/tree_link_corrected
+   2005-06-29 23:38:50.717525  -         INFO    184159 torus sender z- retransmission error(s) (dcr 0x02f9) detected and corrected
+   2005-06-30 08:37:08.828419  -         INFO    generating core.8772
+   2005-06-30 08:47:40.562277  -         INFO    generating core.532
+   2005-06-30 09:20:02.141674  -         INFO    generating core.532
+   2005-06-30 11:14:53.089004  -         INFO    24011 torus sender z- retransmission error(s) (dcr 0x02f9) detected and corrected
+   2005-06-30 18:57:20.104749  -         FATAL   external input interrupt (unit=0x02 bit=0x0e): torus sender z- retransmission error was corrected
+   2005-06-30 18:57:20.261722  KERNRTSP  FATAL   rts panic! - stopping execution
+
+--- KERNNOETH on R53-M1-NC-I:J18-U01 at 2005-09-19 12:57:50.380921; 5 precursor lines on that node in prior 24h, first 1348 min before; families: ciod_job_load_errors
+   2005-09-18 14:29:57.365015  -         FATAL   ciod: LOGIN chdir(/home/spelce1/HPCC_IBM/TomandJeff/bin/tested_copro) failed: No such file or directory
+   2005-09-18 22:40:06.044483  -         FATAL   ciod: LOGIN chdir(/home/spelce1/HPCC_IBM/TomandJeff/bin/tested_copro) failed: No such file or directory
+   2005-09-18 22:43:37.317430  -         FATAL   ciod: Error loading /home/spelce1/HPCC_IBM/TomAndJeff/bin/tested_copro/tested_copro.rts: invalid or missing pr
+   2005-09-18 22:45:15.640385  -         FATAL   ciod: Error loading /home/spelce1/HPCC_IBM/TomAndJeff/bin/untested_copro/untested_copro.rts: invalid or missin
+   2005-09-19 09:30:51.158640  -         FATAL   ciod: LOGIN chdir(/home/spelce1/UMT2K/umt2k/ckpt_umt2k_src/TEST/NEW_TEST) failed: No such file or directory
+   2005-09-19 12:57:50.380921  KERNNOETH FATAL   no ethernet link
+
+--- KERNSOCK on R00-M0-NC-I:J18-U11 at 2005-10-13 07:57:49.753004; 5 precursor lines on that node in prior 24h, first 826 min before; families: ciod_job_load_errors
+   2005-10-12 18:12:00.189914  -         FATAL   ciod: Error loading /home/spelce1/HPCC_IBM/Urgent/COP/64K/vnm.rts: invalid or missing program image, Permissio
+   2005-10-12 18:24:51.719314  -         FATAL   ciod: Error loading /home/spelce1/HPCC_IBM/Urgent/COP/64K/vnm.rts: invalid or missing program image, Permissio
+   2005-10-13 05:02:27.933927  -         FATAL   ciod: Error loading /bgl/apps/followup/SPASM/spasm.254: invalid or missing program image, Permission denied
+   2005-10-13 05:56:43.792984  -         FATAL   ciod: Error loading /bgl/apps/followup/MINIBEN/MB_254_051007/bandwidth.rts: invalid or missing program image, 
+   2005-10-13 05:59:34.488575  -         FATAL   ciod: Error loading /bgl/apps/followup/MINIBEN/MB_254_051007/torus-latency.rts: invalid or missing program ima
+   2005-10-13 07:57:49.753004  KERNSOCK  FATAL   MailboxMonitor::serviceMailboxes() lib_ido_error: -1019 socket closed

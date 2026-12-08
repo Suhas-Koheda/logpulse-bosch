@@ -1,0 +1,22 @@
+5-min windows in span: 61,840; non-empty: 14,501; train = first 37,104 windows (to 2005-10-10 18:42:50 UTC)
+
+[T1 detect | all templates] train n=8,517 pos=8.6% | test n=5,984 pos=5.3%
+   logreg  ROC-AUC 0.923  PR-AUC 0.744 (base 0.053)  best-F1 0.783 (P 0.91 R 0.69)
+   hgb     ROC-AUC 0.814  PR-AUC 0.558 (base 0.053)  best-F1 0.668 (P 0.99 R 0.50)
+   top logreg weights T1: E328, E219, E209, E239, E238
+   alert templates in train: 43, in test: 39, test-only (unseen): 16 ['E111', 'E140', 'E141', 'E178', 'E199', 'E207', 'E237', 'E254', 'E261', 'E286', 'E317', 'E318', 'E63', 'E64', 'E65', 'E72']
+   test alert lines whose template never was an alert in train: 73.1%
+   RULE 'contains a train-alert template': precision 1.000 recall 0.704
+   test alert windows containing ONLY unseen alert templates: 97 of 318
+
+[T2 detect | non-alert lines only] train n=8,517 pos=8.6% | test n=5,984 pos=5.3%
+   logreg  ROC-AUC 0.834  PR-AUC 0.499 (base 0.053)  best-F1 0.555 (P 0.91 R 0.40)
+   hgb     ROC-AUC 0.830  PR-AUC 0.439 (base 0.053)  best-F1 0.513 (P 0.87 R 0.36)
+   top logreg weights T2: E153, E329, E201, E102, E94, E214, E342, E177
+
+[T3 predict next 1h | quiet anchors] train n=31,841 pos=11.5% | test n=22,026 pos=9.2%
+   logreg  ROC-AUC 0.541  PR-AUC 0.105 (base 0.092)  best-F1 0.177 (P 0.10 R 0.74)
+   hgb     ROC-AUC 0.521  PR-AUC 0.100 (base 0.092)  best-F1 0.173 (P 0.10 R 0.75)
+   heuristic 'hours_since_last_alert (smaller=riskier)': ROC-AUC 0.580 PR-AUC 0.127
+   heuristic 'any non-alert line in last hour': ROC-AUC 0.507 PR-AUC 0.094
+   heuristic 'non-alert line count last hour': ROC-AUC 0.519 PR-AUC 0.106

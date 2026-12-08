@@ -1,0 +1,141 @@
+labels: 575,061 blocks; Event_traces rows: 575,061
+Label
+Normal     558223
+Anomaly     16838
+label consistency (anomaly_label vs Event_traces):
+ TraceLabel   Fail  Success
+Label                     
+Anomaly     16838        0
+Normal          0   558223
+blocks in our parse: 575,061; blocks without label: 0
+
+VALIDATION: blocks whose 29 template counts equal loghub Event_occurrence_matrix: 575,061/575,061 (100.000%)
+VALIDATION: identical event sequence (ordering by line) for 100.00% of a 3,000-block sample
+
+== labels: blocks=575,061 anomalous=16,838 (2.928%)
+lines belonging to anomalous blocks: 288,250 (2.58% of lines)
+trace length (lines per block) by label:
+             count  mean   std   min    5%   25%   50%   75%   95%   99%    max
+Label                                                                         
+Anomaly   16838.0  17.1  12.4   2.0   2.0   4.0  20.0  26.0  38.0  42.0  284.0
+Normal   558223.0  19.5   4.8  13.0  13.0  19.0  19.0  20.0  28.0  32.0  298.0
+distinct templates per block by label:
+             count  mean   std  min  25%  50%   75%   max
+Label                                                   
+Anomaly   16838.0  7.16  3.91  2.0  3.0  8.0  11.0  20.0
+Normal   558223.0  7.26  1.45  5.0  7.0  7.0   8.0  14.0
+block duration (s, first->last line) by label:
+             count     mean      std  min    5%     50%      95%      max
+Label                                                                   
+Anomaly   16838.0  14089.0  18377.0  0.0   0.0  4920.0  51205.0  53924.0
+Normal   558223.0  16871.0  17866.0  0.0  33.0  7303.0  50801.0  54025.0
+loghub 'Latency' column by label:
+             count     mean      std  min    5%     50%      95%      max
+Label                                                                   
+Anomaly   16838.0  14089.0  18377.0  0.0   0.0  4920.0  51205.0  53924.0
+Normal   558223.0  16871.0  17866.0  0.0  33.0  7303.0  50801.0  54025.0
+(duration_s == Latency for 100.00% of blocks)
+
+== blocks with >=1 WARN line, by label
+ has_warn   False    True     All
+Label                           
+Anomaly     8718    8120   16838
+Normal    432103  126120  558223
+All       440821  134240  575061
+anomalous blocks with NO WARN line: 8,718 / 16,838 (51.8%)
+normal blocks WITH a WARN line: 126,120 / 558,223 (22.6%)
+rule 'any WARN => anomaly': precision=0.060 recall=0.482
+rule 'any WARN except E4 => anomaly': precision=0.965 recall=0.364
+rule 'any line containing the word exception => anomaly': precision=0.049 recall=0.385
+
+== template presence by label (sorted by mutual information with label)
+      blocks_with  pres_normal  pres_anom  P(anom|present)  mean_cnt_normal  mean_cnt_anom  MI_bits
+tpl                                                                                               
+E9        568854       1.0000     0.6314           0.0187           3.0000         1.8913   0.0582
+E26       568854       1.0000     0.6314           0.0187           3.0086         2.3908   0.0582
+E11       568880       1.0000     0.6329           0.0187           3.0000         1.9011   0.0579
+E20         5345       0.0004     0.3044           0.9590           0.0004         0.3161   0.0453
+E7          3303       0.0000     0.1962           1.0000           0.0000         0.2029   0.0301
+E18         5271       0.0032     0.2074           0.6625           0.0046         0.2648   0.0235
+E25         5271       0.0032     0.2074           0.6625           0.0046         0.2648   0.0235
+E6          5243       0.0032     0.2058           0.6609           0.0047         0.2661   0.0233
+E16         5243       0.0032     0.2058           0.6609           0.0046         0.2610   0.0233
+E28         1259       0.0000     0.0741           0.9905           0.0000         0.0758   0.0110
+E27          974       0.0000     0.0577           0.9969           0.0000         0.0577   0.0086
+E21       466647       0.8173     0.6172           0.0223           2.4481         2.1067   0.0045
+E23       465015       0.8145     0.6139           0.0222           2.4439         1.8959   0.0045
+E13          488       0.0000     0.0290           1.0000           0.0000         0.0869   0.0043
+E10           67       0.0000     0.0040           1.0000           0.0000         0.0064   0.0006
+E14           63       0.0000     0.0037           1.0000           0.0000         0.0092   0.0006
+E29           46       0.0000     0.0027           1.0000           0.0000         0.0028   0.0004
+E8            46       0.0000     0.0027           1.0000           0.0000         0.0029   0.0004
+E15           38       0.0000     0.0023           1.0000           0.0000         0.0039   0.0003
+E12           26       0.0000     0.0015           1.0000           0.0000         0.0020   0.0002
+E4        129295       0.2259     0.1887           0.0246           0.6233         0.4905   0.0002
+E2         82705       0.1445     0.1221           0.0249           0.2094         0.1858   0.0001
+E17            9       0.0000     0.0005           1.0000           0.0000         0.0005   0.0001
+E3        137434       0.2397     0.2154           0.0264           0.7468         0.7033   0.0001
+E1             5       0.0000     0.0003           1.0000           0.0000         0.0006   0.0000
+E24            4       0.0000     0.0002           1.0000           0.0000         0.0002   0.0000
+E19            4       0.0000     0.0002           1.0000           0.0000         0.0003   0.0000
+E5        575061       1.0000     1.0000           0.0293           3.0047         2.7286   0.0000
+E22       575061       1.0000     1.0000           0.0293           1.0000         1.0000   0.0000
+
+Normal: 212 distinct count-vectors; top 5 cover 81.6%
+   300,395 ( 53.8%)  E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3
+    96,317 ( 17.3%)  E5x3 E9x3 E11x3 E22x1 E26x3
+    21,139 (  3.8%)  E3x1 E4x2 E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3
+    19,370 (  3.5%)  E2x1 E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3
+    18,508 (  3.3%)  E2x1 E3x1 E4x2 E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3
+    16,346 (  2.9%)  E3x4 E4x2 E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3
+
+Anomaly: 386 distinct count-vectors; top 5 cover 61.4%
+     3,225 ( 19.2%)  E5x2 E7x1 E22x1
+     3,182 ( 18.9%)  E5x3 E9x3 E11x3 E20x1 E21x3 E22x1 E23x3 E26x3
+     2,950 ( 17.5%)  E5x1 E22x1
+       535 (  3.2%)  E5x3 E9x3 E11x3 E21x3 E22x1 E23x3 E26x3 E27x1
+       445 (  2.6%)  E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x4
+       430 (  2.6%)  E5x4 E6x1 E9x3 E11x3 E16x1 E18x1 E21x4 E22x1 E23x3 E25x1 E26x5
+
+count-vectors seen under BOTH labels: 9; anomalous blocks sharing a vector with some normal block: 319 (1.9% of anomalies); normal blocks in those vectors: 231
+
+== core 'write pipeline' counts (normal block = 3 replicas)
+E5 normal: {3: 0.997, 4: 0.003, 6: 0.001, 10: 0.0} | anomaly: {3: 0.426, 2: 0.192, 1: 0.176, 4: 0.148}
+E11 normal: {3: 1.0} | anomaly: {3: 0.63, 0: 0.367, 5: 0.002, 2: 0.001}
+E9 normal: {3: 1.0} | anomaly: {3: 0.629, 0: 0.369, 2: 0.002, 1: 0.001}
+E26 normal: {3: 0.997, 5: 0.002, 9: 0.001, 4: 0.0} | anomaly: {0: 0.369, 3: 0.353, 4: 0.168, 5: 0.056}
+E21 normal: {3: 0.815, 0: 0.183, 1: 0.002, 4: 0.0} | anomaly: {3: 0.413, 0: 0.383, 4: 0.148, 5: 0.054}
+E23 normal: {3: 0.814, 0: 0.185, 4: 0.0, 10: 0.0} | anomaly: {3: 0.56, 0: 0.386, 4: 0.053, 5: 0.0}
+anomalies with E26 (blockMap updated) count < E5 (receiving) count: 0.372; normals: 0.000
+anomalies with E11 (PacketResponder terminating) < E5: 0.575; normals: 0.003
+anomalies with E21 (Deleting block) > E23 (added to invalidSet): 0.000 [E21<E23]; normals: 0.000
+
+== anomaly 'Type' codes (from Event_traces.csv; meaning undocumented). Signature = templates most enriched vs normal
+ type  0: 2,809 blocks  noWARN= 55.2%  len_med=28  MORE: E6:1.00(n0.00), E16:1.00(n0.00), E18:1.00(n0.00) | LESS: 
+ type  1:   953 blocks  noWARN=  0.0%  len_med=20  MORE: E27:1.00(n0.00) | LESS: 
+ type  3: 2,950 blocks  noWARN=100.0%  len_med=2  MORE:  | LESS: E11:0.00(n1.00), E9:0.00(n1.00)
+ type  4: 1,240 blocks  noWARN= 35.6%  len_med=25  MORE: E28:1.00(n0.00), E3:0.69(n0.24), E4:0.64(n0.23) | LESS: 
+ type  5: 4,167 blocks  noWARN=  0.0%  len_med=20  MORE: E20:1.00(n0.00), E23:1.00(n0.81), E21:1.00(n0.82) | LESS: E3:0.08(n0.24), E4:0.08(n0.23)
+ type  7:   476 blocks  noWARN= 98.3%  len_med=22  MORE: E13:1.00(n0.00) | LESS: E4:0.02(n0.23)
+ type  8:    45 blocks  noWARN=  0.0%  len_med=32  MORE: E29:1.00(n0.00), E18:1.00(n0.00), E25:1.00(n0.00) | LESS: E23:0.62(n0.81)
+ type  9:    34 blocks  noWARN= 73.5%  len_med=39  MORE: E7:1.00(n0.00), E25:1.00(n0.00), E18:1.00(n0.00) | LESS: E3:0.15(n0.24), E4:0.15(n0.23)
+ type 10:     3 blocks  noWARN=100.0%  len_med=29  MORE: E6:1.00(n0.00), E16:1.00(n0.00), E18:1.00(n0.00) | LESS: E23:0.00(n0.81), E3:0.00(n0.24)
+ type 11:     3 blocks  noWARN=100.0%  len_med=12  MORE: E7:1.00(n0.00), E8:1.00(n0.00), E10:1.00(n0.00) | LESS: E9:0.33(n1.00), E26:0.33(n1.00)
+ type 12:   130 blocks  noWARN=  0.0%  len_med=21  MORE: E20:1.00(n0.00), E16:0.20(n0.00), E6:0.20(n0.00) | LESS: E3:0.01(n0.24), E4:0.01(n0.23)
+ type 13:    10 blocks  noWARN= 90.0%  len_med=13  MORE: E7:1.00(n0.00), E8:1.00(n0.00), E10:1.00(n0.00) | LESS: E9:0.20(n1.00), E26:0.20(n1.00)
+ type 16:    22 blocks  noWARN=100.0%  len_med=8  MORE: E7:1.00(n0.00), E10:0.73(n0.00), E14:0.73(n0.00) | LESS: E9:0.00(n1.00), E26:0.00(n1.00)
+ type 17:     3 blocks  noWARN=  0.0%  len_med=28  MORE: E1:1.00(n0.00), E10:1.00(n0.00), E15:1.00(n0.00) | LESS: E3:0.00(n0.24), E4:0.00(n0.23)
+ type 18:     9 blocks  noWARN= 88.9%  len_med=24  MORE: E6:1.00(n0.00), E16:1.00(n0.00), E18:1.00(n0.00) | LESS: E23:0.11(n0.81), E2:0.00(n0.14)
+ type 19:     8 blocks  noWARN= 50.0%  len_med=46  MORE: E6:1.00(n0.00), E16:1.00(n0.00), E18:1.00(n0.00) | LESS: E23:0.62(n0.81)
+ type 20:     7 blocks  noWARN=  0.0%  len_med=27  MORE: E7:1.00(n0.00), E17:1.00(n0.00), E18:1.00(n0.00) | LESS: 
+ type 21:   724 blocks  noWARN=  0.0%  len_med=24  MORE: E20:1.00(n0.00), E3:0.98(n0.24), E4:0.89(n0.23) | LESS: 
+ type 22:     9 blocks  noWARN= 66.7%  len_med=21  MORE: E18:1.00(n0.00), E25:1.00(n0.00), E2:0.33(n0.14) | LESS: E21:0.67(n0.82), E23:0.67(n0.81)
+ type 23:     1 blocks  noWARN=100.0%  len_med=278  MORE: E7:1.00(n0.00), E6:1.00(n0.00), E16:1.00(n0.00) | LESS: E4:0.00(n0.23), E2:0.00(n0.14)
+ type 24:     3 blocks  noWARN= 66.7%  len_med=44  MORE: E6:1.00(n0.00), E16:1.00(n0.00), E18:1.00(n0.00) | LESS: E23:0.33(n0.81), E2:0.00(n0.14)
+ type 25:     2 blocks  noWARN=  0.0%  len_med=46  MORE: E24:1.00(n0.00), E16:1.00(n0.00), E6:1.00(n0.00) | LESS: 
+ type 27:     3 blocks  noWARN= 33.3%  len_med=41  MORE: E6:1.00(n0.00), E16:1.00(n0.00), E18:1.00(n0.00) | LESS: E2:0.00(n0.14)
+ type 28:     1 blocks  noWARN=  0.0%  len_med=28  MORE: E1:1.00(n0.00), E10:1.00(n0.00), E19:1.00(n0.00) | LESS: E3:0.00(n0.24), E4:0.00(n0.23)
+ type 30:     1 blocks  noWARN=  0.0%  len_med=22  MORE: E20:1.00(n0.00), E23:1.00(n0.81), E21:1.00(n0.82) | LESS: E3:0.00(n0.24), E4:0.00(n0.23)
+ type 31: 3,225 blocks  noWARN=100.0%  len_med=4  MORE: E7:1.00(n0.00) | LESS: E11:0.00(n1.00), E9:0.00(n1.00)
+
+wrote block_table.parquet

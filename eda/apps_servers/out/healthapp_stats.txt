@@ -1,0 +1,206 @@
+
+======== scale & span
+lines 253395 first 2017-12-23 22:15:29.606000 last 2018-01-03 09:59:00.095000 span 10 days 11:43:30.489000
+ts going backwards: 59 | max backwards jump 0 days 00:00:00.019000
+       line_no                      ts           component                                                                                                                                        content
+2459      2460 2017-12-24 02:52:17.560            Step_LSC                                                                                                                        onStandStepChanged 3786
+6987      6988 2017-12-24 12:07:12.333            Step_LSC                                                                                                                  onExtend:1514088438000 31 0 0
+9466      9467 2017-12-24 16:34:56.474         Step_ExtSDM                                                                                                     calculateAltitudeWithCache totalAltitude=0
+10509    10510 2017-12-24 17:12:24.893  HiH_HiHealthBinder                                                                                                        insertHiHealthData() end totalTime = 26
+11100    11101 2017-12-24 17:18:28.313  HiH_HiHealthBinder                                                                                                        insertHiHealthData() end totalTime = 16
+18034    18035 2017-12-24 18:58:24.333        Step_SPUtils                                                                 getTodayTotalDetailSteps = 1514113020000##10392##610664##8661##23262##12355098
+21741    21742 2017-12-24 20:10:39.319   HiH_HiSyncControl  startSync hiSyncOption = HiSyncOption{syncAction=2, syncMethod=2, syncScope=0, syncDataType=20000, syncModel=2, pushAction=0},app = 1 who = 1
+37893    37894 2017-12-25 00:00:14.374            Step_LSC                                                                                                                       onStandStepChanged 11903
+pid values: [30002312] | components: 35 | modules: {'Step': 224614, 'HiH': 28781}
+NUL-prefixed lines:         line_no                      ts                                                 content
+238723   238724 2018-01-02 19:39:28.633  onReceive action: android.intent.action.BOOT_COMPLETED
+lines/day:
+ ts
+2017-12-23     1776
+2017-12-24    36074
+2017-12-25    28655
+2017-12-26    21099
+2017-12-27    14378
+2017-12-28    14461
+2017-12-29    22396
+2017-12-30    35551
+2017-12-31    21090
+2018-01-01    13463
+2018-01-02    40934
+2018-01-03     3518
+Freq: D
+hourly lines: median 310.0 p95 4382.399999999998 max 9454 at 2017-12-30 22:00:00 | zero hours 12 of 252
+hour-of-day profile: {0: 2840, 1: 605, 2: 1382, 3: 1642, 4: 1094, 5: 703, 6: 3743, 7: 2944, 8: 18308, 9: 8228, 10: 9908, 11: 6408, 12: 18896, 13: 10469, 14: 9654, 15: 5724, 16: 3515, 17: 12934, 18: 27750, 19: 25093, 20: 25165, 21: 13114, 22: 33930, 23: 9346}
+silences > 30 min:
+    2017-12-24 05:30:00.708000 -> 2017-12-24 06:23:40.062000 0 days 00:53:39.354000
+    2017-12-24 06:28:04.136000 -> 2017-12-24 08:21:19.881000 0 days 01:53:15.745000
+    2017-12-24 08:22:39.398000 -> 2017-12-24 08:58:12.167000 0 days 00:35:32.769000
+    2017-12-25 02:18:16.144000 -> 2017-12-25 03:09:59.091000 0 days 00:51:42.947000
+    2017-12-25 03:15:25.196000 -> 2017-12-25 05:08:58.078000 0 days 01:53:32.882000
+    2017-12-25 05:10:27.858000 -> 2017-12-25 07:07:57.077000 0 days 01:57:29.219000
+    2017-12-25 07:07:57.400000 -> 2017-12-25 08:21:17.157000 0 days 01:13:19.757000
+    2017-12-25 10:03:20.309000 -> 2017-12-25 10:52:17.327000 0 days 00:48:57.018000
+    2017-12-25 11:00:59.287000 -> 2017-12-25 11:41:28.152000 0 days 00:40:28.865000
+    2017-12-25 14:53:09.381000 -> 2017-12-25 15:40:52.112000 0 days 00:47:42.731000
+    2017-12-25 17:03:10.312000 -> 2017-12-25 17:51:19.147000 0 days 00:48:08.835000
+    2017-12-26 02:22:29.936000 -> 2017-12-26 08:00:03.991000 0 days 05:37:34.055000
+    2017-12-26 10:47:16.437000 -> 2017-12-26 11:35:59.095000 0 days 00:48:42.658000
+    2017-12-27 03:01:35.587000 -> 2017-12-27 04:00:01.610000 0 days 00:58:26.023000
+    2017-12-27 04:16:35.494000 -> 2017-12-27 05:00:05.631000 0 days 00:43:30.137000
+    2017-12-27 11:25:36.302000 -> 2017-12-27 12:08:30.072000 0 days 00:42:53.770000
+    2017-12-28 14:52:15.327000 -> 2017-12-28 15:38:43.103000 0 days 00:46:27.776000
+    2017-12-28 15:44:58.331000 -> 2017-12-28 17:37:13.190000 0 days 01:52:14.859000
+    2017-12-29 01:28:13.541000 -> 2017-12-29 02:59:24.082000 0 days 01:31:10.541000
+    2017-12-29 03:02:13.161000 -> 2017-12-29 04:58:22.082000 0 days 01:56:08.921000
+    2017-12-29 04:58:22.409000 -> 2017-12-29 06:50:49.093000 0 days 01:52:26.684000
+    2017-12-29 07:00:00.124000 -> 2017-12-29 08:08:31.192000 0 days 01:08:31.068000
+    2017-12-29 10:37:36.199000 -> 2017-12-29 11:22:40.102000 0 days 00:45:03.903000
+    2017-12-30 01:18:15.279000 -> 2017-12-30 02:17:43.093000 0 days 00:59:27.814000
+    2017-12-30 02:17:43.168000 -> 2017-12-30 03:06:31.184000 0 days 00:48:48.016000
+    2017-12-30 03:13:25.378000 -> 2017-12-30 03:55:58.088000 0 days 00:42:32.710000
+    2017-12-30 04:01:20.159000 -> 2017-12-30 05:12:23.080000 0 days 01:11:02.921000
+    2017-12-30 05:12:23.401000 -> 2017-12-30 07:11:22.080000 0 days 01:58:58.679000
+    2017-12-31 00:47:04.937000 -> 2017-12-31 01:32:18.087000 0 days 00:45:13.150000
+    2017-12-31 01:32:18.175000 -> 2017-12-31 02:43:24.085000 0 days 01:11:05.910000
+    2017-12-31 03:04:22.223000 -> 2017-12-31 04:42:23.086000 0 days 01:38:00.863000
+    2017-12-31 04:42:23.419000 -> 2017-12-31 06:41:21.077000 0 days 01:58:57.658000
+    2017-12-31 07:00:00.211000 -> 2017-12-31 07:42:01.142000 0 days 00:42:00.931000
+    2018-01-03 02:24:05.599000 -> 2018-01-03 03:31:02.608000 0 days 01:06:57.009000
+    2018-01-03 05:03:55.526000 -> 2018-01-03 05:39:07.639000 0 days 00:35:12.113000
+
+======== components
+component
+Step_LSC                       81216
+Step_SPUtils                   56057
+Step_ExtSDM                    54857
+Step_StandReportReceiver       26815
+HiH_HiSyncControl               7694
+HiH_DataStatManager             7237
+HiH_HiHealthBinder              3456
+HiH_HiHealthDataInsertStore     3385
+Step_FlushableStepDataCache     3231
+HiH_HiAppUtil                   3156
+Step_StandStepCounter           1644
+HiH_                            1584
+HiH_HiBroadcastUtil              792
+HiH_ListenerManager              744
+HiH_HiSyncUtil                   716
+Step_ScreenUtil                  227
+Step_ReportController            195
+Step_StandStepDataManager         95
+Step_CounterSupport               75
+Step_MidwareStepCounter           50
+
+======== templates
+regex-masked templates: 198 | seen once: 12 | top-10 cover 87.0%, top-20 92.0%
+template
+onExtend:<NUM> <NUM> <NUM> <NUM>                                                                                                                                             39753
+onStandStepChanged <NUM>                                                                                                                                                     30161
+getTodayTotalDetailSteps = <NUM>##<NUM>##<NUM>##<NUM>##<NUM>##<NUM>                                                                                                          27447
+setTodayTotalDetailSteps=<NUM>##<NUM>##<NUM>##<NUM>##<NUM>##<NUM>                                                                                                            27431
+calculateCaloriesWithCache totalCalories=<NUM>                                                                                                                               27426
+calculateAltitudeWithCache totalAltitude=<NUM>                                                                                                                               27426
+REPORT : <NUM> <NUM> <NUM> <NUM>                                                                                                                                             23539
+new date =<NUM>, type=<NUM>,<NUM>,old=<NUM>                                                                                                                                   7064
+processHandleBroadcastAction action:android.intent.action.TIME_TICK                                                                                                           6975
+getBinderPackageName packageName = com.huawei.health                                                                                                                          3156
+upLoadOneMinuteDataToEngine time=<NUM>,<NUM>,<NUM>,<NUM>,<NUM>                                                                                                                1920
+onReceive action: android.intent.action.SCREEN_ON                                                                                                                             1617
+processHandleBroadcastAction action:android.intent.action.SCREEN_ON                                                                                                           1617
+flush sensor data                                                                                                                                                             1617
+onReceive action: android.intent.action.SCREEN_OFF                                                                                                                            1617
+saveStatData() type =<NUM>,time = <NUM>,statClient = <NUM>,who is <NUM>                                                                                                       1172
+startSync hiSyncOption = HiSyncOption{syncAction=<NUM>, syncMethod=<NUM>, syncScope=<NUM>, syncDataType=<NUM>, syncModel=<NUM>, pushAction=<NUM>},app = <NUM> who = <NUM>      792
+needAutoSync autoSyncSwitch is open                                                                                                                                            792
+initDataPrivacy the dataPrivacy switch is open, start push health data!                                                                                                        792
+initDataPrivacy the dataPrivacy is true                                                                                                                                        792
+
+======== reboots / app restarts
+   BOOT_COMPLETED 2017-12-24 15:32:58.303000  | previous line 2017-12-24 15:32:00.077000 (silence 0 days 00:00:58.226000) | prev msg: processHandleBroadcastAction action:android.intent.action.TIME_TICK
+   BOOT_COMPLETED 2017-12-26 08:00:03.991000  | previous line 2017-12-26 02:22:29.936000 (silence 0 days 05:37:34.055000) | prev msg: processHandleBroadcastAction action:android.intent.action.TIME_TICK
+   BOOT_COMPLETED 2017-12-29 22:38:02.977000  | previous line 2017-12-29 22:27:00.111000 (silence 0 days 00:11:02.866000) | prev msg: processHandleBroadcastAction action:android.intent.action.TIME_TICK
+   BOOT_COMPLETED 2017-12-31 10:06:33.225000  | previous line 2017-12-31 10:04:39.130000 (silence 0 days 00:01:54.095000) | prev msg: onReceive action: android.intent.action.SCREEN_OFF
+   BOOT_COMPLETED 2018-01-02 19:39:28.633000  | previous line 2018-01-02 19:36:57.817000 (silence 0 days 00:02:30.816000) | prev msg: onReceive action: android.intent.action.SCREEN_OFF
+shutdown/start markers: {'setDeviceShutDownValue shutDownTime=<NUM>,isShutDown=false': 10, 'getFirstStartDaemonFromUI: true': 5, 'onCreate()': 5}
+
+======== failure-like messages
+   sync_failed (no cloud version)           n=  792  days=12  first=2017-12-23 22:19:58.428000  example: sendSyncFailedBroadcast
+   saveOneDetailData fail                   n=  288  days=12  first=2017-12-23 22:19:58.380000  example: saveHealthDetailData() saveOneDetailData fail hiHealthData = 1513958400000,type = 40003
+   bulkSave ERR_DATA_INSERT                 n=  212  days=12  first=2017-12-23 22:19:58.411000  example: insertHiHealthData() bulkSaveDetailHiHealthData fail errorCode = 4,errorMessage = ERR_DATA_INSERT 
+   uploadStaticsToDB failed                 n=  212  days=12  first=2017-12-23 22:19:58.411000  example: uploadStaticsToDB failed message=true
+   timeStamp back (clock went backwards)    n=  651  days=12  first=2017-12-23 22:31:59.725000  example: timeStamp back,extendReportTimeStamp=1514039575000
+   FAILED_SCREEN_OFF block report           n=  185  days=11  first=2017-12-24 11:43:24.716000  example: FAILED_SCREEN_OFF block report
+failure co-occurrence within the same second (top combos):
+fail
+(timeStamp back (clock went backwards),)                                                                                                               548
+(FAILED_SCREEN_OFF block report,)                                                                                                                      140
+(sync_failed (no cloud version),)                                                                                                                      138
+(bulkSave ERR_DATA_INSERT, saveOneDetailData fail, sync_failed (no cloud version), uploadStaticsToDB failed)                                           134
+(bulkSave ERR_DATA_INSERT, saveOneDetailData fail, sync_failed (no cloud version), timeStamp back (clock went backwards), uploadStaticsToDB failed)     50
+(sync_failed (no cloud version), timeStamp back (clock went backwards))                                                                                 29
+(FAILED_SCREEN_OFF block report, bulkSave ERR_DATA_INSERT, saveOneDetailData fail, sync_failed (no cloud version), uploadStaticsToDB failed)            21
+(FAILED_SCREEN_OFF block report, timeStamp back (clock went backwards))                                                                                  5
+templates in the 3 lines before ERR_DATA_INSERT:
+ startListenerChange subscribeList = [<NUM>]                       190
+bulkSaveDetailHiHealthData() size = <NUM>,totalTime = <NUM>       186
+new date =<NUM>, type=<NUM>,<NUM>,old=<NUM>                       137
+checkInsertStatus stepSum or calorieSum is enough                  17
+upLoadOneMinuteDataToEngine time=<NUM>,<NUM>,<NUM>,<NUM>,<NUM>     17
+startInsertSportSync first <NUM> steps sync,do all sync             9
+insertHiHealthData calls 744 | ERR_DATA_INSERT 212 -> failure ratio 0.28
+hourly failure counts: max per type {'FAILED_SCREEN_OFF block report': 10.0, 'bulkSave ERR_DATA_INSERT': 12.0, 'saveOneDetailData fail': 23.0, 'sync_failed (no cloud version)': 28.0, 'timeStamp back (clock went backwards)': 13.0, 'uploadStaticsToDB failed': 12.0}
+
+======== numeric signals
+REPORT lines 23539 | fields: steps, distance (m), calories (cal), floor/altitude
+daily totals (max of cumulative counter):
+             max_steps  max_dist_m   max_cal     n
+date                                             
+2017-12-23     7214.0      5150.0  154523.0   135
+2017-12-24    16920.0     12080.0  403392.0  3546
+2017-12-25    14399.0     10280.0  444495.0  2832
+2017-12-26     5514.0      3936.0  174714.0  2161
+2017-12-27     7425.0      5301.0  222571.0  1042
+2017-12-28     6089.0      4347.0  205737.0  1079
+2017-12-29     4698.0      3354.0  147120.0  2165
+2017-12-30     9011.0      6433.0  314653.0  4209
+2017-12-31    11796.0      8422.0  309957.0  1780
+2018-01-01     6225.0      4444.0  138536.0   784
+2018-01-02    23706.0     16926.0  507782.0  3592
+2018-01-03     1570.0      1120.0   52108.0   214
+counter decreases (> 100 steps): 11
+                            ts     prev  steps
+1799   2017-12-24 00:00:00.236   7214.0    0.0
+37873  2017-12-25 00:00:00.371  16920.0    0.0
+66518  2017-12-26 00:00:00.241  14399.0    0.0
+87627  2017-12-27 00:00:00.217   5514.0    0.0
+102005 2017-12-28 00:00:02.244   7425.0    0.0
+116466 2017-12-29 00:00:01.243   6089.0    0.0
+138866 2017-12-30 00:00:00.181   4698.0    0.0
+174413 2017-12-31 00:01:26.346   9011.0    0.0
+195503 2018-01-01 00:00:00.241  11796.0    0.0
+208966 2018-01-02 00:00:36.105   6225.0    0.0
+249900 2018-01-03 00:00:00.108  23706.0    0.0
+steps per km sanity: 1401
+per-minute uploads: 1920 | steps/minute median 66.0 max 219 | types {20002: 1695, 20004: 133, 20003: 92}
+upload lag (log time - minute stamp, assuming UTC+8) minutes: median 6.402008333333333 p90 78.06960333333345
+totalCalories samples 27426 range 0.0 458441.0 | totalAltitude samples 27426 range 0.0 840.0
+onStandStepChanged samples 30161 range 0.0 29297.0
+getTodayTotalDetailSteps samples 27447 field ranges: {0: (np.int64(1514038440000), np.int64(1514944500000)), 1: (np.int64(0), np.int64(23706)), 2: (np.int64(0), np.int64(1608700)), 3: (np.int64(0), np.int64(93937)), 4: (np.int64(0), np.int64(106890)), 5: (np.int64(29952), np.int64(329469254))}
+steps per hour (from REPORT increments): median 0.0 p95 2026.2499999999995 max 5165.0 at 2018-01-02 22:00:00
+steps by hour-of-day (sum over 10 days): {0: 45, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 749, 7: 364, 8: 7389, 9: 6706, 10: 4029, 11: 4614, 12: 11128, 13: 5466, 14: 4818, 15: 6204, 16: 2737, 17: 6343, 18: 8026, 19: 10195, 20: 8193, 21: 7114, 22: 12299, 23: 1141}
+
+======== screen on/off vs logging (why volume varies)
+SCREEN_ON 1617 SCREEN_OFF 1617
+TIME_TICK lines 6975 -> minutes covered 46.2% of span
+corr(hourly lines, hourly steps) = 0.72
+
+======== example raw lines
+20171223-22:15:29.606 | Step_LSC | 30002312 | onStandStepChanged 3579
+20171223-22:15:29.649 | Step_StandReportReceiver | 30002312 | REPORT : 7007 5002 150089 240
+20171223-22:19:58.366 | Step_FlushableStepDataCache | 30002312 | upLoadOneMinuteDataToEngine time=25233975,0,93,0,20002
+20171223-22:15:29.635 | Step_SPUtils | 30002312 |  getTodayTotalDetailSteps = 1514038440000##6993##548365##8661##12266##27164404
+20171223-22:19:58.411 | HiH_HiHealthBinder | 30002312 | insertHiHealthData() bulkSaveDetailHiHealthData fail errorCode = 4,errorMessage = ERR_DATA_INSERT 
+20171223-22:19:58.428 | HiH_HiBroadcastUtil | 30002312 | sendSyncFailedBroadcast
+20171223-22:31:59.725 | Step_LSC | 30002312 | timeStamp back,extendReportTimeStamp=1514039575000
+20171224-15:32:58.303 | Step_StaticReceiver | 30002312 | onReceive action: android.intent.action.BOOT_COMPLETED
+saved figures/03_healthapp_steps_and_failures.png

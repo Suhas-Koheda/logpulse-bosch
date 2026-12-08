@@ -1,0 +1,313 @@
+
+==============================================================================
+1. FORMAT / QUIRKS
+==============================================================================
+records: 433490  (wc -l reports 433,489: last line has no trailing newline)
+quirk counts: {'': 433431, '4tok': 50, 'bad_time': 9}
+example 4-token header line: {'log_id': 460903, 'node': 'node-25', 'component': 'resourcemgmtdaeomon', 'state': 'server subsys', 'epoch': 1145552216.0, 'content': 'failed to configure resourcemgmt subsystem err = 10'}
+example bad-time lines:
+        line_no  log_id     node          component                         state                                                                                             content
+433481    78876  201641  node-D7  clusterfilesystem  clusterfilesystem.not_served  ClusterFileSystem: ServerFileSystem domain root1_local_backup is no longer served by node node-224
+433482   259419   91065    gige4               gige                   temperature                                                                                              normal
+433483   260379   89942    gige7               gige                   temperature                                                                                              normal
+433484   260380   89941    gige3               gige                   temperature                                                                                             warning
+raw file is NOT time ordered: 52.6% of lines have an earlier time than the line before
+log_id unique values: 326427 of 433490 (log_id is not a unique key)
+exact duplicate records: 16817
+
+==============================================================================
+2. SCALE / TIME
+==============================================================================
+time span 2003-07-31 11:04:04 .. 2006-04-30 11:28:24 = 1004 days (epoch seconds, shown as UTC)
+calendar days 1005, days with zero lines 196, median lines/day 189, p95 1604, max 16068 on 2004-01-16
+longest gaps (start, days): [(datetime.date(2003, 8, 23), 125), (datetime.date(2004, 1, 26), 3), (datetime.date(2004, 3, 15), 3), (datetime.date(2004, 5, 17), 3), (datetime.date(2004, 6, 14), 3), (datetime.date(2004, 9, 13), 3)] ... number of gaps >=2 days: 26
+3-day gaps: 20, weekday of first missing day: {'Monday': 20}
+lines per month:
+ ts
+2003-07-01       52
+2003-08-01     1880
+2003-09-01        0
+2003-10-01        0
+2003-11-01        0
+2003-12-01     3930
+2004-01-01    39661
+2004-02-01    55055
+2004-03-01    43086
+2004-04-01    26897
+2004-05-01    19657
+2004-06-01     9802
+2004-07-01     8568
+2004-08-01     6769
+2004-09-01     9688
+2004-10-01     7002
+2004-11-01     8322
+2004-12-01     6117
+2005-01-01     7866
+2005-02-01     8812
+2005-03-01    16934
+2005-04-01    10821
+2005-05-01    11147
+2005-06-01     8554
+2005-07-01     8448
+2005-08-01     7107
+2005-09-01    22911
+2005-10-01    18385
+2005-11-01    20151
+2005-12-01     6885
+2006-01-01     4126
+2006-02-01     9862
+2006-03-01    13718
+2006-04-01    11268
+Freq: MS
+day-of-week (0=Mon): {0: 45943, 1: 41039, 2: 50353, 3: 114845, 4: 84002, 5: 51782, 6: 45517}
+hour-of-day (UTC): {0: 18031, 1: 16905, 2: 11285, 3: 12040, 4: 10768, 5: 15885, 6: 15481, 7: 12151, 8: 13372, 9: 15295, 10: 15438, 11: 11149, 12: 16114, 13: 28921, 14: 29948, 15: 26582, 16: 21657, 17: 29674, 18: 20804, 19: 18594, 20: 21026, 21: 18800, 22: 16310, 23: 17251}
+top-10 days:
+ ts
+2004-01-16    16068
+2004-02-27    13575
+2004-03-11     7978
+2004-02-26     7437
+2004-04-15     6483
+2004-03-05     5760
+2005-09-05     5212
+2004-03-18     5182
+2005-03-26     4894
+2004-04-29     4567
+
+==============================================================================
+3. ENTITIES / COMPONENTS / STATES / FLAG
+==============================================================================
+distinct node field values: 2379
+node-name families: {'node-N': 171811, 'Interconnect-NNN': 107991, 'gigeN': 100187, 'Interconnect-NTN': 23609, 'node-DN': 17419, 'full': 7542, 'N': 4389, 'node--tcN': 362, 'node-msN': 128, '': 38, 'node-msN-C': 4, 'node-CN': 1}
+families -> number of distinct names: {'N': 2078, 'node-N': 256, 'Interconnect-NTN': 8, 'Interconnect-NNN': 8, 'node-DN': 8, 'gigeN': 8, 'node--tcN': 8, '': 1, 'node-CN': 1, 'full': 1}
+component: {'switch_module': 131600, 'node': 113270, 'gige': 100187, 'unix.hw': 30086, 'action': 28591, 'clusterfilesystem': 15946, 'partition': 7542, 'boot_cmd': 3902, 'domain': 1458, 'shutdown_cmd': 398, 'tserver': 362, 'install_cmd': 57, 'resourcemgmtdaeomon': 50, 'del_member_cmd': 32}
+state: {'temperature': 154922, 'error': 105572, 'status': 67348, 'start': 27818, 'net.niff.up': 23121, 'fan': 21774, 'clusterfilesystem.not_served': 8151, 'clusterfilesystem.no_server': 5126, 'bcast-error': 3718, 'state_change.unavailable': 2969, 'state_change.available': 2869, 'fdmn.full': 2599, 'new': 2108, 'success': 1741, 'net.niff.down': 1127, 'temphigh': 969, 'psu': 564, 'control': 531, 'abort': 332, 'fdmn.panic': 70, 'server subsys': 50, 'fan.failed': 2}
+flag: {1: 418537, 0: 11779, -1: 3165}
+flag by state (states where flag != 1):
+flag           -1      0       1
+state                           
+control         3      0     528
+error          34    134  105404
+status       3128  11572   52648
+temperature     0     73  154849
+purely numeric 'node' values: 2078 distinct, 4389 lines, components {'boot_cmd': 3902, 'shutdown_cmd': 398, 'install_cmd': 57, 'del_member_cmd': 32} -> for *_cmd records the node field is a command id
+node status values: {'running': 25123, 'configured out': 19839, 'not responding': 11706, 'active': 1263, 'unknown': 55}
+
+==============================================================================
+4. TEMPLATES (regex-masked)
+==============================================================================
+{'n_lines': 433481, 'n_templates': 354, 'top1_share': 0.19584249367330978, 'top10_share': 0.7946645873752252, 'templates_for_90pct': 16, 'templates_for_99pct': 50, 'singletons': 80, 'templates_lt10': 224}
+template
+Linkerror event interval expired                                                                             84894
+ambient=<NUM>                                                                                                54734
+warning                                                                                                      49740
+normal                                                                                                       45816
+running                                                                                                      30064
+configured out                                                                                               19839
+Fan speeds ( <NUM> **** <NUM> )                                                                              19344
+link errors remain current                                                                                   13645
+boot (command <NUM>)                                                                                         13414
+wait (command <NUM>)                                                                                         12982
+not responding                                                                                               12367
+NIFF: node node-<NUM> has detected an available network connection on network <IP> via interface alt<NUM>    11745
+NIFF: node node-<NUM> has detected an available network connection on network <IP> via interface ee<NUM>     10654
+ClusterFileSystem: There is no server for ServerFileSystem domain storage<NUM>                                5023
+critical                                                                                                      4629
+
+==============================================================================
+5. INCIDENT CATEGORIES
+==============================================================================
+cat
+other                           286322
+link_interval_expired(noise)     84894
+link_error                       21158
+fs_not_served                    13277
+node_not_responding              12548
+gige_temp_critical                4629
+hw_unavailable                    2969
+fs_full                           2599
+net_niff_down                     1127
+temp_threshold                     969
+domain_inconsistent                797
+boot/halt_error                    726
+psu_failure                        564
+boot_cmd_abort/fail                423
+power_control_problem              355
+fs_panic                            70
+resourcemgmt_fail                   50
+fan_failure                          4
+
+[node_not_responding] n=12548 nodes=275 days_active=384 max/hour=696 at 2004-03-18 13:00:00 top nodes={'node-D7': 92, 'node-D0': 91, 'node-D2': 86, 'node-D6': 86}
+   e.g. line 111927: 368904 node-160 node status 1085567779 1 not responding  [2004-05-26 10:36:19]
+
+[hw_unavailable] n=2969 nodes=257 days_active=121 max/hour=225 at 2004-05-11 10:00:00 top nodes={'node-192': 67, 'node-202': 66, 'node-199': 66, 'node-197': 66}
+   e.g. line 1639: 366020 node-197 unix.hw state_change.unavailable 1085077339 1 Component State Change: Component \042alt0\042 is in the unavailable state (HWID=3028)  [2004-05-20 18:22:19]
+
+[net_niff_down] n=1127 nodes=256 days_active=34 max/hour=224 at 2004-05-11 10:00:00 top nodes={'node-69': 33, 'node-71': 17, 'node-66': 14, 'node-67': 14}
+   e.g. line 41562: 344842 node-97 unix.hw net.niff.down 1084271027 1 NIFF: node node-97 detected a failed network connection on network 5.5.224.0 via interface alt0  [2004-05-11 10:23:47]
+
+[psu_failure] n=564 nodes=98 days_active=156 max/hour=37 at 2005-11-05 18:00:00 top nodes={'node-118': 88, 'node-109': 57, 'node-106': 31, 'node-104': 28}
+   e.g. line 34980: 169479 node-106 node psu 1131213869 1 psu failure\ ambient=31  [2005-11-05 18:04:29]
+
+[temp_threshold] n=969 nodes=24 days_active=7 max/hour=530 at 2005-03-26 10:00:00 top nodes={'Interconnect-0N03': 270, 'Interconnect-0T03': 120, 'Interconnect-0N00': 120, 'Interconnect-0N02': 113}
+   e.g. line 35391: 127775 Interconnect-1N02 switch_module temphigh 1111832970 1 Temperature (41C) exceeds warning threshold  [2005-03-26 10:29:30]
+
+[gige_temp_critical] n=4629 nodes=7 days_active=356 max/hour=7 at 2005-03-20 11:00:00 top nodes={'gige7': 3316, 'gige4': 1114, 'gige6': 190, 'gige3': 5}
+   e.g. line 234750: 185574 gige7 gige temperature 1115388533 1 critical  [2005-05-06 14:08:53]
+
+[power_control_problem] n=355 nodes=16 days_active=21 max/hour=32 at 2004-10-21 16:00:00 top nodes={'Interconnect-1N01': 25, 'Interconnect-1N02': 23, 'Interconnect-0N00': 23, 'Interconnect-0T00': 23}
+   e.g. line 64875: 442790 Interconnect-1N02 switch_module control 1098377100 1 power/control problem  [2004-10-21 16:45:00]
+
+[fs_panic] n=70 nodes=3 days_active=15 max/hour=19 at 2005-11-05 22:00:00 top nodes={'node-D0': 43, 'node-D7': 26, 'node-D6': 1}
+   e.g. line 42508: 31674 node-D0 clusterfilesystem fdmn.panic 1102461042 1 ServerFileSystem: An ServerFileSystem domain panic has occurred on storage122  [2004-12-07 23:10:42]
+
+[boot/halt_error] n=726 nodes=241 days_active=60 max/hour=224 at 2004-05-31 05:00:00 top nodes={'node-0': 12, 'node-224': 11, 'node-225': 10, 'node-235': 9}
+   e.g. line 382958: 373627 node-64 action error 1085979676 1 halt (command 2990) Error: Couldn\047t Connect to console (state = REFUSED)  [2004-05-31 05:01:16]
+
+[fan_failure] n=4 nodes=3 days_active=3 max/hour=1 at 2004-05-30 22:00:00 top nodes={'node-91': 2, 'gige6': 1, 'gige2': 1}
+   e.g. line 42544: 443998 node-91 node fan 1098389910 1 fan failure\ ambient=26  [2004-10-21 20:18:30]
+
+[resourcemgmt_fail] n=50 nodes=2 days_active=1 max/hour=45 at 2006-04-20 17:00:00 top nodes={'node-25': 28, 'node-31': 22}
+   e.g. line 26: 463329 node-31 resourcemgmtdaeomon server subsys 1145553621 1 failed to configure resourcemgmt subsystem err = 10  [2006-04-20 17:20:21]
+
+node status transitions (rows=previous, cols=new):
+content         active  configured out  not responding  running  unknown
+prev                                                                    
+active              38             427             125      655       18
+configured out     289            3980             403    15133       34
+not responding     251            8677            1109     1666        3
+running            680            6709            9860     7617        0
+unknown              5               0               0       50        0
+
+'not responding' onsets: 10597 on 257 nodes
+onsets by size of same-minute burst (distinct nodes): {Interval(0, 1, closed='right'): 558, Interval(1, 2, closed='right'): 60, Interval(2, 10, closed='right'): 444, Interval(10, 50, closed='right'): 3457, Interval(50, 1000, closed='right'): 6078}
+largest same-minute 'not responding' bursts:
+ ts
+2006-03-06 19:03:00    256
+2004-02-25 15:45:00    256
+2004-01-14 16:43:00    225
+2004-05-30 12:48:00    224
+2005-03-26 09:10:00    218
+2004-09-16 13:05:00    192
+2005-11-05 17:10:00    187
+2004-04-10 04:23:00    161
+2005-11-09 09:18:00    160
+2004-03-12 21:30:00    160
+hours from 'not responding' onset to next 'running' on same node: {'count': 10597.0, 'mean': 7.25, 'std': 23.27, 'min': 0.0, '25%': 0.78, '50%': 1.92, '75%': 4.06, 'max': 474.75}
+
+==============================================================================
+6. CASCADE / CORRELATION
+==============================================================================
+node->domain membership learnt from 2108 'Targeting domains' lines: 256 nodes mapped, 0 nodes seen in >1 domain
+nodes per domain: {'node-D0': 32, 'node-D1': 32, 'node-D2': 32, 'node-D3': 32, 'node-D4': 32, 'node-D5': 32, 'node-D6': 32, 'node-D7': 32}
+
+burst 2006-03-06 19:03:00: 256 nodes, domains {'node-D0': 32, 'node-D3': 32, 'node-D4': 32, 'node-D5': 32, 'node-D6': 32, 'node-D7': 32, 'node-D1': 32, 'node-D2': 32}
+   admin halt/shutdown commands in previous 3h: 0; switch PSU-status/power-control lines in previous 30 min: 0
+   events in the 30 min before (category counts): {'other': 6, 'link_error': 6}
+
+burst 2004-02-25 15:45:00: 256 nodes, domains {'node-D0': 32, 'node-D3': 32, 'node-D4': 32, 'node-D5': 32, 'node-D6': 32, 'node-D7': 32, 'node-D1': 32, 'node-D2': 32}
+   admin halt/shutdown commands in previous 3h: 0; switch PSU-status/power-control lines in previous 30 min: 0
+   events in the 30 min before (category counts): {'hw_unavailable': 12, 'other': 3, 'link_interval_expired(noise)': 2}
+
+burst 2004-01-14 16:43:00: 225 nodes, domains {'node-D3': 32, 'node-D4': 32, 'node-D5': 32, 'node-D6': 32, 'node-D7': 32, 'node-D1': 32, 'node-D2': 32}
+   admin halt/shutdown commands in previous 3h: 0; switch PSU-status/power-control lines in previous 30 min: 0
+   events in the 30 min before (category counts): {'other': 4}
+
+burst 2004-05-30 12:48:00: 224 nodes, domains {'node-D3': 32, 'node-D4': 32, 'node-D5': 32, 'node-D6': 32, 'node-D7': 32, 'node-D1': 32, 'node-D2': 32}
+   admin halt/shutdown commands in previous 3h: 0; switch PSU-status/power-control lines in previous 30 min: 0
+   events in the 30 min before (category counts): {'node_not_responding': 6, 'other': 5, 'link_interval_expired(noise)': 1}
+
+burst 2005-03-26 09:10:00: 218 nodes, domains {'node-D3': 32, 'node-D4': 32, 'node-D5': 32, 'node-D6': 32, 'node-D7': 32, 'node-D2': 32, 'node-D0': 16, 'node-D1': 10}
+   admin halt/shutdown commands in previous 3h: 0; switch PSU-status/power-control lines in previous 30 min: 4
+   events in the 30 min before (category counts): {'other': 15, 'psu_failure': 4, 'link_interval_expired(noise)': 2}
+
+isolated onsets (<=2 nodes in the minute): 618
+
+'alt0 unavailable' events with a NIFF-down on the same node within +-10 min: 1205 of 2511
+   lag NIFF-down minus unavailable (s): {'count': 1205.0, 'mean': 27.9, 'std': 57.7, 'min': -422.0, '25%': 36.0, '50%': 39.0, '75%': 42.0, 'max': 571.0}
+
+==============================================================================
+7. PRECURSORS
+==============================================================================
+window  1h before isolated 'not responding' onsets: mean warn events 0.142, share with >=1: 3.2% | random-time control: mean 0.000, share 0.0%
+window 24h before isolated 'not responding' onsets: mean warn events 0.265, share with >=1: 5.7% | random-time control: mean 0.073, share 1.1%
+ambient on psu-failure lines: mean 30.29 vs all ambient readings mean 29.80 (median 30.0 vs 30.0)
+psu failures: 564 lines on 98 nodes; top {'node-118': 88, 'node-109': 57, 'node-106': 31, 'node-104': 28, 'node-166': 23}
+first psu failure per node with ambient history: 17 nodes; mean ambient baseline 30.10 -> last 7 days before failure 30.51; nodes where last7d > baseline: 11
+system hourly warn-event rate: median 0.0, mean 0.33
+   6h before cascade 2006-03-06 19:03:00: hourly warn counts [0, 0, 0, 0, 0]
+   6h before cascade 2004-02-25 15:45:00: hourly warn counts [0, 0, 0, 0, 0]
+   6h before cascade 2004-01-14 16:43:00: hourly warn counts [0, 0, 0, 0, 0]
+   6h before cascade 2004-05-30 12:48:00: hourly warn counts [0, 0, 0, 0, 0]
+   6h before cascade 2005-03-26 09:10:00: hourly warn counts [0, 0, 0, 0, 0]
+
+==============================================================================
+7b. CASE STUDY: 2005-03-26 power/thermal incident (30-min bins)
+==============================================================================
+                     lines  ambient_mean  ambient_max  psu_fail(node)  switch_PSU_status  not_responding  temp_threshold  switch_temp_max_C
+ts                                                                                                                                         
+2005-03-26 00:00:00     66          29.7         35.0               1                  0               0               0                NaN
+2005-03-26 00:30:00    189          33.0         41.0               4                  0               0               1                NaN
+2005-03-26 01:00:00    107          29.9         38.0               2                  0               0               0                NaN
+2005-03-26 01:30:00    107          29.2         38.0               1                  0               1               0                NaN
+2005-03-26 02:00:00     35          28.0         35.0               2                  0               0               0                NaN
+2005-03-26 02:30:00     30          28.7         36.0               0                  0               0               0                NaN
+2005-03-26 03:00:00     23          27.7         32.0               0                  0               0               0                NaN
+2005-03-26 03:30:00      4          27.8         30.0               0                  0               0               0                NaN
+2005-03-26 04:00:00      3          27.0         27.0               0                  0               0               0                NaN
+2005-03-26 04:30:00      6          25.5         26.0               0                  0               0               0                NaN
+2005-03-26 05:00:00      3           NaN          NaN               0                  0               0               0                NaN
+2005-03-26 05:30:00      2          30.0         30.0               0                  0               0               0                NaN
+2005-03-26 06:00:00      5           NaN          NaN               0                  0               0               0                NaN
+2005-03-26 06:30:00      6          27.0         27.0               0                  0               0               0                NaN
+2005-03-26 07:00:00      4           NaN          NaN               0                  0               0               0                NaN
+2005-03-26 08:00:00      2          30.0         31.0               0                  0               0               0                NaN
+2005-03-26 08:30:00      4           NaN          NaN               0                  0               0               0                NaN
+2005-03-26 09:00:00    643          34.1         41.0               4                  4             224               1                NaN
+2005-03-26 09:30:00    128          38.8         47.0               0                  0               0              88               43.0
+2005-03-26 10:00:00    428          37.4         44.0               0                  0               0             398               43.0
+2005-03-26 10:30:00    187          34.4         44.0               0                  0              17             132               43.0
+raw lines around the cascade:
+   126557 node-4 node temperature 1111827905 1 ambient=32   [2005-03-26 09:05:05]
+   126562 Interconnect-0T02 switch_module psu 1111827916 1 PSU status ( off on )   [2005-03-26 09:05:16]
+   126565 full partition status 1111827934 1 starting   [2005-03-26 09:05:34]
+   126567 full partition status 1111827940 1 blocked   [2005-03-26 09:05:40]
+   126572 node-18 node temperature 1111827960 1 ambient=29   [2005-03-26 09:06:00]
+   126571 node-34 node temperature 1111827960 1 ambient=29   [2005-03-26 09:06:00]
+   126570 node-2 node temperature 1111827960 1 ambient=30   [2005-03-26 09:06:00]
+   126573 Interconnect-0T03 switch_module psu 1111827977 1 PSU status ( off on )   [2005-03-26 09:06:17]
+   126574 node-22 node temperature 1111827990 1 ambient=30   [2005-03-26 09:06:30]
+   126575 node-35 node temperature 1111828020 1 ambient=29   [2005-03-26 09:07:00]
+   126576 Interconnect-0N01 switch_module psu 1111828023 1 PSU status ( on off )   [2005-03-26 09:07:03]
+   126577 Interconnect-0N00 switch_module psu 1111828025 1 PSU status ( off on )   [2005-03-26 09:07:05]
+   126578 node-39 node temperature 1111828050 1 ambient=30   [2005-03-26 09:07:30]
+   126579 node-23 node temperature 1111828050 1 ambient=33   [2005-03-26 09:07:30]
+   126580 Interconnect-1N01 switch_module error 1111828144 1 Linkerror event interval expired   [2005-03-26 09:09:04]
+   126581 Interconnect-1N01 switch_module error 1111828145 1 Linkerror event interval expired   [2005-03-26 09:09:05]
+   125969 node-3 node psu 1111796790 1 psu failure\ ambient=31   [2005-03-26 00:26:30]
+   126013 node-91 node psu 1111797180 1 psu failure\ ambient=32   [2005-03-26 00:33:00]
+   126108 node-3 node psu 1111797960 1 psu failure\ ambient=34   [2005-03-26 00:46:00]
+   127966 Interconnect-0N03 switch_module temphigh 1111834770 1 Temperature (41C) exceeds warning threshold   [2005-03-26 10:59:30]
+
+==============================================================================
+8. METRIC-LIKE SIGNALS
+==============================================================================
+node ambient temperature: 54734 readings from 257 nodes, range 22-39 C, mean 29.8
+   days with readings 715; daily mean range 23.0-37.0
+switch temperature threshold lines: 969, values 40-47 C, on 24 switches
+fan-speed lines: 21772 from nodes {'Interconnect-0N00': 21772}; lines with a missing (****) fan: 19344; rpm median 3515, p1 3375, p99 4299, max 96428
+   examples: ['Fan speeds ( 3552 3552 3391 4245 3515 3497 )', 'Fan speeds ( 3552 3534 3375 **** 3515 3479 )', 'Fan speeds ( 3534 3534 3375 **** 3497 3479 )']
+gige switch temperature status counts by switch:
+ content  critical  fan2 has failed  normal  warning
+node                                               
+gige1           1                0     274      277
+gige2           1                1     994      997
+gige3           5                0    7287     7295
+gige4        1114                0    3666     4741
+gige5           2                0    4137     4139
+gige6         190                1   10027    10245
+gige7        3316                0   19431    22045
+gige8           0                0       0        1
+psu failure lines carry ambient=NN too (517 values)
+
+figures written

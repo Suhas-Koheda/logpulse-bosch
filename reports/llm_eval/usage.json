@@ -1,0 +1,78 @@
+{
+ "note": "Recorded from traces/llm_calls.jsonl after one working pass; the full 30-entity evaluation was skipped (change of plan).",
+ "model": "openai/gpt-oss-120b",
+ "explanation": {
+  "calls": 40,
+  "live_calls": 40,
+  "cache_hits": 0,
+  "cache_hit_rate": 0.0,
+  "ok_rate": 0.95,
+  "latency_ms_median": 10609.0,
+  "latency_ms_p95": 40789.449999999975,
+  "tokens_per_live_call_median": 1613.0,
+  "tokens_total_live": 61117,
+  "prompt_tokens": 53757,
+  "completion_tokens": 7360
+ },
+ "template_descriptions": {
+  "calls": 27,
+  "live_calls": 27,
+  "cache_hits": 0,
+  "cache_hit_rate": 0.0,
+  "ok_rate": 0.963,
+  "latency_ms_median": 10197.0,
+  "latency_ms_p95": 17121.3,
+  "tokens_per_live_call_median": 1696.0,
+  "tokens_total_live": 45858,
+  "prompt_tokens": 28962,
+  "completion_tokens": 16896
+ },
+ "all": {
+  "calls": 73,
+  "cache_hits": 0,
+  "cache_hit_rate": 0.0,
+  "prompt_tokens": 90670,
+  "completion_tokens": 25444,
+  "errors": 6,
+  "total_latency_ms": 1107584,
+  "by_purpose": {
+   "template_descriptions": {
+    "calls": 27,
+    "cache_hits": 0,
+    "tokens": 45858
+   },
+   "connectivity_check": {
+    "calls": 1,
+    "cache_hits": 0,
+    "tokens": 374
+   },
+   "profile_draft": {
+    "calls": 4,
+    "cache_hits": 0,
+    "tokens": 4226
+   },
+   "profile_draft_revision": {
+    "calls": 1,
+    "cache_hits": 0,
+    "tokens": 4539
+   },
+   "explanation": {
+    "calls": 40,
+    "cache_hits": 0,
+    "tokens": 61117
+   }
+  }
+ },
+ "demo_query": {
+  "entities_shown": 10,
+  "llm_explanations": 10,
+  "fallbacks": 0
+ },
+ "approx_cost_usd_all_calls": 0.0327,
+ "cost_rate_assumed": "USD 0.15 per 1M input, 0.75 per 1M output (Groq list price for gpt-oss-120b at time of writing; check console)",
+ "repeat_demo_query": {
+  "explanation_calls": 10,
+  "cache_hits": 10,
+  "cache_hit_rate": 1.0
+ }
+}

@@ -1,0 +1,180 @@
+== blocks by file kind (from allocateBlock path)
+ Label                     Anomaly  Normal     All
+kind                                             
+job-files(jar/xml/split)        7      66      73
+job-history                     5      43      48
+task-output(part-*)         16826  558114  574940
+All                         16838  558223  575061
+
+== per job (block counts, anomaly rate, first/last block allocation)
+                    blocks  anomalies               start                 end    rate
+job                                                                                 
+200811092030_0001   36300       1747 2008-11-09 20:35:18 2008-11-09 21:38:08  0.0481
+200811092030_0002   33859       1317 2008-11-09 21:38:21 2008-11-10 01:01:23  0.0389
+200811092030_0003   37216       2270 2008-11-10 01:02:00 2008-11-10 02:07:13  0.0610
+200811092030_0004     645         15 2008-11-10 02:07:29 2008-11-10 06:46:26  0.0233
+200811092030_0005       6          0 2008-11-10 06:55:19 2008-11-10 07:55:11  0.0000
+200811092030_0006       5          0 2008-11-10 08:02:43 2008-11-10 08:02:51  0.0000
+200811092030_0007       6          0 2008-11-10 08:03:54 2008-11-10 09:03:51  0.0000
+200811092030_0008       5          0 2008-11-10 09:10:16 2008-11-10 09:10:25  0.0000
+200811092030_0009       5          1 2008-11-10 09:11:28 2008-11-10 09:12:26  0.2000
+200811101024_0001   36188        851 2008-11-10 10:31:53 2008-11-10 11:36:23  0.0235
+200811101024_0002   35906       1454 2008-11-10 11:36:37 2008-11-10 12:40:50  0.0405
+200811101024_0003   33065        665 2008-11-10 12:40:59 2008-11-10 16:15:13  0.0201
+200811101024_0004     625          3 2008-11-10 16:15:30 2008-11-10 20:53:24  0.0048
+200811101024_0005   36122       1169 2008-11-10 21:02:04 2008-11-10 22:06:27  0.0324
+200811101024_0006       1          1 2008-11-10 22:07:01 2008-11-10 22:07:01  1.0000
+200811101024_0007   36104        615 2008-11-10 22:07:05 2008-11-10 23:12:28  0.0170
+200811101024_0008       5          1 2008-11-10 23:12:46 2008-11-10 23:16:05  0.2000
+200811101024_0009   36253        768 2008-11-11 02:30:43 2008-11-11 03:38:20  0.0212
+200811101024_0010   36395        537 2008-11-11 03:38:31 2008-11-11 04:42:52  0.0148
+200811101024_0011   36097       1614 2008-11-11 04:43:54 2008-11-11 05:47:31  0.0447
+200811101024_0012   36006        513 2008-11-11 05:47:40 2008-11-11 06:51:53  0.0142
+200811101024_0013   36364       1930 2008-11-11 06:52:29 2008-11-11 07:56:12  0.0531
+200811101024_0014   35905        433 2008-11-11 07:56:43 2008-11-11 08:58:52  0.0121
+200811101024_0015   35821        359 2008-11-11 08:59:32 2008-11-11 10:01:43  0.0100
+200811101024_0016   36157        575 2008-11-11 10:01:49 2008-11-11 11:04:13  0.0159
+
+== temporal clustering: anomaly onsets per minute; overdispersion (observed/expected-binomial variance) = 7.5
+minutes with >=1 block start: 1,169; with >=1 anomaly onset: 1,061
+share of anomalies whose block started in the top 10 minutes: 3.1% (those minutes hold 1.0% of blocks)
+share of anomalies whose block started in the top 60 minutes: 15.1% (those minutes hold 6.2% of blocks)
+share of anomalies whose block started in the top 120 minutes: 27.6% (those minutes hold 12.4% of blocks)
+10-min bins: anomaly rate describe
+ count    128.0000
+mean       0.0274
+std        0.0194
+min        0.0000
+10%        0.0086
+50%        0.0202
+90%        0.0552
+99%        0.0698
+max        0.1000
+top 10 ten-minute bins by anomaly count:
+                      size  sum      rate
+t_start                                 
+2008-11-11 04:50:00  5798  406  0.070024
+2008-11-10 01:40:00  5789  401  0.069269
+2008-11-10 01:50:00  5823  395  0.067834
+2008-11-10 01:30:00  5888  366  0.062160
+2008-11-10 01:10:00  6012  364  0.060546
+2008-11-11 07:20:00  6070  336  0.055354
+2008-11-10 01:20:00  5952  328  0.055108
+2008-11-11 07:30:00  6068  319  0.052571
+2008-11-11 07:00:00  5579  314  0.056282
+2008-11-11 07:40:00  6148  306  0.049772
+type  5: n=4,167 first=2008-11-09 21:10:46 last=2008-11-11 11:00:00  busiest hour=2008-11-11 07:00:00 (937 = 22%)  hours with any: 25
+type 31: n=3,225 first=2008-11-09 20:39:28 last=2008-11-11 10:59:35  busiest hour=2008-11-10 01:00:00 (643 = 20%)  hours with any: 23
+type  3: n=2,950 first=2008-11-09 20:38:10 last=2008-11-11 10:59:11  busiest hour=2008-11-10 01:00:00 (636 = 22%)  hours with any: 23
+type  0: n=2,809 first=2008-11-09 20:45:15 last=2008-11-11 10:58:10  busiest hour=2008-11-10 12:00:00 (535 = 19%)  hours with any: 18
+type  4: n=1,240 first=2008-11-09 20:35:30 last=2008-11-11 11:04:13  busiest hour=2008-11-10 01:00:00 (452 = 36%)  hours with any: 19
+type  1: n=  953 first=2008-11-09 20:48:17 last=2008-11-11 11:01:53  busiest hour=2008-11-10 21:00:00 (73 = 8%)  hours with any: 24
+type 21: n=  724 first=2008-11-09 20:35:21 last=2008-11-11 09:56:13  busiest hour=2008-11-09 21:00:00 (237 = 33%)  hours with any: 14
+
+== template mix in burst minutes (>13,358 lines/min):
+ template_id
+E23    0.485
+E21    0.461
+E5     0.013
+E9     0.012
+E11    0.012
+anomaly onsets in burst minutes: 529 of 16838 ; anomaly rate of blocks started in burst minutes: 0.0438 vs overall 0.0293
+minutes where >50% of lines belong to anomalous blocks: 0
+
+== cross-correlation with anomaly onsets/min (lag>0 = signal LEADS anomalies)
+WARN lines from NORMAL blocks: lag0=-0.298  max=0.170 at lag -60  | lag+5=-0.297 lag+15=-0.294 lag+30=-0.272 lag-15=-0.174
+total volume: lag0=0.242  max=0.375 at lag 6  | lag+5=0.349 lag+15=0.233 lag+30=0.179 lag-15=0.193
+
+anomaly episodes (onsets/min >= 39, separated by >30 min): 7
+                   t0  onsets_at_t0  anom_pre30  warn_norm_pre30_per_min  warn_norm_base_per_min  vol_pre30_per_min  vol_base_per_min types
+0 2008-11-09 20:47:00            40         253                      0.0                     NaN             7238.1               NaN  21,3
+1 2008-11-09 23:53:00            39         603                      0.0                   596.0             6922.9            3234.0  4,31
+2 2008-11-10 01:06:00            43         135                      0.0                   351.7             1426.0            3384.7  31,3
+3 2008-11-10 10:39:00            40         162                      5.8                   320.3            21092.6            1054.5   0,3
+4 2008-11-10 21:11:00            39         216                      0.0                   112.7            15400.1             433.4   5,0
+5 2008-11-11 04:44:00            48         283                      0.0                    42.9            14094.7            6490.5   0,5
+6 2008-11-11 06:56:00            47         345                      0.0                     0.0            13651.3           10252.8   5,0
+
+== within-block timing (anomalous blocks). blocks containing an anomaly-only template: 11,144 / 16,838
+seconds from block allocation to first anomaly-only event:
+ count    11144.0
+mean     11985.0
+std      17017.0
+min          0.0
+25%          5.0
+50%       2266.0
+75%      22326.0
+90%      40056.0
+max      53781.0
+by type (median s): {0: 6678.0, 1: 41.0, 4: 38299.0, 5: 6726.0, 7: 3.0, 8: 8565.0, 9: 238.0, 11: 405.0, 12: 6239.0, 13: 61.0, 16: 90.0, 17: 199.0, 20: 24.0, 21: 48306.0, 23: 16.0, 25: 768.0, 27: 50941.0, 28: 105.0, 30: 5249.0, 31: 4.0}
+
+== datanodes: distinct E5 'dest' IPs (nodes that received blocks): 203; distinct src IPs: 203
+E5 lines where src IP == dest IP (client writing from the same machine = 1st pipeline hop): 1.000
+E7 lines that can be attributed to a node via (block_id, pid) -> E5 dest: 1.000
+pids seen on >1 datanode (pid is NOT globally unique): 25,165 of 26,424
+per-node anomaly rate (blocks the node received):
+ count    203.0000
+mean       0.0263
+std        0.0206
+min        0.0155
+5%         0.0180
+50%        0.0216
+95%        0.0347
+max        0.2086
+anomalous blocks: top first-hop nodes: {'10.251.106.10': 451, '10.251.39.160': 384, '10.251.107.50': 229, '10.251.123.33': 221, '10.251.42.84': 143}
+share of anomalies on top-1 / top-5 first-hop node: 0.027 / 0.085  (uniform over 203 nodes would be 0.005 / 0.025)
+Gini of first-hop node counts: all blocks 0.023, anomalous blocks 0.161
+  type  5: top node share 0.019 (10.251.107.50), nodes involved 202
+  type 31: top node share 0.008 (10.251.89.155), nodes involved 202
+  type  3: top node share 0.010 (10.251.91.84), nodes involved 202
+  type  0: top node share 0.098 (10.251.39.160), nodes involved 202
+  type  4: top node share 0.290 (10.251.106.10), nodes involved 199
+  type  1: top node share 0.013 (10.251.203.4), nodes involved 198
+  type 21: top node share 0.029 (10.251.214.175), nodes involved 186
+nodes with highest anomaly z-score:
+                 blocks  anom   rate       z
+dest                                       
+10.251.106.10     5227   956  0.183  65.876
+10.251.39.160     3796   792  0.209  65.547
+10.251.123.33     4102   532  0.130  38.146
+10.251.107.50     4891   475  0.097  28.140
+10.251.91.32      5484   239  0.044   6.282
+10.251.107.227    5716   229  0.040   4.835
+E4 'Got exception while serving' share per serving node:
+ count    202.000
+mean       0.454
+std        0.012
+min        0.351
+5%         0.438
+50%        0.454
+95%        0.470
+max        0.477
+  episode 2008-11-09 20:47:00: 296 anomalous blocks in 10 min, top node share 0.07, distinct nodes 149
+  episode 2008-11-09 23:53:00: 293 anomalous blocks in 10 min, top node share 0.04, distinct nodes 141
+  episode 2008-11-10 01:06:00: 385 anomalous blocks in 10 min, top node share 0.07, distinct nodes 168
+  episode 2008-11-10 10:39:00: 288 anomalous blocks in 10 min, top node share 0.05, distinct nodes 141
+  episode 2008-11-10 21:11:00: 218 anomalous blocks in 10 min, top node share 0.06, distinct nodes 118
+  episode 2008-11-11 04:44:00: 394 anomalous blocks in 10 min, top node share 0.07, distinct nodes 161
+  episode 2008-11-11 06:56:00: 343 anomalous blocks in 10 min, top node share 0.03, distinct nodes 163
+
+== write-latency proxy (E22 allocate -> last E26 blockMap updated), seconds, 1-s resolution
+            count    mean      std  min   50%      90%      99%      max
+Label                                                                   
+Anomaly   10631.0  8145.5  15330.4  0.0  50.0  37403.0  49716.6  51058.0
+Normal   558223.0    69.5    659.3  0.0  38.0     58.0    236.0  51055.0
+10-min median write latency over time: describe
+ count      128.00
+mean       170.13
+std       1495.23
+min          0.00
+25%         30.00
+50%         39.00
+75%         40.00
+max      16949.00
+saved fig3
+saved fig5
+
+== burst minutes: 42 minutes hold 24.9% of all lines
+share of lines from anomalous blocks: in burst minutes 2.37% vs outside 2.65%
+anomaly-only events (E20, E28, E7, ...): 13,174; of which in burst minutes: 35.4%
+anomaly-only events in burst minutes by template: {'E20': 4603, 'E7': 36, 'E28': 21, 'E27': 5}

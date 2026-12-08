@@ -1,0 +1,60 @@
+{
+  "source": "hdfs_v1",
+  "split": {
+    "train_end": "2008-11-10 10:00:00",
+    "valid_end": "2008-11-11 01:00:00",
+    "train_end_epoch": 1226311200,
+    "valid_end_epoch": 1226365200
+  },
+  "features": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E20",
+    "E21",
+    "E22",
+    "E23",
+    "E24",
+    "E25",
+    "E26",
+    "E27",
+    "E28",
+    "E29"
+  ],
+  "feature_source": "block_sessions.count_vector (full trace)",
+  "trained_on": "split == 'train'",
+  "n_train_blocks": 108047,
+  "n_train_anomalous": 5350,
+  "sklearn": "1.9.1",
+  "python": "3.12.3",
+  "created_utc": "2026-12-07T12:40:35Z",
+  "model": "lifecycle rules (no training)",
+  "rules": {
+    "R1": "fewer E26 replica confirmations than E5 receives",
+    "R2": "write pipeline incomplete (fewer than 3 of E9/E11/E26) 600 s after allocation",
+    "R3": "symptom template present"
+  },
+  "symptom_templates": [
+    "E7",
+    "E20",
+    "E27",
+    "E28"
+  ],
+  "grace_s": 600
+}
