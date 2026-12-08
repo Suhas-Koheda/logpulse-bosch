@@ -8,9 +8,10 @@ Provider-neutral interface:
     usage_summary() -> dict       calls, cache hits, tokens and errors read from the trace file
 
 Configuration (real environment variables win over the project-root .env file):
-    LLM_PROVIDER        groq | none   (none/off/false/0/empty disables the LLM; callers then use their fallback)
+    LLM_PROVIDER        groq | openrouter | none   (explicit none/off disables all providers)
     GROQ_API_KEY        secret; never printed, logged, cached or put in an exception
     LLM_MODEL           model id, e.g. a current Groq production chat model (set in .env, not in code)
+    OPENROUTER_API_KEY  optional fallback key; OPENROUTER_MODEL defaults to openrouter/free
     LLM_REASONING_EFFORT optional, passed through for reasoning models (low | medium | high)
     LLM_TIMEOUT_S       optional request timeout in seconds (default 60)
     LLM_MAX_RETRIES     optional attempts for 429/5xx/timeouts (default 5)
@@ -100,12 +101,29 @@ def _config() -> dict:
         "reasoning_effort": get("LLM_REASONING_EFFORT", "").strip(),
         "timeout": float(get("LLM_TIMEOUT_S", "60") or 60),
         "max_retries": max(1, int(get("LLM_MAX_RETRIES", "5") or 5)),
+        "openrouter_key": get("OPENROUTER_API_KEY", "").strip(),
+        "openrouter_model": get("OPENROUTER_MODEL", "openrouter/free").strip() or "openrouter/free",
+        "fallback_provider": get("LLM_FALLBACK_PROVIDER", "openrouter").strip().lower(),
     }
 
 
-def is_enabled() -> bool:
+def _provider_configs() -> list[dict]:
     c = _config()
-    return c["provider"] not in _DISABLED and c["provider"] in _PROVIDERS and bool(c["key"]) and bool(c["model"])
+    if c["provider"] in {"none", "off", "false", "0", "disabled", "no"}:
+        return []
+    configs = []
+    if c["provider"] in _PROVIDERS and c["key"] and c["model"]:
+        configs.append({k: c[k] for k in ("provider", "model", "key", "reasoning_effort", "timeout", "max_retries")})
+    if c["fallback_provider"] == "openrouter" and c["openrouter_key"]:
+        cfg = {k: c[k] for k in ("reasoning_effort", "timeout", "max_retries")}
+        cfg.update(provider="openrouter", model=c["openrouter_model"], key=c["openrouter_key"])
+        if not any(x["provider"] == "openrouter" for x in configs):
+            configs.append(cfg)
+    return configs
+
+
+def is_enabled() -> bool:
+    return bool(_provider_configs())
 
 
 def _why_disabled(c: dict) -> str:
@@ -243,7 +261,20 @@ def _groq_request(c: dict, messages: list, temperature: float, max_tokens: int):
     return text, {"prompt_tokens": int(u.get("prompt_tokens") or 0), "completion_tokens": int(u.get("completion_tokens") or 0)}
 
 
-_PROVIDERS = {"groq": _groq_request}
+def _openrouter_request(c: dict, messages: list, temperature: float, max_tokens: int):
+    """OpenRouter OpenAI-compatible chat completion; openrouter/free selects a free compatible model."""
+    payload = {"model": c["model"], "messages": messages, "temperature": temperature,
+               "max_tokens": max_tokens, "response_format": {"type": "json_object"}}
+    headers = {"Authorization": f"Bearer {c['key']}", "Content-Type": "application/json",
+               "Accept": "application/json", "HTTP-Referer": "https://logpulse.local", "X-Title": "LogPulse"}
+    resp = _post_json_with_retry("https://openrouter.ai/api/v1/chat/completions", headers, payload, c)
+    text = ((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+    usage = resp.get("usage") or {}
+    return text, {"prompt_tokens": int(usage.get("prompt_tokens") or 0),
+                  "completion_tokens": int(usage.get("completion_tokens") or 0)}
+
+
+_PROVIDERS = {"groq": _groq_request, "openrouter": _openrouter_request}
 
 
 # ------------------------------------------------------------------ cache + trace
@@ -274,15 +305,12 @@ def _parse_json_text(text: str):
 
 
 # ------------------------------------------------------------------ public API
-def complete_json(messages: list[dict], schema: dict, *, purpose: str = "", temperature: float = 0.0,
-                  max_tokens: int = 1024) -> dict:
+def _complete_json_with_config(messages: list[dict], schema: dict, c: dict, *, purpose: str = "",
+                              temperature: float = 0.0, max_tokens: int = 1024) -> dict:
     """Send messages, get back a JSON object that validates against `schema`.
 
     Raises LLMUnavailable (disabled / not configured / provider down) or LLMInvalidOutput (two invalid outputs).
     Wrap untrusted text with untrusted() before putting it in messages."""
-    c = _config()
-    if not is_enabled():
-        raise LLMUnavailable(_why_disabled(c))
     full = [{"role": "system", "content": SYSTEM_GUARD + "\n\nRespond with one JSON object only, no prose, that "
              "validates against this JSON schema:\n" + json.dumps(schema, ensure_ascii=False)}] + list(messages)
     key = _cache_key(c, full, schema, temperature, max_tokens)
@@ -334,6 +362,27 @@ def complete_json(messages: list[dict], schema: dict, *, purpose: str = "", temp
     _trace({**base, "cache_hit": False, "latency_ms": round(1000 * (time.monotonic() - t0)),
             "prompt_tokens": pt, "completion_tokens": ct, "attempts": 2, "ok": False, "error": "LLMInvalidOutput"})
     raise LLMInvalidOutput(f"output failed validation twice: {last_err[:300]}")
+
+
+def complete_json(messages: list[dict], schema: dict, *, purpose: str = "", temperature: float = 0.0,
+                  max_tokens: int = 1024) -> dict:
+    """Try the primary configured provider, then the OpenRouter free fallback if available."""
+    configs = _provider_configs()
+    if not configs:
+        raise LLMUnavailable(_why_disabled(_config()))
+    last_error = None
+    for index, cfg in enumerate(configs):
+        try:
+            return _complete_json_with_config(messages, schema, cfg, purpose=purpose,
+                                              temperature=temperature, max_tokens=max_tokens)
+        except (LLMUnavailable, LLMInvalidOutput) as exc:
+            last_error = exc
+            if index + 1 < len(configs):
+                _trace({"purpose": purpose, "provider": cfg["provider"], "model": cfg["model"],
+                        "prompt_hash": "provider-fallback", "cache_hit": False, "latency_ms": 0,
+                        "prompt_tokens": 0, "completion_tokens": 0, "attempts": 0, "ok": False,
+                        "error": f"{type(exc).__name__}; trying fallback provider"})
+    raise last_error or LLMUnavailable("no configured LLM provider")
 
 
 def usage_summary() -> dict:

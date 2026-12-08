@@ -8,6 +8,11 @@ selects prediction, event-sequence, correlation, and drift context before produc
 Model probabilities remain from the frozen predictor; recommendations fall back to deterministic rules if the LLM is
 unavailable. See `reports/day2/MILESTONE_3.md` for the architecture diagram.
 
+For the advisor graph nodes, registered tools, provider fallback, and the live activity log format, see
+[`reports/day2/LANGGRAPH_COMPONENTS.md`](reports/day2/LANGGRAPH_COMPONENTS.md). Configure Groq as the primary
+provider and optionally set `OPENROUTER_API_KEY` for the OpenRouter fallback; credentials belong in the ignored
+`.env` file and must never be committed.
+
 ## One command
 
 ```bash

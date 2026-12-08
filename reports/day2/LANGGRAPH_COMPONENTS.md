@@ -1,0 +1,52 @@
+# LogPulse LangGraph advisor: implementation notes
+
+The prediction models own the numeric risk scores. The advisor graph explains those scores and reasons about event correlation and next actions from the evidence already collected for the current query. Correlation is context for the explanation; it does not modify a frozen bundle's probability.
+
+## Request flow
+
+1. The UI submits a time range or pasted event group to the Prediction Agent.
+2. The Prediction Agent parses/selects known entities, loads the frozen bundle, builds point-in-time features, scores each requested horizon and full-trace model, checks drift, and attaches nearby canonical events. It never trains during a query.
+3. The Correlation Agent compares scored entities and nearby entities using start-time proximity and shared uncommon templates. It returns candidate groups, pairwise evidence, and a confidence heuristic. A group is an association candidate, not proof of a common root cause.
+4. For each displayed entity, the LangGraph advisor gets a prompt plus immutable snapshots of prediction, event, correlation, and drift context. It must call the registered evidence tools before returning a final answer.
+5. The graph validates the returned JSON against the caller's schema. It allows one repair attempt. The Recommendation Agent displays the LLM's plain-language correlation reason and recommendation. If the graph cannot produce valid output, the UI displays the decision-tree explanation and deterministic recommendation.
+
+## Graph nodes and edges
+
+Implemented in [`logpulse/agents/graph.py`](../../logpulse/agents/graph.py):
+
+- **`advisor`** invokes the configured chat model. It may return tool calls or a final JSON answer.
+- **`tools`** executes the model's registered read-only calls through LangGraph `ToolNode`.
+- **`validate`** checks that all four required tools were called, parses the final JSON, and applies the caller-provided schema.
+- **`repair`** gives the model one concise correction request after invalid output.
+- **`failed`** ends the graph without a result, allowing the application fallback to take over.
+
+Edges: `START → advisor`; tool calls route `advisor → tools → advisor`; a final answer routes `advisor → validate`; valid output ends; invalid output routes through `repair → advisor` once, then `failed → END` if still invalid. A recursion limit bounds the graph.
+
+## Registered tools
+
+All tools are defined in `run_advisor_graph` and receive query-scoped data passed by the application. They have no shell, filesystem, database mutation, training, or remediation capability.
+
+| Tool | Read-only input | What the model uses it for |
+|---|---|---|
+| `inspect_prediction` | Frozen-model probabilities, risk labels, feature evidence, and tree path | Explain what the model found and distinguish model evidence from prose |
+| `inspect_event_sequence` | Selected entity's event sequence, descriptions, timestamps, and event IDs | Explain the observed log events in plain language and ground citations |
+| `inspect_correlations` | Candidate group, time/template evidence, confidence, and a bounded set of examples | Explain why entities were grouped and state uncertainty accurately |
+| `inspect_drift` | Query-batch drift summary and thresholds | Qualify the advice if the current data differs from training data |
+
+The tool node returns actual tool messages to the graph. The UI's **Agent activity** log records each selected tool, a bounded preview of each tool result (up to 1,800 characters), schema validation, provider fallback, and workflow completion. These are local in-memory job logs; credentials are not included. The preview is deliberately bounded to keep the page readable.
+
+## Provider routing
+
+Shared provider configuration and structured JSON requests live in [`logpulse/core/llm.py`](../../logpulse/core/llm.py). Set `LLM_PROVIDER=groq` and `GROQ_API_KEY` for the primary provider. Set `OPENROUTER_API_KEY` for fallback; `LLM_FALLBACK_PROVIDER=openrouter` and `OPENROUTER_MODEL=openrouter/free` are the defaults. The LangGraph adapter uses `ChatGroq` for Groq and `ChatOpenAI` with OpenRouter's compatible endpoint for OpenRouter.
+
+If the primary graph call fails or returns schema-invalid output, the graph retries with the next configured provider. The ordinary `complete_json` path uses the same primary-then-fallback order. `LLM_PROVIDER=none` disables all providers. Keep keys in the ignored local `.env` or environment; use `.env.example` as the placeholder-only template.
+
+## Where to inspect behavior
+
+- Graph, tool registrations, routing, validation, retry: `logpulse/agents/graph.py`
+- Provider selection, OpenAI-compatible transports, cache, and trace records: `logpulse/core/llm.py`
+- Prediction/correlation/recommendation orchestration: `logpulse/agents/day2.py` and `logpulse/app/server.py`
+- UI job activity: the **Agent activity** section in the analysis result
+- Architecture image: [`langgraph_advisor.svg`](langgraph_advisor.svg)
+
+The advisor's correlation and recommendation text is generated from model, event, correlation, and drift evidence when the LLM succeeds. It does not change the model probability. When every configured LLM provider is unavailable, the UI visibly labels the deterministic explanation/recommendation fallback.

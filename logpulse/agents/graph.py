@@ -28,16 +28,17 @@ def _content(message) -> str:
     return str(value)
 
 
-def run_advisor_graph(*, messages, schema, prediction, events, correlation, drift, purpose="explanation", progress=None):
+def run_advisor_graph(*, messages, schema, prediction, events, correlation, drift, purpose="explanation", progress=None,
+                      _provider_index=0):
     """Run a bounded LangGraph ReAct loop; the LLM selects registered read-only evidence tools."""
     from logpulse.core import llm
-    cfg = llm._config()
-    if not llm.is_enabled() or cfg["provider"] != "groq":
-        raise llm.LLMUnavailable("LLM is disabled or provider is unsupported")
+    providers = llm._provider_configs()
+    if _provider_index >= len(providers):
+        raise llm.LLMUnavailable("no configured provider available")
+    cfg = providers[_provider_index]
     try:
         from langchain_core.messages import AIMessage, HumanMessage
         from langchain_core.tools import tool
-        from langchain_groq import ChatGroq
         from langgraph.graph import END, START, StateGraph
         from langgraph.prebuilt import ToolNode
     except ImportError:
@@ -75,7 +76,25 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
 
     tools = [inspect_prediction, inspect_event_sequence, inspect_correlations, inspect_drift]
     tool_node = ToolNode(tools)
-    model = ChatGroq(model=cfg["model"], api_key=cfg["key"], temperature=0, max_tokens=2200).bind_tools(tools)
+    try:
+        if cfg["provider"] == "groq":
+            from langchain_groq import ChatGroq
+            model = ChatGroq(model=cfg["model"], api_key=cfg["key"], temperature=0,
+                             max_tokens=2200).bind_tools(tools)
+        elif cfg["provider"] == "openrouter":
+            from langchain_openai import ChatOpenAI
+            model = ChatOpenAI(model=cfg["model"], api_key=cfg["key"], base_url="https://openrouter.ai/api/v1",
+                               temperature=0, max_tokens=2200).bind_tools(tools)
+        else:
+            raise llm.LLMUnavailable(f"unsupported advisor provider: {cfg['provider']}")
+    except (ImportError, Exception) as exc:
+        if progress:
+            progress(f"LLM provider {cfg['provider']} setup failed ({type(exc).__name__})")
+        if _provider_index + 1 < len(providers):
+            return run_advisor_graph(messages=messages, schema=schema, prediction=prediction, events=events,
+                                     correlation=correlation, drift=drift, purpose=purpose, progress=progress,
+                                     _provider_index=_provider_index + 1)
+        raise llm.LLMUnavailable(f"advisor provider setup failed ({type(exc).__name__})") from None
 
     def agent(state: AdvisorState):
         reply = model.invoke(state["messages"])
@@ -92,7 +111,14 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         result = tool_node.invoke(state)
         if progress:
             for message in result.get("messages", []):
-                progress(f"LangGraph executed read-only tool: {getattr(message, 'name', 'evidence tool')}")
+                name = getattr(message, "name", "evidence tool")
+                value = getattr(message, "content", "")
+                if isinstance(value, list):
+                    value = "".join(x.get("text", "") for x in value if isinstance(x, dict))
+                value = str(value)
+                preview = value[:1800] + (" … [tool output truncated in activity view]" if len(value) > 1800 else "")
+                progress(f"LangGraph executed read-only tool: {name}")
+                progress(f"Tool output [{name}]: {preview}")
         return result
 
     def validate(state: AdvisorState):
@@ -148,9 +174,25 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
     try:
         result = graph.compile().invoke({"messages": messages, "repair_count": 0}, config={"recursion_limit": 16})
     except Exception as exc:
+        llm._trace({"purpose": purpose, "provider": cfg["provider"], "model": cfg["model"],
+                    "prompt_hash": hashlib.sha256(prompt_stamp.encode()).hexdigest()[:16], "cache_hit": False,
+                    "latency_ms": round(1000 * (time.monotonic() - start)), "prompt_tokens": 0,
+                    "completion_tokens": 0, "attempts": 1, "ok": False, "error": type(exc).__name__})
+        if progress and _provider_index + 1 < len(providers):
+            progress(f"LLM provider {cfg['provider']} failed ({type(exc).__name__}); switching to {providers[_provider_index + 1]['provider']}")
+        if _provider_index + 1 < len(providers):
+            return run_advisor_graph(messages=messages, schema=schema, prediction=prediction, events=events,
+                                     correlation=correlation, drift=drift, purpose=purpose, progress=progress,
+                                     _provider_index=_provider_index + 1)
         raise llm.LLMUnavailable(f"advisor graph failed ({type(exc).__name__})") from None
     output = result.get("result")
     if output is None:
+        if progress and _provider_index + 1 < len(providers):
+            progress(f"LLM provider {cfg['provider']} returned invalid advisor JSON; switching to {providers[_provider_index + 1]['provider']}")
+        if _provider_index + 1 < len(providers):
+            return run_advisor_graph(messages=messages, schema=schema, prediction=prediction, events=events,
+                                     correlation=correlation, drift=drift, purpose=purpose, progress=progress,
+                                     _provider_index=_provider_index + 1)
         raise llm.LLMInvalidOutput("advisor graph did not produce schema-valid JSON")
     used = []
     prompt_tokens = completion_tokens = 0
