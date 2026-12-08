@@ -1,4 +1,4 @@
-"""The ONLY module that talks to an LLM provider. Everything else calls complete_json().
+"""Provider configuration, safe structured calls, and shared trace/cache helpers.
 
 Provider-neutral interface:
     complete_json(messages, schema, *, purpose, temperature, max_tokens) -> dict   (schema-validated JSON)
@@ -15,8 +15,9 @@ Configuration (real environment variables win over the project-root .env file):
     LLM_TIMEOUT_S       optional request timeout in seconds (default 60)
     LLM_MAX_RETRIES     optional attempts for 429/5xx/timeouts (default 5)
 
-No provider SDK: HTTP goes through urllib from the standard library. To add another provider, write one
-_<name>_request() function below and register it in _PROVIDERS; nothing outside this file changes.
+Ordinary structured calls use urllib. The LangGraph advisor uses langchain-groq for tool calling, with
+credentials and model configuration read through _config(); it records usage through this module's trace helper.
+To add another provider for structured calls, write one _<name>_request() function and register it in _PROVIDERS.
 """
 from __future__ import annotations
 

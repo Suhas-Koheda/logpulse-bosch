@@ -10,9 +10,13 @@
 | Correlation | Group displayed predictions within ten minutes when they share an uncommon template | Incident candidate, confidence, time distance, shared-template evidence; LLM gives a plain-language reason when enabled |
 | Recommendation | Turn model, correlation, and drift context into a next step | LLM action, reasoning, evidence confidence, expected impact; deterministic fallback when LLM is off/unavailable |
 
-The web app coordinates prediction, correlation, reasoning, and recommendation for each query. EDA is shown in **Model Card**. Model training is started from **Onboard / bundle**. When the LLM option is enabled, one response per displayed entity explains its model evidence, reasons about any correlation group, and proposes a next step from the prediction, correlation, and drift context. The Recommendation Agent validates and presents that suggestion. If the LLM is disabled or unavailable, the UI shows the decision-tree branch and deterministic recommendation fallback. No action is executed automatically.
+The web app coordinates prediction, correlation, reasoning, and recommendation for each query. EDA is shown in **Model Card**. Model training is started from **Onboard / bundle**. When the LLM option is enabled, the **LangGraph advisor** runs a bounded tool-calling loop for each displayed entity. Its registered read-only tools are `inspect_prediction`, `inspect_event_sequence`, `inspect_correlations`, and `inspect_drift`; the LLM selects/calls these tools, then returns a schema-checked explanation, correlation reason, and recommended next step. The Recommendation Agent presents the generated suggestion. If the LLM or graph dependencies are unavailable, the UI shows the decision-tree branch and deterministic recommendation fallback. No shell, training, write, or remediation tools are exposed to the advisor.
 
 ## Current architecture
+
+![LangGraph evidence advisor with registered tools](langgraph_advisor.svg)
+
+The diagram above shows the real tool-calling graph implemented in `logpulse/agents/graph.py`.
 
 ```mermaid
 flowchart LR
@@ -25,10 +29,18 @@ flowchart LR
   FB --> PA
   PA --> CA[Correlation agent: rules + time/template evidence]
   CT[(Nearby canonical events)] --> CA
-  PA --> LR[LLM reasoning: prediction evidence + correlation + drift]
+  PA --> LR[LangGraph advisor: LLM selects registered evidence tools]
   CA --> LR
   PA --> LR
-  LR --> RA[Recommendation agent: validate LLM advice or deterministic fallback]
+  LR -.-> T1[inspect_prediction]
+  LR -.-> T2[inspect_event_sequence]
+  LR -.-> T3[inspect_correlations]
+  LR -.-> T4[inspect_drift]
+  T1 --> LR
+  T2 --> LR
+  T3 --> LR
+  T4 --> LR
+  LR --> RA[Recommendation agent: present LLM advice or deterministic fallback]
   CT --> UI[Dashboard: scores, reasons, recommendations]
   PA --> UI
   CA --> UI

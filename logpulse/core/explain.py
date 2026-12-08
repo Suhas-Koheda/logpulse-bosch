@@ -113,7 +113,7 @@ def diff_vs_normal(entity_counts: dict, nearest_normal: dict | None) -> tuple[li
 
 
 def build_messages(entity, runs, templates, top_features, tree_branch, nearest_normal, model_info, normal_example=None,
-                   correlation_context=None, drift_context=None):
+                   correlation_context=None, drift_context=None, return_context=False):
     counts = {}
     for r in runs:
         counts[r["template_id"]] = counts.get(r["template_id"], 0) + r["count"]
@@ -161,9 +161,15 @@ def build_messages(entity, runs, templates, top_features, tree_branch, nearest_n
                  f"re-onboarding recommended {drift_context.get('re_onboarding_recommended')}; "
                  f"reasons: {'; '.join(drift_context.get('reasons', [])) or 'none'}.")
     context = f"\n\nCORRELATION CONTEXT (association, not proof):\n{corr}\n\nDRIFT CONTEXT:\n{drift}"
-    return [{"role": "system", "content": llm.SYSTEM_GUARD + "\n\n" + INSTRUCTIONS},
-            {"role": "user", "content": "Explain this entity, explain the correlation (or say none), and recommend a cautious next step.\n"
-             + llm.untrusted(data + context, "entity_evidence_and_context")}]
+    tool_data = {"evidence": data, "correlation": corr, "drift": drift}
+    system = (llm.SYSTEM_GUARD + "\n\n" + INSTRUCTIONS + "\n\n"
+              "You are a tool-using incident advisor. Before answering, call inspect_prediction and inspect_event_sequence. "
+              "Also call inspect_correlations and inspect_drift before writing the correlation reason or recommendation. "
+              "These are read-only evidence tools. Then return one JSON object matching this schema exactly:\n"
+              + json.dumps(SCHEMA, ensure_ascii=False))
+    msgs = [{"role": "system", "content": system},
+            {"role": "user", "content": f"Analyze entity {entity['entity_id']}. Use the registered evidence tools, then explain the prediction, any correlation, and a safe next step."}]
+    return (msgs, tool_data) if return_context else msgs
 
 
 def explain_entity(entity, events, templates, top_features, tree_branch, nearest_normal, model_info, fallback_reason,
@@ -175,17 +181,26 @@ def explain_entity(entity, events, templates, top_features, tree_branch, nearest
         return {**fb, "note": "LLM disabled"}
     runs = rle(events)
     valid = {e["event_id"] for e in events}
-    msgs = build_messages(entity, runs, templates, top_features, tree_branch, nearest_normal, model_info,
-                          normal_example, correlation_context, drift_context)
+    msgs, context_data = build_messages(entity, runs, templates, top_features, tree_branch, nearest_normal, model_info,
+                                        normal_example, correlation_context, drift_context, return_context=True)
+    corr_for_tools = dict(correlation_context) if correlation_context else None
+    if corr_for_tools is not None:
+        corr_for_tools["template_descriptions"] = {tid: _desc(templates, tid)
+                                                   for tid in corr_for_tools.get("shared_templates", [])}
     for attempt in (1, 2):
         try:
-            out = llm.complete_json(msgs, SCHEMA, purpose="explanation", max_tokens=max_tokens)
+            from logpulse.agents.graph import run_advisor_graph
+            out = run_advisor_graph(messages=msgs, schema=SCHEMA, prediction={"model": model_info,
+                                      "top_features": top_features, "tree_branch": tree_branch,
+                                      "model_reason": fallback_reason}, events=context_data["evidence"],
+                                    correlation=corr_for_tools, drift=drift_context, purpose="explanation")
         except (llm.LLMUnavailable, llm.LLMInvalidOutput) as e:
             return {**fb, "note": f"LLM fallback: {type(e).__name__}"}
         bad = [i for i in out["cited_event_ids"] if i not in valid]
         if not bad and out["cited_event_ids"]:
             res = {"source": "llm", "verdict": out["verdict"], "explanation": out["explanation"],
                    "cited_event_ids": out["cited_event_ids"],
+                   "tools_used": out.get("tools_used", []),
                    "correlation_reason": out["correlation_reason"],
                    "recommendation": {"action": out["recommended_action"], "confidence": out["recommendation_confidence"],
                                       "confidence_basis": out["recommendation_reason"], "expected_impact": out["expected_impact"],

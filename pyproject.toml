@@ -3,7 +3,7 @@ name = "logpulse"
 version = "0.1.0"
 description = "LogPulse: predictive incident intelligence over system logs (Bosch hackathon)"
 requires-python = ">=3.11"
-dependencies = ["pandas", "numpy", "pyarrow", "duckdb", "scikit-learn", "matplotlib"]
+dependencies = ["pandas", "numpy", "pyarrow", "duckdb", "scikit-learn", "matplotlib", "langgraph", "langchain-groq"]
 
 [project.scripts]
 logpulse = "logpulse.cli:main"

@@ -3,6 +3,11 @@
 Predictive incident intelligence over system logs (Bosch hackathon). Day 1 covers HDFS_v1 only. The code is
 adapter-based, so another log source can be added on Day 2 without touching the downstream modules.
 
+The Day 2 advisor uses LangGraph (`logpulse/agents/graph.py`) with registered, read-only evidence tools. The LLM
+selects prediction, event-sequence, correlation, and drift context before producing an explanation and recommendation.
+Model probabilities remain from the frozen predictor; recommendations fall back to deterministic rules if the LLM is
+unavailable. See `reports/day2/MILESTONE_3.md` for the architecture diagram.
+
 ## One command
 
 ```bash

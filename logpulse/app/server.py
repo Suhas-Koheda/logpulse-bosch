@@ -379,9 +379,10 @@ class H(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8050)
+    ap.add_argument("--host", default="127.0.0.1", help="bind address (use this machine's Tailscale IP for tailnet access)")
     a = ap.parse_args()
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), H)
-    print(f"LogPulse app on http://127.0.0.1:{a.port}/", flush=True)
+    srv = ThreadingHTTPServer((a.host, a.port), H)
+    print(f"LogPulse app on http://{a.host}:{a.port}/", flush=True)
     srv.serve_forever()
 
 
