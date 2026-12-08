@@ -22,7 +22,24 @@ Implemented in [`logpulse/agents/graph.py`](../../logpulse/agents/graph.py):
 
 Edges: `START → advisor`; tool calls route `advisor → tools → advisor`; a final answer routes `advisor → validate`; valid output ends; invalid output routes through `repair → advisor` once, then `failed → END` if still invalid. A recursion limit bounds the graph.
 
-## Registered tools
+## Agent tool inventory
+
+The five workflow agents also expose named Python tools through `ToolRegistry`, defined in
+[`logpulse/agents/day2.py`](../../logpulse/agents/day2.py) and [`tool_registry.py`](../../logpulse/agents/tool_registry.py).
+For example, `EDAAgent().tools` lists EDA operations and `EDAAgent().run(dataset)` invokes them. Each agent's
+`agent.tools` property returns tool names and descriptions; its `run()` dispatches through that
+registry. These tools are deterministic application operations. They are not all given to an LLM: onboarding/training
+is kept behind the explicit UI action. The advisor's separate LangGraph tools are listed below.
+
+| Agent | Registered Python tools | What they do |
+|---|---|---|
+| EDA | `summarize_dataset`, `rank_templates` | Read canonical event/entity tables for counts, split coverage, time span, severity descriptions, and frequent templates. |
+| Model Training | `validate_onboarding_inputs`, `train_and_freeze_bundle` | Check the chosen raw file/profile, then onboard and freeze a bundle only after the user starts onboarding. |
+| Prediction | `score_frozen_query` | Score entity IDs or a time range using an existing frozen bundle; never trains. |
+| Correlation | `group_related_entities` | Group nearby entities using shared-template and pairwise evidence. |
+| Recommendation | `recommend_next_step` | Create a safe next step from prediction, correlation, drift, and optional advisor output. |
+
+## LangGraph advisor tools
 
 The four evidence tools are defined in `run_advisor_graph`; `submit_advisor_answer` is a schema-shaped final response tool, not an action tool. They receive only query-scoped context passed by the application. No tool can run shell commands, read arbitrary files, mutate a database, train a model, or perform remediation.
 
