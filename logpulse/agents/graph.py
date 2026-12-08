@@ -28,7 +28,7 @@ def _content(message) -> str:
     return str(value)
 
 
-def run_advisor_graph(*, messages, schema, prediction, events, correlation, drift, purpose="explanation"):
+def run_advisor_graph(*, messages, schema, prediction, events, correlation, drift, purpose="explanation", progress=None):
     """Run a bounded LangGraph ReAct loop; the LLM selects registered read-only evidence tools."""
     from logpulse.core import llm
     cfg = llm._config()
@@ -78,14 +78,22 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
     model = ChatGroq(model=cfg["model"], api_key=cfg["key"], temperature=0, max_tokens=2200).bind_tools(tools)
 
     def agent(state: AdvisorState):
-        return {"messages": [model.invoke(state["messages"])]}
+        reply = model.invoke(state["messages"])
+        for call in getattr(reply, "tool_calls", []):
+            if progress:
+                progress(f"LangGraph advisor selected tool: {call.get('name', 'unknown')}")
+        return {"messages": [reply]}
 
     def tool_or_validate(state: AdvisorState):
         last = state["messages"][-1]
         return "tools" if getattr(last, "tool_calls", None) else "validate"
 
     def run_tools(state: AdvisorState):
-        return tool_node.invoke(state)
+        result = tool_node.invoke(state)
+        if progress:
+            for message in result.get("messages", []):
+                progress(f"LangGraph executed read-only tool: {getattr(message, 'name', 'evidence tool')}")
+        return result
 
     def validate(state: AdvisorState):
         called = {call.get("name") for msg in state["messages"]
@@ -99,6 +107,8 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
             value = llm._parse_json_text(text)
             errors = llm.validate(value, schema)
             if not errors:
+            if progress:
+                progress("LangGraph advisor output passed schema validation")
                 return {"result": value, "validation_error": ""}
             error = "; ".join(errors[:5])
         except (ValueError, TypeError) as exc:

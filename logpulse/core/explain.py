@@ -173,7 +173,7 @@ def build_messages(entity, runs, templates, top_features, tree_branch, nearest_n
 
 
 def explain_entity(entity, events, templates, top_features, tree_branch, nearest_normal, model_info, fallback_reason,
-                   normal_example=None, correlation_context=None, drift_context=None, max_tokens=3000) -> dict:
+                   normal_example=None, correlation_context=None, drift_context=None, progress=None, max_tokens=3000) -> dict:
     """Returns {source: 'llm'|'template', verdict, explanation, cited_event_ids, note?}.
     Never returns a probability or risk: the caller keeps the model's."""
     fb = {"source": "template", "verdict": None, "explanation": fallback_reason, "cited_event_ids": []}
@@ -193,8 +193,10 @@ def explain_entity(entity, events, templates, top_features, tree_branch, nearest
             out = run_advisor_graph(messages=msgs, schema=SCHEMA, prediction={"model": model_info,
                                       "top_features": top_features, "tree_branch": tree_branch,
                                       "model_reason": fallback_reason}, events=context_data["evidence"],
-                                    correlation=corr_for_tools, drift=drift_context, purpose="explanation")
+                                    correlation=corr_for_tools, drift=drift_context, purpose="explanation", progress=progress)
         except (llm.LLMUnavailable, llm.LLMInvalidOutput) as e:
+            if progress:
+                progress(f"LangGraph advisor unavailable; using safe fallback ({type(e).__name__})")
             return {**fb, "note": f"LLM fallback: {type(e).__name__}"}
         bad = [i for i in out["cited_event_ids"] if i not in valid]
         if not bad and out["cited_event_ids"]:

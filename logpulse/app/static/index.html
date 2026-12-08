@@ -365,7 +365,7 @@ $('#q-screen').addEventListener('click', e => { const b=e.target.closest('button
 });
 
 $('#q-run').addEventListener('click', async () => {
-  const btn = $('#q-run'); btn.disabled = true;
+  const btn = $('#q-run'); btn.disabled = true; let liveTrace = [];
   try {
     let body;
     if (qscreen === 'raw') {
@@ -384,18 +384,33 @@ $('#q-run').addEventListener('click', async () => {
     const poll = async () => {
       try {
         const j = await api(`/api/jobs/${job.id}`);
+        liveTrace = j.log || [];
         if (j.status === 'running') {
-          $('#q-out').innerHTML = `<p><span class="spin"></span> prediction pipeline · ${((Date.now()-started)/1000).toFixed(0)} s</p><div class="console">${esc((j.log||[]).join('\n') || 'Starting prediction agent…')}</div>`;
+          $('#q-out').innerHTML = `<p><span class="spin"></span> analysis agents working · ${((Date.now()-started)/1000).toFixed(0)} s</p>${renderAgentTrace(liveTrace, true)}`;
+          const trace = $('#agent-trace-lines'); if (trace) trace.scrollTop = trace.scrollHeight;
           setTimeout(poll, 700); return;
         }
-        if (j.status !== 'done') throw new Error((j.log||[]).join('\n') || 'Prediction job failed');
-        lastQuery = j.result; renderQuery(j.result);
-      } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+        if (j.status !== 'done') { $('#q-out').innerHTML = `<div class="banner err">${esc((j.log||[]).slice(-2).join(' · ') || 'Prediction job failed')}</div>${renderAgentTrace(j.log||[], false)}`; btn.disabled = false; return; }
+        j.result.agent_trace = liveTrace; lastQuery = j.result; renderQuery(j.result);
+      } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}<br><span class="note">Check that LogPulse is running on this PC at http://127.0.0.1:8053/.</span></div>${renderAgentTrace(liveTrace, false)}`; }
       btn.disabled = false;
     };
     poll();
   } catch (e) { $('#q-out').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; btn.disabled = false; }
 });
+
+function traceRole(line){
+  if (/LangGraph|advisor|explanation/i.test(line)) return 'LLM advisor';
+  if (/correlation/i.test(line)) return 'Correlation agent';
+  if (/recommendation/i.test(line)) return 'Recommendation agent';
+  if (/drift/i.test(line)) return 'Drift check';
+  if (/scoring|prediction|features|selected .*entities/i.test(line)) return 'Prediction agent';
+  return 'Workflow';
+}
+function renderAgentTrace(lines, running=false){
+  const rows = (lines||[]).map(line => `<div class="trace-row"><span class="chip">${esc(traceRole(line))}</span><span>${esc(line)}</span></div>`).join('');
+  return `<details class="banner" ${running ? 'open' : ''}><summary>Agent activity · ${(lines||[]).length} steps${running ? ' · live' : ''}</summary><div id="agent-trace-lines" class="console">${rows || 'Waiting for the first agent update…'}</div></details>`;
+}
 
 function renderQuery(r){
   const models = r.models;
@@ -412,7 +427,7 @@ function renderQuery(r){
   const rows = r.entities.map((e, i) => `<tr class="click" data-i="${i}"><td class="mono">${esc(e.entity_id)}</td><td class="mono">${new Date(e.start_ts*1000).toISOString().slice(0,19).replace('T',' ')}</td>` +
     models.map(m => { const x = e.models[m]; return x ? `<td class="n">${fmt(x.probability,2)} <span class="risk ${x.risk}">${x.risk}</span></td>` : '<td></td>'; }).join('') +
     `<td>${e.explanation && e.explanation.source === 'llm' ? '<span class="chip ok">LLM</span>' : (e.explanation && e.explanation.source === 'tree' ? '<span class="chip">decision tree</span>' : (e.explanation && e.explanation.source === 'template' ? '<span class="chip">fallback</span>' : ''))}</td></tr>`).join('');
-  $('#q-out').innerHTML = `<h2>Prediction risk summary</h2><p class="note">Each card counts how many selected ${esc(r.entity_type)} entities each model rates High, Medium, or Low. Horizon models predict risk within their time window; “Full trace” scores the complete stored entity history. A High count is not a probability—click a result below to see its probability.</p><div class="kpis"><div class="kpi"><b>${r.selected.toLocaleString()}</b><span>${esc(r.entity_type)} entities selected</span></div>
+  $('#q-out').innerHTML = `${renderAgentTrace(r.agent_trace||[], false)}<h2>Prediction risk summary</h2><p class="note">Each card counts how many selected ${esc(r.entity_type)} entities each model rates High, Medium, or Low. Horizon models predict risk within their time window; “Full trace” scores the complete stored entity history. A High count is not a probability—click a result below to see its probability.</p><div class="kpis"><div class="kpi"><b>${r.selected.toLocaleString()}</b><span>${esc(r.entity_type)} entities selected</span></div>
     <div class="kpi"><b>${fmt(r.seconds,1)} s</b><span>end to end · trained anything: <b>${r.trained_anything ? 'yes' : 'no'}</b></span></div>${sum}</div>${drift}
     ${agents}${r.missing_ids && r.missing_ids.length ? `<div class="banner warn">unknown ids: ${r.missing_ids.map(esc).join(', ')}</div>` : ''}${corr}
     <p class="note">Top ${r.entities.length} entities by risk. Click a row for the evidence.${u ? ` LLM so far: ${u.calls} calls, ${u.cache_hits} cache hits, ${(u.prompt_tokens + u.completion_tokens).toLocaleString()} tokens.` : ''}</p>

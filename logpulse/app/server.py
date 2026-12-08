@@ -225,9 +225,15 @@ class _Log(io.StringIO):
         self.job = job
 
     def write(self, s):
-        if s.strip():
-            self.job["log"].append(s.rstrip())
+        _record_job_log(self.job, s)
         return len(s)
+
+
+def _record_job_log(job, message):
+    stamp = time.strftime("%H:%M:%S")
+    for line in str(message).splitlines():
+        if line.strip():
+            job["log"].append(f"{stamp}  {line.rstrip()}")
 
 
 def start_job(kind, fn):
@@ -238,12 +244,12 @@ def start_job(kind, fn):
     def run():
         try:
             with redirect_stdout(_Log(job)):
-                job["result"] = fn(lambda s: job["log"].append(str(s)))
+                job["result"] = fn(lambda s: _record_job_log(job, s))
             job["status"] = "done"
         except Exception as e:
             job["status"] = "error"
-            job["log"].append(f"{type(e).__name__}: {e}")
-            job["log"].append(traceback.format_exc(limit=3))
+            _record_job_log(job, f"{type(e).__name__}: {e}")
+            _record_job_log(job, traceback.format_exc(limit=3))
         job["seconds"] = round(time.time() - job["started"], 1)
 
     threading.Thread(target=run, daemon=True).start()
@@ -379,10 +385,9 @@ class H(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8050)
-    ap.add_argument("--host", default="127.0.0.1", help="bind address (use this machine's Tailscale IP for tailnet access)")
     a = ap.parse_args()
-    srv = ThreadingHTTPServer((a.host, a.port), H)
-    print(f"LogPulse app on http://{a.host}:{a.port}/", flush=True)
+    srv = ThreadingHTTPServer(("127.0.0.1", a.port), H)
+    print(f"LogPulse app on http://127.0.0.1:{a.port}/", flush=True)
     srv.serve_forever()
 
 

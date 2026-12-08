@@ -272,7 +272,7 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
             lead["top_features"], lead["tree_branch"], nn,
             {"model": ent["lead_model"], "probability": lead["probability"], "risk": lead["risk"]}, lead["reason"],
             normal_example=normal_example, correlation_context=by_group.get(ent["correlation_group"]),
-            drift_context=out["drift"])
+            drift_context=out["drift"], progress=progress)
         rec_from_llm = ent["explanation"].get("recommendation")
         if rec_from_llm:
             ent["recommendation"] = rec_from_llm
