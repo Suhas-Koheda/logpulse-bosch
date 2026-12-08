@@ -12,10 +12,18 @@ class EDAAgent:
 
     def __init__(self):
         self.registry = ToolRegistry(self.name)
-        self.registry.register("summarize_dataset", "Count canonical events, templates, time span, entities by split, and severities.",
-                               self._summarize_dataset)
-        self.registry.register("rank_templates", "Return the most frequent templates from canonical events.",
-                               self._rank_templates)
+        self.registry.register("describe_numeric_columns", "Return pandas describe statistics for numeric training-event columns.",
+                               self._describe_numeric_columns)
+        self.registry.register("numeric_mode", "Return the most frequent observed value for each numeric training-event column.",
+                               self._numeric_mode)
+        self.registry.register("numeric_correlation_matrix", "Return a df.corr-style matrix for numeric training-event columns.",
+                               self._numeric_correlation_matrix)
+        self.registry.register("categorical_column_profile", "Report cardinality and common values for categorical training-event columns.",
+                               self._categorical_column_profile)
+        self.registry.register("missingness_report", "Count missing values per sampled canonical event column.",
+                               self._missingness_report)
+        self.registry.register("training_feature_recommendations", "Select nonconstant, low-redundancy model features using training rows only.",
+                               self._training_feature_recommendations)
 
     @property
     def tools(self):
@@ -26,35 +34,88 @@ class EDAAgent:
         import duckdb
         from logpulse.core.paths import canonical_dir
         d = canonical_dir(dataset)
-        events, entities = d / "events.parquet", d / "entities.parquet"
-        if not events.exists() or not entities.exists():
+        events, entities, links = d / "events.parquet", d / "entities.parquet", d / "event_entity.parquet"
+        if not events.exists() or not entities.exists() or not links.exists():
             raise FileNotFoundError(f"{dataset} has no canonical tables; onboard it first")
-        return duckdb.connect(), events, entities
+        return duckdb.connect(), events, entities, links
 
-    def _summarize_dataset(self, dataset: str) -> dict:
-        con, events, entities = self._tables(dataset)
-        n_events, first_ts, last_ts, n_templates = con.execute(
-            f"SELECT count(*), min(ts), max(ts), count(DISTINCT template_id) FROM read_parquet('{events}')").fetchone()
-        split_counts = dict(con.execute(
-            f"SELECT split, count(*) FROM read_parquet('{entities}') GROUP BY split ORDER BY split").fetchall())
-        severities = dict(con.execute(
-            f"SELECT severity_raw, count(*) FROM read_parquet('{events}') GROUP BY 1 ORDER BY 1").fetchall())
-        return {"events": n_events, "templates": n_templates, "entities_by_split": split_counts,
-                "first_event_ts": first_ts, "last_event_ts": last_ts,
-                "severity_counts_descriptive_only": severities}
+    def _training_frame(self, dataset: str, sample_size: int = 10000):
+        import duckdb
+        import pandas as pd
+        con, events, entities, links = self._tables(dataset)
+        schema = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{events}')").fetchall()
+        # Analyze scalar columns generically. Nested payloads remain available in the canonical table,
+        # but are not forced into pandas numeric/categorical statistics.
+        scalar = [(name, kind) for name, kind, *_ in schema
+                  if not any(token in str(kind).upper() for token in ("LIST", "STRUCT", "MAP", "UNION"))]
+        cols = ", ".join(f'ev."{name.replace(chr(34), chr(34) * 2)}"' for name, _ in scalar)
+        frame = con.execute(f"""SELECT DISTINCT {cols}
+            FROM read_parquet('{events}') ev
+            JOIN read_parquet('{links}') link USING (event_id)
+            JOIN read_parquet('{entities}') entity USING (entity_id)
+            WHERE entity.split = 'train'
+            ORDER BY ev.seq LIMIT ?""", [max(1, min(int(sample_size), 50000))]).df()
+        return frame
 
-    def _rank_templates(self, dataset: str, limit: int = 10) -> list[dict]:
-        con, events, _ = self._tables(dataset)
-        rows = con.execute(
-            f"SELECT template_id, count(*) AS n FROM read_parquet('{events}') GROUP BY 1 ORDER BY n DESC LIMIT ?",
-            [max(1, min(int(limit), 100))]).fetchall()
-        return [{"template_id": t, "events": n} for t, n in rows]
+    def _describe_numeric_columns(self, frame):
+        numeric = frame.select_dtypes(include=["number", "bool"])
+        if numeric.empty:
+            return {}
+        result = numeric.describe()
+        return result.astype(object).where(result.notna(), None).to_dict()
+
+    def _numeric_mode(self, frame):
+        import pandas as pd
+        numeric = frame.select_dtypes(include=["number", "bool"])
+        if numeric.empty:
+            return {}
+        modes = numeric.mode(dropna=True)
+        if modes.empty:
+            return {}
+        return {str(name): (None if pd.isna(modes.iloc[0][name]) else modes.iloc[0][name].item()
+                            if hasattr(modes.iloc[0][name], "item") else modes.iloc[0][name])
+                for name in numeric.columns}
+
+    def _numeric_correlation_matrix(self, frame):
+        numeric = frame.select_dtypes(include=["number", "bool"])
+        if numeric.shape[1] <= 1:
+            return {}
+        result = numeric.corr()
+        return result.astype(object).where(result.notna(), None).to_dict()
+
+    def _categorical_column_profile(self, frame, top_n: int = 8):
+        from logpulse.core.eda import describe_frame
+        return describe_frame(frame, top_categories=top_n)["categorical_profile"]
+
+    def _missingness_report(self, frame):
+        return {str(name): int(count) for name, count in frame.isna().sum().items()}
+
+    @staticmethod
+    def _training_feature_recommendations(matrix, feature_names):
+        from logpulse.core.eda import select_training_features
+        return select_training_features(matrix, feature_names)
 
     def run(self, dataset: str) -> dict:
-        summary = self.registry.invoke("summarize_dataset", dataset)
-        top_templates = self.registry.invoke("rank_templates", dataset)
-        return {"agent": self.name, "dataset": dataset, **summary, "top_templates": top_templates,
-                "labels_read": False, "raw_file_reread": False}
+        import duckdb
+        from logpulse.core.paths import canonical_dir
+        con, events, entities, _ = self._tables(dataset)
+        d = canonical_dir(dataset)
+        n_events, first_ts, last_ts = con.execute(
+            f"SELECT count(*), min(ts), max(ts) FROM read_parquet('{events}')").fetchone()
+        split_counts = dict(con.execute(
+            f"SELECT split, count(*) FROM read_parquet('{entities}') GROUP BY split ORDER BY split").fetchall())
+        frame = self._training_frame(dataset)
+        tools = self.registry
+        return {"agent": self.name, "dataset": dataset, "events": n_events,
+                "first_event_ts": first_ts, "last_event_ts": last_ts,
+                "entities_by_split": split_counts, "sample_rows": len(frame),
+                "numeric_describe": tools.invoke("describe_numeric_columns", frame),
+                "numeric_mode": tools.invoke("numeric_mode", frame),
+                "numeric_correlation": tools.invoke("numeric_correlation_matrix", frame),
+                "categorical_profile": tools.invoke("categorical_column_profile", frame),
+                "missingness": tools.invoke("missingness_report", frame),
+                "labels_read": False, "raw_file_reread": False,
+                "sample_source": str(d / "events.parquet"), "sample_split": "train"}
 
 
 class ModelTrainingAgent:

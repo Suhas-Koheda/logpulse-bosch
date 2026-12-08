@@ -164,7 +164,8 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
             progress(f"scoring with model {m['name']}")
         mod = _model(b, m["name"])
         X = feats[m["spec"]][0]
-        p = mod["calibrator"].predict(mod["booster"].predict(X))
+        feature_indices = mod["meta"].get("feature_indices", list(range(X.shape[1])))
+        p = mod["calibrator"].predict(mod["booster"].predict(X[:, feature_indices]))
         probs[m["name"]] = p
         risks[m["name"]] = T.risk_level(p, mod["meta"]["risk_thresholds"])
         out["summary"][m["name"]] = {"High": int((risks[m["name"]] == "High").sum()), "Medium": int((risks[m["name"]] == "Medium").sum()),
@@ -179,8 +180,10 @@ def run_query(profile_path, raw_path=None, entities=None, t_from=None, t_to=None
         ent = {"entity_id": row.entity_id, "start_ts": int(row.start_ts), "split": row.split, "models": {}}
         for m in plan:
             mod = _model(b, m["name"])
-            X, names, spec = feats[m["spec"]]
-            xi = X[i]
+            X, full_names, spec = feats[m["spec"]]
+            feature_indices = mod["meta"].get("feature_indices", list(range(X.shape[1])))
+            names = mod["meta"].get("feature_names", full_names)
+            xi = X[i, feature_indices]
             contrib = mod["booster"].predict(xi, pred_contrib=True)
             contrib = np.asarray(contrib.toarray() if hasattr(contrib, "toarray") else contrib).ravel()[:-1]
             xv = np.asarray(xi.toarray()).ravel()

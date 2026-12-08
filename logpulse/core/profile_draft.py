@@ -355,33 +355,19 @@ def draft_profile(raw_path, dataset, label_file=None, out=None, report_dir=None,
     context_files = []
     directory_root = None
     if raw_path.is_dir():
-        from logpulse.agents.file_inspector import FileInspector
+        from logpulse.agents.file_inspector import FileInspector, choose_files_with_tools
         directory_root = raw_path.resolve()
         inspector = FileInspector(raw_path)
-        inventory = inspector.ls()
-        readable = [f for f in inventory if f["readable_text"]]
-        if not readable:
+        if not inspector.ls():
             raise DraftError(f"no readable log or context files found in {raw_path}")
-        chooser_messages = [
-            {"role": "system", "content": llm.SYSTEM_GUARD + "\n\n" + DIRECTORY_INSTRUCTIONS},
-            {"role": "user", "content": "Choose files from this directory inventory.\n" +
-             llm.untrusted(json.dumps(readable, ensure_ascii=False), "directory_inventory")},
-        ]
-        choice = llm.complete_json(chooser_messages, DIRECTORY_SCHEMA, purpose="profile_file_selection", max_tokens=700)
-        allowed = {f["path"] for f in readable}
+        choice = choose_files_with_tools(raw_path, progress=log)
         log_file = choice["log_file"]
         selected_context = list(dict.fromkeys(choice["context_files"]))
-        if log_file not in allowed or Path(log_file).suffix.lower() not in {".log", ".txt"}:
-            raise DraftError("file-selection agent chose a log path that is not an available .log/.txt file")
-        if any(p not in allowed for p in selected_context):
-            raise DraftError("file-selection agent chose a context path outside the supplied directory listing")
         label_name = choice.get("label_file")
-        if label_name is not None and label_name not in allowed:
-            raise DraftError("file-selection agent chose a label path outside the supplied directory listing")
         if label_name and label_name not in selected_context:
             selected_context.append(label_name)
         for rel in selected_context:
-            context_files.append((rel, inspector.read_sample(rel)))
+            context_files.append((rel, inspector.read_context(rel)))
         if label_file is None and label_name:
             label_file = raw_path / label_name
         log(f"directory agent selected log {log_file} and {len(selected_context)} context files")

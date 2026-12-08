@@ -139,7 +139,9 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
     te = (ents.split == "test").values
     t_full = labels.targets(prof, ents, None)
     normal_ids = ents.entity_id[tr & (labels.train_target(t_full, prof["split_epoch"]["train_end"]) == 0)]
-    feats, specs, fstats = {}, {}, {}
+    from logpulse.agents.day2 import EDAAgent
+    eda_agent = EDAAgent()
+    feats, specs, fstats, feature_selection = {}, {}, {}, {}
     for m in plan:
         if m["spec"] in specs:
             continue
@@ -157,14 +159,22 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
         order = np.r_[np.where(tr)[0], np.where(~tr)[0]]
         X = sp.vstack([X_tr, X_rest], format="csr")[np.argsort(order)]
         specs[m["spec"]], feats[m["spec"]] = spec, (X, names)
+        # EDA sees only the training-split candidate feature matrix, never labels,
+        # validation rows, or test rows. Its recommendations define model columns.
+        log(f"EDA Agent: calling training_feature_recommendations on train-only features for {m['spec']}")
+        selection = eda_agent.registry.invoke("training_feature_recommendations", X[tr], names)
+        feature_selection[m["spec"]] = selection
         joblib.dump(spec, bdir / "features" / f"{m['spec']}.pkl")
         spec.markov.to_parquet(bdir / "features" / f"{m['spec']}.markov.parquet", index=False)
         fstats[m["spec"]] = {"offset_s": m["offset"], "n_features": len(names), "vocab_size": len(spec.vocab),
+                             "n_features_selected_by_eda": selection["selected_count"],
                              "clipped_workload_templates": spec.caps, "gap_p999_s": spec.gap_p999,
                              "n_events_p999": spec.n_events_p999, "normal_reference_vectors": int(len(spec.normal_ref)),
                              "markov_transitions": int(len(spec.markov)), "template_freq_train": spec.template_freq}
-        log(f"features[{m['spec']}]: {X.shape[1]} features for {X.shape[0]:,} entities in {time.time() - t0:.0f}s")
+        log(f"EDA[{m['spec']}]: kept {selection['selected_count']}/{selection['candidate_count']} training-varying, low-redundancy features")
+        log(f"features[{m['spec']}]: {X.shape[1]} candidates for {X.shape[0]:,} entities in {time.time() - t0:.0f}s")
     (bdir / "feature_stats.json").write_text(json.dumps(fstats, indent=1))
+    (bdir / "feature_selection.json").write_text(json.dumps(feature_selection, indent=1, default=float))
     # learned drift thresholds: template-mix variability of training-period windows, from the widest feature spec
     widest = max(plan, key=lambda m: float("inf") if m["offset"] is None else m["offset"])["spec"]
     t0 = time.time()
@@ -175,7 +185,14 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
 
     # 5. train, calibrate, tree, validation metrics
     metrics = {"dataset": ds, "fingerprint": fp, "label_info": lab_info, "label_check": chk.to_dict("records"),
-               "template_descriptions": dinfo, "models": {}}
+               "template_descriptions": dinfo,
+               "eda_feature_selection": {spec: {"candidate_count": report["candidate_count"],
+                                                   "selected_count": report["selected_count"],
+                                                   "selected_features": report["selected_features"],
+                                                   "constant_features_dropped": report["constant_features_dropped"],
+                                                   "high_correlation_pairs_dropped": report["high_correlation_pairs_dropped"]}
+                                           for spec, report in feature_selection.items()},
+               "models": {}}
     thr_risk = prof["risk_thresholds"]
     for m in plan:
         t0 = time.time()
@@ -183,15 +200,19 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
         t = labels.targets(prof, ents, m["target_horizon"])
         y_tr = labels.train_target(t[tr], prof["split_epoch"]["train_end"])
         y_va = t.y.values[va].astype(int)
-        mod = T.fit_model(X[tr], y_tr, X[va], y_va, names)
-        p_va = T.predict(mod, X[va])
+        selected_indices = feature_selection[m["spec"]]["selected_indices"]
+        selected_names = [names[i] for i in selected_indices]
+        X_model = X[:, selected_indices]
+        mod = T.fit_model(X_model[tr], y_tr, X_model[va], y_va, selected_names)
+        p_va = T.predict(mod, X_model[va])
         mod["booster"].save_model(str(bdir / "models" / f"{m['name']}.lgb.txt"), num_iteration=mod["best_iteration"])
         joblib.dump(mod["calibrator"], bdir / "models" / f"{m['name']}.calibrator.pkl")
         joblib.dump(mod["tree"], bdir / "trees" / f"{m['name']}.pkl")
-        (bdir / "trees" / f"{m['name']}.txt").write_text(T.tree_text(mod["tree"], names))
+        (bdir / "trees" / f"{m['name']}.txt").write_text(T.tree_text(mod["tree"], selected_names))
         meta = {**m, "threshold": mod["threshold"], "risk_thresholds": thr_risk, "best_iteration": mod["best_iteration"],
                 "train_rows_used": mod["train_rows"], "train_positives_known_by_cutoff": mod["train_positives"],
-                "feature_names": names}
+                "feature_names": selected_names, "feature_indices": selected_indices,
+                "feature_selection_source": "training-split EDA (variance/correlation; no labels)"}
         (bdir / "models" / f"{m['name']}.meta.json").write_text(json.dumps(meta, indent=1))
         metrics["models"][m["name"]] = {
             "meaning": m["meaning"], "threshold": mod["threshold"], "best_iteration": mod["best_iteration"],
@@ -200,6 +221,7 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
             "validation_periods": T.period_spread(y_va, p_va, mod["threshold"], ents.start_ts.values[va], int(prof["validation_periods"])),
             "validation_risk_levels": pd.Series(T.risk_level(p_va, thr_risk)).value_counts().to_dict(),
             "validation_vocabulary": vocab_breakdown(X[va], names, y_va, p_va, mod["threshold"]),
+            "features_selected": len(selected_names),
         }
         v = metrics["models"][m["name"]]["validation"]
         log(f"model {m['name']}: validation P {v['precision']:.3f} R {v['recall']:.3f} F1 {v['f1']:.3f} PR-AUC {v['pr_auc']:.3f} ({time.time() - t0:.0f}s)")
@@ -215,7 +237,8 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
 
     # 7. test, scored once with the frozen artifacts
     test = score_test(bdir, prof, ents, feats, te, log=log)
-    return {"status": "onboarded", "bundle": str(bdir), "fingerprint": fp, "seconds": round(time.time() - t_start), "test": test}
+    return {"status": "onboarded", "bundle": str(bdir), "fingerprint": fp, "seconds": round(time.time() - t_start),
+            "test": test, "eda_feature_selection": metrics["eda_feature_selection"]}
 
 
 def score_test(bdir, prof, ents, feats, te, log=print):
@@ -230,7 +253,8 @@ def score_test(bdir, prof, ents, feats, te, log=print):
         cal = joblib.load(bdir / "models" / f"{m['name']}.calibrator.pkl")
         meta = json.loads((bdir / "models" / f"{m['name']}.meta.json").read_text())
         X, names = feats[m["spec"]]
-        p = cal.predict(booster.predict(X[te]))
+        indices = meta.get("feature_indices", list(range(X.shape[1])))
+        p = cal.predict(booster.predict(X[te][:, indices]))
         y = labels.targets(prof, ents, m["target_horizon"]).y.values[te].astype(int)
         res["models"][m["name"]] = T.scores(y, p, meta["threshold"])
         res["models"][m["name"]]["vocabulary"] = vocab_breakdown(X[te], names, y, p, meta["threshold"])

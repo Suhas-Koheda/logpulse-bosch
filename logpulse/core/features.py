@@ -28,7 +28,7 @@ from .paths import canonical_dir
 from .templating import UNSEEN
 
 OTHER = "__other__"
-FEATURE_VERSION = "3"   # bump when feature definitions change: part of the dataset fingerprint
+FEATURE_VERSION = "4"   # bump when feature definitions/selection change: part of the dataset fingerprint
 START, END = "__start__", "__end__"
 ALPHA = 0.1
 

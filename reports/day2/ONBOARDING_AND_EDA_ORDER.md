@@ -77,6 +77,7 @@ training events, and train-only feature selection during model onboarding.
 | Stage | Tool | What it does |
 | --- | --- | --- |
 | EDA | `describe_numeric_columns` | Pandas-style numeric summary statistics over a bounded training-event sample |
+| EDA | `numeric_mode` | Most frequent observed numeric value per column |
 | EDA | `numeric_correlation_matrix` | `df.corr()`-style correlation matrix over numeric columns |
 | EDA | `categorical_column_profile` | Category cardinality and common values |
 | EDA | `missingness_report` | Null counts for sampled canonical columns |
@@ -113,6 +114,13 @@ No onboarding, full-data processing, or test suite was run to prepare this
 write-up. The 8054 screen's shown log reaches contract-table construction; it
 does not yet establish whether labels pass or whether feature-selection EDA will
 run for this dataset.
+
+Onboarding activity is appended to `.cache/job_logs/<job-id>.jsonl` (ignored by
+Git), including agent messages, tool calls, build progress, errors, and captured
+pipeline stdout. `GET /api/job-logs/<job-id>` retrieves a trace after a page
+refresh or app restart; the Onboard panel links to it. Tool previews are bounded
+in the live activity UI. These traces can contain dataset-derived output, but
+provider credentials are not written to them.
 
 ## Full product flow
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import re
 import threading
 import time
 import traceback
@@ -91,12 +92,17 @@ def query(body):
     prof_path = _profiles()[body["dataset"]]
     def run(log):
         t0 = time.time()
-        r = PredictionAgent().run(prof_path,
-            entities=body.get("entities") if body.get("mode") == "entities" else None,
-            t_from=body.get("from") if body.get("mode") != "entities" else None,
-            t_to=body.get("to") if body.get("mode") != "entities" else None,
-            model=body.get("model") or None, now=body.get("now") or None,
-            use_llm=bool(body.get("use_llm")), limit=int(body.get("limit") or 15), progress=log)
+        query_args = {"entities": body.get("entities") if body.get("mode") == "entities" else None,
+                      "t_from": body.get("from") if body.get("mode") != "entities" else None,
+                      "t_to": body.get("to") if body.get("mode") != "entities" else None,
+                      "model": body.get("model") or None, "now": body.get("now") or None,
+                      "use_llm": False, "limit": int(body.get("limit") or 15), "progress": log}
+        if body.get("use_llm"):
+            from logpulse.agents.workflow_graph import run_workflow
+            r = run_workflow(action="analysis", dataset=body["dataset"], profile_path=prof_path,
+                             query_args=query_args, use_llm=True, progress=log)
+        else:
+            r = PredictionAgent().run(prof_path, **query_args)
         r["seconds"] = round(time.time() - t0, 1)
         return r
     return start_job("query", run)
@@ -171,25 +177,26 @@ def browse_path(raw_path=""):
     p = Path(raw_path) if raw_path else ROOT
     p = p if p.is_absolute() else ROOT / p
     p = p.resolve()
-    try:
-        p.relative_to(ROOT.resolve())
-    except ValueError:
-        raise ValueError("browse paths must stay inside the project folder")
     if not p.exists():
         raise FileNotFoundError(f"path not found: {p}")
     if p.is_file():
         p = p.parent
+    def shown(path):
+        try:
+            return str(path.relative_to(ROOT.resolve())) or "."
+        except ValueError:
+            return str(path)
     entries = []
     for child in sorted(p.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower())):
         if child.name.startswith("."):
             continue
         if child.is_dir():
-            entries.append({"name": child.name, "path": str(child.relative_to(ROOT)), "kind": "directory"})
+            entries.append({"name": child.name, "path": shown(child), "kind": "directory"})
         elif child.suffix.lower() in {".log", ".txt", ".csv"}:
-            entries.append({"name": child.name, "path": str(child.relative_to(ROOT)), "kind": "file",
+            entries.append({"name": child.name, "path": shown(child), "kind": "file",
                             "bytes": child.stat().st_size})
-    parent = str(p.parent.relative_to(ROOT)) if p != ROOT else None
-    return {"current": str(p.relative_to(ROOT)), "parent": parent, "entries": entries}
+    parent = shown(p.parent) if p != ROOT else None
+    return {"current": shown(p), "parent": parent, "entries": entries}
 
 
 def metrics(dataset):
@@ -213,8 +220,16 @@ def metrics(dataset):
     except Exception:
         pass
     trees = {p.stem: p.read_text() for p in sorted((b / "trees").glob("*.txt"))}
+    selection_path = b / "feature_selection.json"
+    selection = json.loads(selection_path.read_text()) if selection_path.exists() else {}
+    selection_summary = {spec: {key: report.get(key) for key in
+                                ("method", "rows", "candidate_count", "selected_count", "selected_features",
+                                 "constant_features_dropped", "correlation_threshold", "high_correlation_pairs_dropped",
+                                 "feature_statistics", "describe_sample", "mode_sample")}
+                         for spec, report in selection.items()}
     return {"dataset": dataset, "bundle": str(b.relative_to(ROOT)), "fingerprint": fp, "fingerprint_parts": parts,
             "label_check": m.get("label_check"), "label_info": m.get("label_info"), "feature_stats": fs,
+            "feature_selection": selection_summary,
             "templates": tps, "trees": trees,
             "drift_reference": json.loads((b / "drift_reference.json").read_text()) if (b / "drift_reference.json").exists() else None}
 
@@ -233,12 +248,26 @@ def _record_job_log(job, message):
     stamp = time.strftime("%H:%M:%S")
     for line in str(message).splitlines():
         if line.strip():
-            job["log"].append(f"{stamp}  {line.rstrip()}")
+            rendered = f"{stamp}  {line.rstrip()}"
+            job["log"].append(rendered)
+            if len(job["log"]) > 5000:
+                del job["log"][:1000]
+            try:
+                path = job.get("log_file")
+                if path:
+                    with open(path, "a", encoding="utf-8") as stream:
+                        stream.write(json.dumps({"time": stamp, "message": line.rstrip()}, ensure_ascii=False) + "\n")
+            except OSError:
+                pass
 
 
 def start_job(kind, fn):
     jid = uuid.uuid4().hex[:8]
-    job = {"id": jid, "kind": kind, "status": "running", "log": [], "result": None, "started": time.time()}
+    log_dir = ROOT / ".cache" / "job_logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    job = {"id": jid, "kind": kind, "status": "running", "log": [], "result": None,
+           "log_file": str(log_dir / f"{jid}.jsonl"), "started": time.time()}
+    _record_job_log(job, f"{kind} job started; persistent trace: .cache/job_logs/{jid}.jsonl")
     JOBS[jid] = job
 
     def run():
@@ -250,26 +279,30 @@ def start_job(kind, fn):
             job["status"] = "error"
             _record_job_log(job, f"{type(e).__name__}: {e}")
             _record_job_log(job, traceback.format_exc(limit=3))
+        _record_job_log(job, f"{kind} job finished with status={job['status']}")
         job["seconds"] = round(time.time() - job["started"], 1)
 
     threading.Thread(target=run, daemon=True).start()
-    return job
+    public_job = {k: v for k, v in job.items() if k != "log_file"}
+    public_job["persistent_log_url"] = f"/api/job-logs/{jid}"
+    return public_job
 
 
 def onboard_job(body):
-    from logpulse.agents.day2 import ModelTrainingAgent
     from logpulse.core import profile as P
+    from logpulse.agents.workflow_graph import run_workflow
     path = _profiles()[body["dataset"]]
     prof = P.load(path)
-    return start_job("onboard", lambda log: ModelTrainingAgent().run(
-        _raw(prof), path, force=bool(body.get("force")), log=log))
+    return start_job("onboard", lambda log: run_workflow(
+        action="onboard", dataset=body["dataset"], raw_path=_raw(prof), profile_path=path,
+        force=bool(body.get("force")), progress=log))
 
 
 def eda_summary(dataset):
-    from logpulse.agents.day2 import EDAAgent
+    from logpulse.agents.workflow_graph import run_workflow
     if dataset not in _profiles():
         raise KeyError(f"unknown dataset profile: {dataset}")
-    return EDAAgent().run(dataset)
+    return run_workflow(action="eda", dataset=dataset)
 
 
 def draft_job(body):
@@ -357,7 +390,27 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, eda_summary(q["dataset"]))
             if u.path.startswith("/api/jobs/"):
                 j = JOBS.get(u.path.rsplit("/", 1)[-1])
-                return self._send(200 if j else 404, j or {"error": "no such job"})
+                if not j:
+                    return self._send(404, {"error": "no such job"})
+                public_job = {k: v for k, v in j.items() if k != "log_file"}
+                public_job["persistent_log_url"] = f"/api/job-logs/{j['id']}"
+                return self._send(200, public_job)
+            if u.path.startswith("/api/job-logs/"):
+                jid = u.path.rsplit("/", 1)[-1]
+                if not re.fullmatch(r"[a-f0-9]{8}", jid):
+                    return self._send(400, {"error": "invalid job id"})
+                path = ROOT / ".cache" / "job_logs" / f"{jid}.jsonl"
+                if not path.is_file():
+                    return self._send(404, {"error": "no persistent log for this job"})
+                return self._send(200, {"id": jid, "log": path.read_text(encoding="utf-8").splitlines()})
+            if u.path.startswith("/api/job-logs/"):
+                jid = u.path.rsplit("/", 1)[-1]
+                if not re.fullmatch(r"[a-f0-9]{8}", jid):
+                    return self._send(400, {"error": "invalid job id"})
+                path = ROOT / ".cache" / "job_logs" / f"{jid}.jsonl"
+                if not path.is_file():
+                    return self._send(404, {"error": "no persistent log for this job"})
+                return self._send(200, {"id": jid, "log": path.read_text(encoding="utf-8").splitlines()})
             self._send(404, {"error": "not found"})
         except Exception as e:
             self._err(e)
