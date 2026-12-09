@@ -20,17 +20,17 @@ Ordinary structured calls use urllib. The LangGraph advisor uses langchain-groq 
 credentials and model configuration read through _config(); it records usage through this module's trace helper.
 To add another provider for structured calls, write one _<name>_request() function and register it in _PROVIDERS.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
 import os
 import re
-import socket
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,8 +91,10 @@ def _load_dotenv(path: Path) -> dict:
 
 def _config() -> dict:
     env = _load_dotenv(ENV_PATH)
+
     def get(k, d=""):
-        return os.environ.get(k, env.get(k, d))   # real environment variables win over .env
+        return os.environ.get(k, env.get(k, d))  # real environment variables win over .env
+
     provider = get("LLM_PROVIDER", "").strip().lower()
     return {
         "provider": provider,
@@ -215,7 +217,7 @@ def _http_post(url: str, headers: dict, body: bytes, timeout: float):
             return r.status, dict(r.headers), r.read()
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers or {}), e.read() or b""
-    except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
         raise _Transient(type(e).__name__) from None
 
 
@@ -241,7 +243,7 @@ def _post_json_with_retry(url: str, headers: dict, payload: dict, c: dict) -> di
         try:
             delay = float(hl.get("retry-after", ""))
         except ValueError:
-            delay = min(30.0, 1.0 * (2 ** attempt))
+            delay = min(30.0, 1.0 * (2**attempt))
         _sleep(max(0.0, min(delay, 60.0)))
     raise LLMUnavailable(f"provider unavailable after {c['max_retries']} attempts ({last})")
 
@@ -249,29 +251,53 @@ def _post_json_with_retry(url: str, headers: dict, payload: dict, c: dict) -> di
 # ------------------------------------------------------------------ providers
 def _groq_request(c: dict, messages: list, temperature: float, max_tokens: int):
     """Groq's OpenAI-compatible chat completions API in JSON-object mode. Returns (text, usage)."""
-    payload = {"model": c["model"], "messages": messages, "temperature": temperature,
-               "max_completion_tokens": max_tokens, "response_format": {"type": "json_object"}}
+    payload = {
+        "model": c["model"],
+        "messages": messages,
+        "temperature": temperature,
+        "max_completion_tokens": max_tokens,
+        "response_format": {"type": "json_object"},
+    }
     if c["reasoning_effort"]:
         payload["reasoning_effort"] = c["reasoning_effort"]
-    headers = {"Authorization": f"Bearer {c['key']}", "Content-Type": "application/json",
-               "Accept": "application/json", "User-Agent": "logpulse/0.1"}
+    headers = {
+        "Authorization": f"Bearer {c['key']}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "logpulse/0.1",
+    }
     resp = _post_json_with_retry("https://api.groq.com/openai/v1/chat/completions", headers, payload, c)
     text = ((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
     u = resp.get("usage") or {}
-    return text, {"prompt_tokens": int(u.get("prompt_tokens") or 0), "completion_tokens": int(u.get("completion_tokens") or 0)}
+    return text, {
+        "prompt_tokens": int(u.get("prompt_tokens") or 0),
+        "completion_tokens": int(u.get("completion_tokens") or 0),
+    }
 
 
 def _openrouter_request(c: dict, messages: list, temperature: float, max_tokens: int):
     """OpenRouter OpenAI-compatible chat completion; openrouter/free selects a free compatible model."""
-    payload = {"model": c["model"], "messages": messages, "temperature": temperature,
-               "max_tokens": max_tokens, "response_format": {"type": "json_object"}}
-    headers = {"Authorization": f"Bearer {c['key']}", "Content-Type": "application/json",
-               "Accept": "application/json", "HTTP-Referer": "https://logpulse.local", "X-Title": "LogPulse"}
+    payload = {
+        "model": c["model"],
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "response_format": {"type": "json_object"},
+    }
+    headers = {
+        "Authorization": f"Bearer {c['key']}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "HTTP-Referer": "https://logpulse.local",
+        "X-Title": "LogPulse",
+    }
     resp = _post_json_with_retry("https://openrouter.ai/api/v1/chat/completions", headers, payload, c)
     text = ((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
     usage = resp.get("usage") or {}
-    return text, {"prompt_tokens": int(usage.get("prompt_tokens") or 0),
-                  "completion_tokens": int(usage.get("completion_tokens") or 0)}
+    return text, {
+        "prompt_tokens": int(usage.get("prompt_tokens") or 0),
+        "completion_tokens": int(usage.get("completion_tokens") or 0),
+    }
 
 
 _PROVIDERS = {"groq": _groq_request, "openrouter": _openrouter_request}
@@ -279,8 +305,18 @@ _PROVIDERS = {"groq": _groq_request, "openrouter": _openrouter_request}
 
 # ------------------------------------------------------------------ cache + trace
 def _cache_key(c: dict, messages: list, schema: dict, temperature: float, max_tokens: int) -> str:
-    blob = json.dumps({"provider": c["provider"], "model": c["model"], "messages": messages, "schema": schema,
-                       "temperature": temperature, "max_tokens": max_tokens}, sort_keys=True, ensure_ascii=False)
+    blob = json.dumps(
+        {
+            "provider": c["provider"],
+            "model": c["model"],
+            "messages": messages,
+            "schema": schema,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+    )
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
@@ -291,7 +327,7 @@ def _cache_path(c: dict, key: str) -> Path:
 
 def _trace(rec: dict) -> None:
     TRACE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    rec = {"utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"), **rec}
+    rec = {"utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"), **rec}
     with open(TRACE_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
@@ -305,14 +341,21 @@ def _parse_json_text(text: str):
 
 
 # ------------------------------------------------------------------ public API
-def _complete_json_with_config(messages: list[dict], schema: dict, c: dict, *, purpose: str = "",
-                              temperature: float = 0.0, max_tokens: int = 1024) -> dict:
+def _complete_json_with_config(
+    messages: list[dict], schema: dict, c: dict, *, purpose: str = "", temperature: float = 0.0, max_tokens: int = 1024
+) -> dict:
     """Send messages, get back a JSON object that validates against `schema`.
 
     Raises LLMUnavailable (disabled / not configured / provider down) or LLMInvalidOutput (two invalid outputs).
     Wrap untrusted text with untrusted() before putting it in messages."""
-    full = [{"role": "system", "content": SYSTEM_GUARD + "\n\nRespond with one JSON object only, no prose, that "
-             "validates against this JSON schema:\n" + json.dumps(schema, ensure_ascii=False)}] + list(messages)
+    full = [
+        {
+            "role": "system",
+            "content": SYSTEM_GUARD + "\n\nRespond with one JSON object only, no prose, that "
+            "validates against this JSON schema:\n" + json.dumps(schema, ensure_ascii=False),
+        },
+        *list(messages),
+    ]
     key = _cache_key(c, full, schema, temperature, max_tokens)
     base = {"purpose": purpose, "provider": c["provider"], "model": c["model"], "prompt_hash": key[:16]}
     cp = _cache_path(c, key)
@@ -320,8 +363,18 @@ def _complete_json_with_config(messages: list[dict], schema: dict, c: dict, *, p
         try:
             cached = json.loads(cp.read_text(encoding="utf-8"))["response"]
             if not validate(cached, schema):
-                _trace({**base, "cache_hit": True, "latency_ms": 0, "prompt_tokens": 0, "completion_tokens": 0,
-                        "attempts": 0, "ok": True, "error": None})
+                _trace(
+                    {
+                        **base,
+                        "cache_hit": True,
+                        "latency_ms": 0,
+                        "prompt_tokens": 0,
+                        "completion_tokens": 0,
+                        "attempts": 0,
+                        "ok": True,
+                        "error": None,
+                    }
+                )
                 return cached
         except (OSError, ValueError, KeyError):
             pass  # unreadable or stale cache entry: fall through and call the provider
@@ -343,29 +396,70 @@ def _complete_json_with_config(messages: list[dict], schema: dict, c: dict, *, p
         except _ProviderJSONError as e:
             text, obj, errs = "", None, [str(e)]
         except LLMUnavailable as e:
-            _trace({**base, "cache_hit": False, "latency_ms": round(1000 * (time.monotonic() - t0)),
-                    "prompt_tokens": pt, "completion_tokens": ct, "attempts": attempt, "ok": False, "error": type(e).__name__})
+            _trace(
+                {
+                    **base,
+                    "cache_hit": False,
+                    "latency_ms": round(1000 * (time.monotonic() - t0)),
+                    "prompt_tokens": pt,
+                    "completion_tokens": ct,
+                    "attempts": attempt,
+                    "ok": False,
+                    "error": type(e).__name__,
+                }
+            )
             raise
         if not errs:
             cp.parent.mkdir(parents=True, exist_ok=True)
             tmp = cp.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"response": obj, "purpose": purpose, "model": c["model"]}, ensure_ascii=False), encoding="utf-8")
+            tmp.write_text(
+                json.dumps({"response": obj, "purpose": purpose, "model": c["model"]}, ensure_ascii=False),
+                encoding="utf-8",
+            )
             tmp.replace(cp)
-            _trace({**base, "cache_hit": False, "latency_ms": round(1000 * (time.monotonic() - t0)),
-                    "prompt_tokens": pt, "completion_tokens": ct, "attempts": attempt, "ok": True, "error": None})
+            _trace(
+                {
+                    **base,
+                    "cache_hit": False,
+                    "latency_ms": round(1000 * (time.monotonic() - t0)),
+                    "prompt_tokens": pt,
+                    "completion_tokens": ct,
+                    "attempts": attempt,
+                    "ok": True,
+                    "error": None,
+                }
+            )
             return obj
         last_err = "; ".join(errs[:5])
         if text:
-            convo = convo + [{"role": "assistant", "content": text}]
-        convo = convo + [{"role": "user", "content": "Your previous output was invalid: " + last_err +
-                          ". Return only one corrected JSON object that validates against the schema."}]
-    _trace({**base, "cache_hit": False, "latency_ms": round(1000 * (time.monotonic() - t0)),
-            "prompt_tokens": pt, "completion_tokens": ct, "attempts": 2, "ok": False, "error": "LLMInvalidOutput"})
+            convo = [*convo, {"role": "assistant", "content": text}]
+        convo = [
+            *convo,
+            {
+                "role": "user",
+                "content": "Your previous output was invalid: "
+                + last_err
+                + ". Return only one corrected JSON object that validates against the schema.",
+            },
+        ]
+    _trace(
+        {
+            **base,
+            "cache_hit": False,
+            "latency_ms": round(1000 * (time.monotonic() - t0)),
+            "prompt_tokens": pt,
+            "completion_tokens": ct,
+            "attempts": 2,
+            "ok": False,
+            "error": "LLMInvalidOutput",
+        }
+    )
     raise LLMInvalidOutput(f"output failed validation twice: {last_err[:300]}")
 
 
-def complete_json(messages: list[dict], schema: dict, *, purpose: str = "", temperature: float = 0.0,
-                  max_tokens: int = 1024) -> dict:
+def complete_json(
+    messages: list[dict], schema: dict, *, purpose: str = "", temperature: float = 0.0, max_tokens: int = 1024
+) -> dict:
     """Try the primary configured provider, then the OpenRouter free fallback if available."""
     configs = _provider_configs()
     if not configs:
@@ -373,15 +467,27 @@ def complete_json(messages: list[dict], schema: dict, *, purpose: str = "", temp
     last_error = None
     for index, cfg in enumerate(configs):
         try:
-            return _complete_json_with_config(messages, schema, cfg, purpose=purpose,
-                                              temperature=temperature, max_tokens=max_tokens)
+            return _complete_json_with_config(
+                messages, schema, cfg, purpose=purpose, temperature=temperature, max_tokens=max_tokens
+            )
         except (LLMUnavailable, LLMInvalidOutput) as exc:
             last_error = exc
             if index + 1 < len(configs):
-                _trace({"purpose": purpose, "provider": cfg["provider"], "model": cfg["model"],
-                        "prompt_hash": "provider-fallback", "cache_hit": False, "latency_ms": 0,
-                        "prompt_tokens": 0, "completion_tokens": 0, "attempts": 0, "ok": False,
-                        "error": f"{type(exc).__name__}; trying fallback provider"})
+                _trace(
+                    {
+                        "purpose": purpose,
+                        "provider": cfg["provider"],
+                        "model": cfg["model"],
+                        "prompt_hash": "provider-fallback",
+                        "cache_hit": False,
+                        "latency_ms": 0,
+                        "prompt_tokens": 0,
+                        "completion_tokens": 0,
+                        "attempts": 0,
+                        "ok": False,
+                        "error": f"{type(exc).__name__}; trying fallback provider",
+                    }
+                )
     raise last_error or LLMUnavailable("no configured LLM provider")
 
 
@@ -409,6 +515,13 @@ def usage_summary() -> dict:
         p["calls"] += 1
         p["cache_hits"] += bool(r.get("cache_hit"))
         p["tokens"] += int(r.get("prompt_tokens") or 0) + int(r.get("completion_tokens") or 0)
-    return {"calls": calls, "cache_hits": hits, "cache_hit_rate": round(hits / calls, 3) if calls else 0.0,
-            "prompt_tokens": pt, "completion_tokens": ct, "errors": errors,
-            "total_latency_ms": lat, "by_purpose": by_purpose}
+    return {
+        "calls": calls,
+        "cache_hits": hits,
+        "cache_hit_rate": round(hits / calls, 3) if calls else 0.0,
+        "prompt_tokens": pt,
+        "completion_tokens": ct,
+        "errors": errors,
+        "total_latency_ms": lat,
+        "by_purpose": by_purpose,
+    }

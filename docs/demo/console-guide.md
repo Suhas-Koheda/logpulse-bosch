@@ -1,68 +1,45 @@
-# LogPulse local demo guide
+# Console guide
 
 ## Start
-
-From the repository root:
 
 ```bash
 .venv/bin/python -m logpulse.app.server --port 8054
 ```
 
-Open <http://127.0.0.1:8054/>. The server binds to localhost. LLM-assisted
-explanations are optional and require configured provider credentials; the
-predictor and deterministic fallback work independently of the LLM.
+Open <http://127.0.0.1:8054/>. Server binds to localhost. LLM is optional. With `LLM_PROVIDER=none`, `off`, no key, or provider failure, scoring + correlation + drift + recommendations + deterministic tree/rules explanations remain available.
 
-## Console tabs
+## Analyze logs
 
-### Analyze logs
+Select a dataset with a matching frozen bundle. Choose known entity IDs or time range. Pasted raw lines only find entities already in canonical tables; they are not appended + not used to create newly trained models. Time queries use entity start time. Optional `now` limits events seen. Optional model restricts horizon + full model. Limit controls displayed/detail rows; it does not reduce which entities are scored beyond what `run_query` implements. LLM checkbox requests explanation + correlation + recommendation prose only; probabilities + risks + measured model evidence are unchanged.
 
-Select **Predict a raw log** or **Analyze a time gap**. The raw-log panel parses
-the supplied lines with the selected profile and scores entity IDs that already
-exist in the onboarded canonical tables. For new data, draft/review a profile
-and onboard it first. The time-range panel queries known entities by start time.
+Entity details show probability + risk per model, lead model, feature contributions, tree branch, event sequence + citations, correlation + drift, explanation + recommendation + fallback source + tool outputs. Risk counts + ordering + summary outputs come from `core.query`. No analysis action starts onboarding.
 
-The query loads the frozen bundle and scores its configured horizons plus the
-full-trace model. Each summary card is a count of entities in each risk band;
-open a row for its probability, feature evidence, readable tree branch, event
-sequence, correlation reason, and recommended next action. Enable the LLM
-checkbox for plain-language explanation, correlation reasoning, and a
-recommendation. The LLM does not change model probabilities. If it is disabled
-or unavailable, the UI labels the decision-tree and rules-based fallback.
+## Parse raw lines
 
-### Parse raw lines
+Preview profile regex fields, timestamps, masked key, params, template, entities, labels + body. Parse failures identify whether line regex, timestamp, key, or other validation failed when available. Parsing does not mutate canonical data + does not train.
 
-Inspect how the selected profile extracts timestamp, fields, masked values,
-templates, and entity keys. Parsing here is a preview; it does not add lines to
-the canonical dataset or train a model.
+## Onboard / bundle
 
-### Onboard / bundle
+Provide an approved profile + raw file. Profile must define log regex, timestamp, entity grouping/key, labels, chronological split, horizons. Dataset name + paths + format come from profile. Validate raw + profile, contract tables, labels, splits, positive counts. Build + reuse fingerprinted bundle. Build point-in-time features, train-only variance/correlation selection, train + calibrate, readable tree, score test once, freeze artifacts. Progress + registered tool calls + pipeline output + errors are in job log. Re-onboarding rebuilds matching/forced bundle; unchanged fingerprint reuses. Can require several minutes + additional memory.
 
-Onboarding is explicit. It validates the raw file and profile, builds or reuses
-contract tables, checks labels, creates point-in-time features, applies
-train-only statistical feature selection, fits/calibrates models, scores test
-once, and freezes a fingerprinted bundle. Progress and tool calls appear in the
-job log; a persistent trace is saved under `.cache/job_logs/` and linked in the
-panel. Re-onboarding may take several minutes and requires additional memory.
+## Model card
 
-### Model card
+Review profile, raw path + fingerprint, chronological split, bundle status, validation/test metrics, test-once output, val periods, label check, label info, template catalog + descriptions + train counts, readable trees, feature statistics, selected + dropped features + correlation pairs, drift reference, EDA summary. EDA is descriptive canonical event analysis + train-only feature selection, not label-driven model scoring. Cache invalidation follows dataset + fingerprint + EDA version.
 
-Review the chronological split, bundle fingerprint, validation/test metrics,
-numeric `describe()` and `mode()` statistics, correlations, category profiles,
-missingness, train-only feature selection statistics, drift reference, template
-catalog, and readable trees.
+## New log format
 
-### New log format
+Provide file or directory. If directory, bounded listing can inspect companion CSV/README/JSON/YAML/XML; raw log contents are sampled separately; no arbitrary shell. LLM proposes declarative line regex, timestamp, severity/component/body fields, grouping key + window/session, masks, optional label source. Deterministic checks test sampled lines, timestamps + plausibility + ordering + key coverage + templates + revision. One revision may occur. Label source must be supplied + confirmed; `TODO`, unsupported timestamp, invalid key, or insufficient parse rate blocks a ready draft. Human reviews + edits draft, confirms split + horizons + risk settings + label source + insufficient-positive checks, approves only ready profile. Approval checks `onboardable_with_current_ingest`, referenced label file, unused target name, profile loading; onboarding separately checks parse rate + labels + chronological splits + minimum positives. Approval writes separate approved profile + does not train automatically + does not overwrite existing profile. Failed + draft profiles are not onboardable merely because JSON exists.
 
-Provide a file or directory. For directories, the file-selection tools list
-names and inspect bounded companion metadata; raw log files are sampled
-separately for declarative LLM profile drafting. The resulting profile is
-validated deterministically and must be reviewed before onboarding.
+## Dataset advisor
 
-## Architecture and evidence
+Ask read-only questions about profile, split, templates, canonical events, entity timeline, frozen model evidence, correlation + drift. Advisor cites event + template ids when available + distinguishes observed evidence + model evidence + hypotheses + uncertainty. No arbitrary shell + no raw arbitrary file reads + no label reads + no training + no remediation.
 
-- [`../architecture/onboarding-and-eda.md`](../architecture/onboarding-and-eda.md): complete product flow, data contracts, EDA order, and failure paths.
-- [`../architecture/langgraph-components.md`](../architecture/langgraph-components.md): graph boundaries and registered tool inventory.
-- [`milestone-3.md`](milestone-3.md): concise milestone walkthrough.
+## Jobs
 
-No fixed demo dates or host-specific filesystem paths are required; use the
-date range shown by the selected dataset in the UI.
+Long work returns job id. Poll `/api/job-logs/<id>` for persistent JSON-lines trace + `/api/jobs/<id>` for in-memory status + result + log. Provider switches, tool names + bounded outputs, schema validation + fallback are visible. Persistent logs survive refresh/restart; in-memory job status does not. Errors are shown, not converted to success.
+
+## Related architecture
+
+- [Onboarding + EDA](../architecture/onboarding-and-eda.md)
+- [LangGraph components](../architecture/langgraph-components.md)
+- [Day 2 workflow](milestone-3.md)

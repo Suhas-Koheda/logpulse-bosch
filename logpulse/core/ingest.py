@@ -4,6 +4,7 @@ Reuses the Day 1 chunking scheme. Everything source-specific (line regex, timest
 label field, extra masks) comes from the profile. Masking turns a message into a template key for Drain3 and
 collects the masked values as params.
 """
+
 from __future__ import annotations
 
 import calendar
@@ -34,11 +35,20 @@ def _compile(prof):
     names = [n for n, _ in masks]
     g = prof["grouping"]
     key_rx = re.compile(g["key"]["regex"]) if g["key"]["source"] == "body" else None
-    return {"line": re.compile(lf["regex"]), "ts": lf["timestamp"], "sev": lf.get("severity_field", "severity"),
-            "comp": lf.get("component_field", "component"), "body": lf.get("body_field", "body"),
-            "mask": combined, "mask_names": names, "key_rx": key_rx, "key_field": g["key"].get("field"),
-            "label": prof["label_source"].get("field") if prof["label_source"]["type"] == "line_field" else None,
-            "neg": set(prof["label_source"].get("negative_values", [])), "excl": bool(prof.get("exclude_labelled_lines"))}
+    return {
+        "line": re.compile(lf["regex"]),
+        "ts": lf["timestamp"],
+        "sev": lf.get("severity_field", "severity"),
+        "comp": lf.get("component_field", "component"),
+        "body": lf.get("body_field", "body"),
+        "mask": combined,
+        "mask_names": names,
+        "key_rx": key_rx,
+        "key_field": g["key"].get("field"),
+        "label": prof["label_source"].get("field") if prof["label_source"]["type"] == "line_field" else None,
+        "neg": set(prof["label_source"].get("negative_values", [])),
+        "excl": bool(prof.get("exclude_labelled_lines")),
+    }
 
 
 def _init(prof):
@@ -75,7 +85,10 @@ def parse_chunk(task):
     path, start, end = task
     c = _W
     cache = {}
-    cols = {k: [] for k in ["local_line", "ts", "severity_raw", "component", "body", "mask_key", "params", "keys", "labelled"]}
+    cols = {
+        k: []
+        for k in ["local_line", "ts", "severity_raw", "component", "body", "mask_key", "params", "keys", "labelled"]
+    }
     rejects = []
     n = 0
     with open(path, "rb") as f:
@@ -122,19 +135,26 @@ def parse_chunk(task):
             cols["params"].append(params)
             cols["keys"].append(keys)
             cols["labelled"].append(labelled)
-    tbl = pa.table({
-        "local_line": pa.array(cols["local_line"], pa.int64()), "ts": pa.array(cols["ts"], pa.int64()),
-        "severity_raw": pa.array(cols["severity_raw"], pa.string()), "component": pa.array(cols["component"], pa.string()),
-        "body": pa.array(cols["body"], pa.string()), "mask_key": pa.array(cols["mask_key"], pa.string()),
-        "params": pa.array(cols["params"], pa.list_(pa.string())), "keys": pa.array(cols["keys"], pa.list_(pa.string())),
-        "labelled": pa.array(cols["labelled"], pa.bool_()),
-    })
+    tbl = pa.table(
+        {
+            "local_line": pa.array(cols["local_line"], pa.int64()),
+            "ts": pa.array(cols["ts"], pa.int64()),
+            "severity_raw": pa.array(cols["severity_raw"], pa.string()),
+            "component": pa.array(cols["component"], pa.string()),
+            "body": pa.array(cols["body"], pa.string()),
+            "mask_key": pa.array(cols["mask_key"], pa.string()),
+            "params": pa.array(cols["params"], pa.list_(pa.string())),
+            "keys": pa.array(cols["keys"], pa.list_(pa.string())),
+            "labelled": pa.array(cols["labelled"], pa.bool_()),
+        }
+    )
     return tbl, rejects, n
 
 
 def parse_file(path, prof):
     """Returns (parsed table with global line_no, rejects list, lines_read)."""
     import pyarrow.compute as pc
+
     size = os.path.getsize(path)
     n = int(prof.get("n_chunks", 48))
     bounds = [size * k // n for k in range(n + 1)]

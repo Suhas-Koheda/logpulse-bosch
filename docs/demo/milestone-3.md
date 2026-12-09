@@ -1,48 +1,34 @@
-# Day 2 · Milestone 3: predict and recommend
+# Day 2: predict, correlate, recommend
 
 ## Five cooperating roles
 
-| Agent | Responsibility | Evidence shown |
-| --- | --- | --- |
-| EDA | Describe canonical training data and analyze candidate feature columns | Split-scoped counts, mean/mode/variance, correlations, missingness, feature selection |
-| Model Training | Build a source-specific frozen bundle from an approved profile | Parse quality, label checks, split metrics, calibration, selected features, trees |
-| Prediction | Score known entities with frozen horizon and full-trace models | Probability, risk band, feature contributions, tree branch |
-| Correlation | Group nearby entities with shared uncommon event patterns | Pairwise time/template matches and confidence heuristic |
-| Recommendation | Suggest a cautious next step from prediction, correlation, and drift evidence | Action, reason, evidence confidence, expected impact |
+- EDA: canonical event summaries + train-only candidate feature selection.
+- Model Training: approved profile + raw log -> checked canonical tables + labels + features + calibrated frozen horizon/full models + test score + manifest.
+- Prediction: known entities/time range -> frozen probabilities + risk + feature contributions + readable tree + drift; no training.
+- Correlation: nearby entities + shared uncommon templates + pairwise timing -> incident-candidate groups; no root-cause claim.
+- Recommendation: model + correlation + drift + optional advisor -> cautious action + reason + confidence + expected impact + evidence.
 
-## Workflow
+## Onboard
 
-Onboarding runs only when the user selects **Onboard**: validate profile/raw
-input → parse and build canonical tables → check labels → build point-in-time
-features → use train-only EDA to select features → fit/calibrate → evaluate
-test once → freeze the bundle.
+Validate profile + raw log -> profile-specific parsing -> templates -> canonical event/entity/link tables -> separate labels -> chronological splits + label checks -> point-in-time features -> train-only feature selection -> train + calibrate + threshold + tree -> score test once -> freeze matching fingerprint. Unchanged matching bundle is reused; force re-onboarding rebuilds. Analysis refuses a missing/mismatched bundle.
 
-Analysis loads that bundle and scores once. Correlation adds nearby entity
-evidence. If enabled, the LangGraph advisor uses read-only prediction, event,
-correlation, and drift tools to produce plain-language explanation and
-recommendation text. The LLM cannot alter probabilities or execute an action.
-With LLM off/unavailable, the UI labels and shows tree/rules fallback output.
+## Analyze
 
-## Demo path
+1. Start app on port 8054; choose ready dataset.
+2. Select known entities or time range, optional model + limit + `now`; or paste lines that find known entities.
+3. Review per-model probability + risk + feature + tree evidence + event citations.
+4. Review correlation group + measured pairwise links + shared templates + confidence + association-not-causation note.
+5. Review recommendation + source + evidence + uncertainty + expected impact + safe next check.
+6. Toggle LLM. Advisor reads prediction + event + correlation + drift + template context + nearest-normal/example evidence when available. Schema + citation checks + one corrective retry + provider fallback keep output safe. LLM cannot change numeric scores + cannot execute recommendation + cannot train + cannot write arbitrary files + cannot call arbitrary shell.
 
-1. Start the isolated console on port 8054 with
-   `.venv/bin/python -m logpulse.app.server --port 8054`.
-2. Open <http://127.0.0.1:8054/> and select a dataset with a ready bundle.
-3. Analyze a time range or paste a small related group of lines whose entities
-   exist in that dataset's canonical tables.
-4. Show risk probabilities, select an entity to review feature/tree evidence,
-   then open its correlation reason and recommendation.
-5. Toggle LLM explanations to compare generated text with deterministic
-   fallback. Open **Model Card** for EDA and **Onboard / bundle** for split
-   metrics and feature-selection details.
+## Fallback
 
-## Architecture references
+LLM off/unavailable/invalid: numeric output unchanged; show deterministic tree + correlation rules + recommendation rules + note. Pipeline output does not silently claim LLM success. Failure reasons + tool outputs are visible in job + per-entity output when available.
 
-- [`../architecture/agent-workflow.md`](../architecture/agent-workflow.md): compact flow diagram
-- [`../architecture/langgraph-components.md`](../architecture/langgraph-components.md): nodes and all tool names
-- [`../architecture/langgraph-advisor.svg`](../architecture/langgraph-advisor.svg): per-entity evidence advisor graph
-- [`../architecture/onboarding-and-eda.md`](../architecture/onboarding-and-eda.md): full data and onboarding flow
+## Architecture
 
-Correlation is an association heuristic, not proof of shared root cause. The
-LLM's recommendation confidence is not a calibrated probability, and expected
-impact is qualitative. Correlation context does not alter the frozen model score.
+- `docs/architecture/agent-workflow.md`
+- `docs/architecture/langgraph-components.md`
+- `docs/architecture/onboarding-and-eda.md`
+
+Correlation confidence is heuristic evidence strength + not calibrated root-cause probability. Recommendation confidence describes evidence strength + not model anomaly probability. Expected impact is qualitative + not measured recovery time.

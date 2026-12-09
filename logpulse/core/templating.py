@@ -4,6 +4,7 @@ Messages are masked first (core.ingest.mask_message), so Drain3 only sees unique
 keys are fed in descending frequency, ties by text). Every key from every period is then matched against the
 mined clusters; keys that match nothing get UNSEEN, which the drift check and the features use.
 """
+
 from __future__ import annotations
 
 import pickle
@@ -52,8 +53,18 @@ class Templater:
         return self.tid(c.cluster_id) if c is not None else UNSEEN
 
     def templates(self) -> list[dict]:
-        return sorted(({"template_id": self.tid(c.cluster_id), "text": c.get_template(), "description": "",
-                        "train_cluster_size": int(c.size)} for c in self.miner.drain.clusters), key=lambda r: r["template_id"])
+        return sorted(
+            (
+                {
+                    "template_id": self.tid(c.cluster_id),
+                    "text": c.get_template(),
+                    "description": "",
+                    "train_cluster_size": int(c.size),
+                }
+                for c in self.miner.drain.clusters
+            ),
+            key=lambda r: r["template_id"],
+        )
 
     def save(self, path):
         with open(path, "wb") as f:

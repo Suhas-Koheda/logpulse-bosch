@@ -3,18 +3,20 @@
 Correlates nearby entities only when they also share a relatively uncommon event
 template. This keeps routine templates from turning every busy period into an incident.
 """
+
 from __future__ import annotations
 
-from collections import Counter, defaultdict
 import math
+from collections import Counter, defaultdict
 
 
-def correlate(entities: list[dict], event_rows, context_entities=None, window_s: int = 600) -> tuple[list[dict], dict[str, str]]:
+def correlate(
+    entities: list[dict], event_rows, context_entities=None, window_s: int = 600
+) -> tuple[list[dict], dict[str, str]]:
     if not entities or event_rows is None or len(event_rows) == 0:
         return [], {}
     prediction_ids = [str(e["entity_id"]) for e in entities]
-    meta = {str(e["entity_id"]): {"entity_id": str(e["entity_id"]), "start_ts": int(e["start_ts"])}
-            for e in entities}
+    meta = {str(e["entity_id"]): {"entity_id": str(e["entity_id"]), "start_ts": int(e["start_ts"])} for e in entities}
     for e in context_entities or []:
         meta[str(e["entity_id"])] = {"entity_id": str(e["entity_id"]), "start_ts": int(e["start_ts"])}
     ids = list(meta)
@@ -56,7 +58,8 @@ def correlate(entities: list[dict], event_rows, context_entities=None, window_s:
             neighbors[left].append(right)
             neighbors[right].append(left)
             pair_evidence[frozenset((left, right))] = {
-                "entities": [left, right], "time_distance_s": delta,
+                "entities": [left, right],
+                "time_distance_s": delta,
                 "shared_templates": sorted(shared, key=lambda t: -weights.get(t, 0.0))[:5],
                 "confidence": round(min(0.98, score), 3),
             }
@@ -82,11 +85,19 @@ def correlate(entities: list[dict], event_rows, context_entities=None, window_s:
         shared_counts = Counter(t for x in evidence for t in x["shared_templates"])
         predicted = [x for x in members if x in prediction_ids]
         related = [x for x in members if x not in prediction_ids]
-        group = {"group_id": gid, "entity_ids": members, "entity_count": len(members),
-                 "predicted_entity_ids": predicted, "related_entity_ids": related,
-                 "predicted_count": len(predicted), "related_count": len(related),
-                 "confidence": confidence, "time_window_s": window_s,
-                 "shared_templates": [t for t, _ in shared_counts.most_common(8)], "pair_evidence": evidence}
+        group = {
+            "group_id": gid,
+            "entity_ids": members,
+            "entity_count": len(members),
+            "predicted_entity_ids": predicted,
+            "related_entity_ids": related,
+            "predicted_count": len(predicted),
+            "related_count": len(related),
+            "confidence": confidence,
+            "time_window_s": window_s,
+            "shared_templates": [t for t, _ in shared_counts.most_common(8)],
+            "pair_evidence": evidence,
+        }
         # A bounded, explainable evidence graph for UI triage. These are
         # association signals; the graph must not imply causal proof.
         template_pairs = defaultdict(list)
@@ -96,16 +107,27 @@ def correlate(entities: list[dict], event_rows, context_entities=None, window_s:
         ranked_signals = []
         for tid, pairs in template_pairs.items():
             supporting_ids = sorted({eid for pair in pairs for eid in pair["entities"]})
-            ranked_signals.append({"template_id": tid, "pair_support": len(pairs),
-                                   "entity_support": len(supporting_ids),
-                                   "mean_pair_confidence": round(sum(p["confidence"] for p in pairs) / len(pairs), 3),
-                                   "first_seen_ts": min((first_seen[eid][tid] for eid in supporting_ids
-                                                          if tid in first_seen[eid]), default=None)})
-        ranked_signals.sort(key=lambda x: (x["pair_support"], x["entity_support"], x["mean_pair_confidence"]), reverse=True)
+            ranked_signals.append(
+                {
+                    "template_id": tid,
+                    "pair_support": len(pairs),
+                    "entity_support": len(supporting_ids),
+                    "mean_pair_confidence": round(sum(p["confidence"] for p in pairs) / len(pairs), 3),
+                    "first_seen_ts": min(
+                        (first_seen[eid][tid] for eid in supporting_ids if tid in first_seen[eid]), default=None
+                    ),
+                }
+            )
+        ranked_signals.sort(
+            key=lambda x: (x["pair_support"], x["entity_support"], x["mean_pair_confidence"]), reverse=True
+        )
         graph_entities = sorted(members, key=lambda x: (x not in prediction_ids, x))[:12]
         graph_templates = [x["template_id"] for x in ranked_signals[:8]]
-        graph_edges = [p for p in sorted(evidence, key=lambda x: (-x["confidence"], x["time_distance_s"]))[:20]
-                       if all(eid in graph_entities for eid in p["entities"])]
+        graph_edges = [
+            p
+            for p in sorted(evidence, key=lambda x: (-x["confidence"], x["time_distance_s"]))[:20]
+            if all(eid in graph_entities for eid in p["entities"])
+        ]
         group["evidence_graph"] = {
             "entity_nodes": graph_entities,
             "template_nodes": graph_templates,
@@ -115,5 +137,5 @@ def correlate(entities: list[dict], event_rows, context_entities=None, window_s:
             "interpretation": "Shared event patterns and timing identify investigation leads; they do not establish a root cause.",
         }
         groups.append(group)
-        entity_group.update({x: gid for x in members})
+        entity_group.update(dict.fromkeys(members, gid))
     return groups, entity_group

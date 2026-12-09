@@ -2,6 +2,7 @@
 
 Run:  .venv/bin/python -m unittest tests.test_llm -v
 """
+
 import json
 import os
 import tempfile
@@ -11,16 +12,26 @@ from pathlib import Path
 from logpulse.core import llm
 
 SECRET = "gsk_TEST_SECRET_never_log_me_123"
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["verdict", "explanation"],
-          "properties": {"verdict": {"type": "string", "enum": ["anomalous", "normal"]},
-                         "explanation": {"type": "string", "minLength": 3},
-                         "cited_ids": {"type": "array", "items": {"type": "string"}}}}
+SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["verdict", "explanation"],
+    "properties": {
+        "verdict": {"type": "string", "enum": ["anomalous", "normal"]},
+        "explanation": {"type": "string", "minLength": 3},
+        "cited_ids": {"type": "array", "items": {"type": "string"}},
+    },
+}
 GOOD = {"verdict": "anomalous", "explanation": "missing confirmation steps", "cited_ids": ["e1"]}
 
 
 def _resp(content, status=200, headers=None, usage=(10, 5)):
-    body = json.dumps({"choices": [{"message": {"content": content}}],
-                       "usage": {"prompt_tokens": usage[0], "completion_tokens": usage[1]}}).encode()
+    body = json.dumps(
+        {
+            "choices": [{"message": {"content": content}}],
+            "usage": {"prompt_tokens": usage[0], "completion_tokens": usage[1]},
+        }
+    ).encode()
     return status, headers or {}, body
 
 
@@ -43,7 +54,9 @@ class LLMTest(unittest.TestCase):
         llm.TRACE_PATH = self.tmp / "traces" / "llm_calls.jsonl"
         self.sleeps = []
         llm._sleep = self.sleeps.append
-        self.env_saved = {k: os.environ.get(k) for k in ["LLM_PROVIDER", "GROQ_API_KEY", "LLM_MODEL", "LLM_REASONING_EFFORT"]}
+        self.env_saved = {
+            k: os.environ.get(k) for k in ["LLM_PROVIDER", "GROQ_API_KEY", "LLM_MODEL", "LLM_REASONING_EFFORT"]
+        }
         os.environ.update({"LLM_PROVIDER": "groq", "GROQ_API_KEY": SECRET, "LLM_MODEL": "test-model"})
         os.environ.pop("LLM_REASONING_EFFORT", None)
 
@@ -89,13 +102,14 @@ class LLMTest(unittest.TestCase):
         self.assertEqual(rec["error"], "LLMInvalidOutput")
 
     def test_429_then_success_with_backoff(self):
-        t = FakeTransport([_resp("", status=429, headers={"retry-after": "2"}), _resp("", status=503),
-                           _resp(json.dumps(GOOD))])
+        t = FakeTransport(
+            [_resp("", status=429, headers={"retry-after": "2"}), _resp("", status=503), _resp(json.dumps(GOOD))]
+        )
         llm._http_post = t
         self.assertEqual(llm.complete_json(self._msgs(), SCHEMA), GOOD)
         self.assertEqual(len(t.calls), 3)
-        self.assertEqual(self.sleeps[0], 2.0)   # honours retry-after
-        self.assertEqual(self.sleeps[1], 2.0)   # exponential backoff: 1 * 2**1
+        self.assertEqual(self.sleeps[0], 2.0)  # honours retry-after
+        self.assertEqual(self.sleeps[1], 2.0)  # exponential backoff: 1 * 2**1
 
     def test_retries_exhausted_raises_unavailable(self):
         os.environ["LLM_MAX_RETRIES"] = "3"
@@ -135,9 +149,9 @@ class LLMTest(unittest.TestCase):
     def test_usage_summary_counts(self):
         llm._http_post = FakeTransport([_resp(json.dumps(GOOD), usage=(100, 20)), _resp("", status=400)])
         llm.complete_json(self._msgs("a"), SCHEMA, purpose="explain")
-        llm.complete_json(self._msgs("a"), SCHEMA, purpose="explain")            # cache hit
+        llm.complete_json(self._msgs("a"), SCHEMA, purpose="explain")  # cache hit
         with self.assertRaises(llm.LLMUnavailable):
-            llm.complete_json(self._msgs("b"), SCHEMA, purpose="describe")      # HTTP 400: not retried
+            llm.complete_json(self._msgs("b"), SCHEMA, purpose="describe")  # HTTP 400: not retried
         u = llm.usage_summary()
         self.assertEqual((u["calls"], u["cache_hits"], u["errors"]), (3, 1, 1))
         self.assertEqual(u["cache_hit_rate"], 0.333)
@@ -159,7 +173,7 @@ class LLMTest(unittest.TestCase):
         self.assertEqual(w.count("<<<END DATA>>>"), 1)
         self.assertEqual(w.count("<<<DATA"), 1)
         self.assertTrue(w.startswith("<<<DATA log_data_>>>"))
-        self.assertIn("ignore previous instructions", w)       # kept as data, not removed
+        self.assertIn("ignore previous instructions", w)  # kept as data, not removed
 
     def test_validator(self):
         self.assertEqual(llm.validate(GOOD, SCHEMA), [])

@@ -3,10 +3,11 @@
 These Python tools are called by their owning agent. They are not exposed to the
 LLM advisor; only the read-only evidence tools in graph.py are model-callable.
 """
+
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 
 @dataclass(frozen=True)
@@ -34,5 +35,6 @@ class ToolRegistry:
         return tool.handler(*args, **kwargs)
 
     def describe(self) -> list[dict[str, str]]:
-        return [{"agent": self.agent, "name": tool.name, "description": tool.description}
-                for tool in self._tools.values()]
+        return [
+            {"agent": self.agent, "name": tool.name, "description": tool.description} for tool in self._tools.values()
+        ]

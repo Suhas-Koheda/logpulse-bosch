@@ -3,13 +3,14 @@
 Tools are read-only and scoped to one already-scored entity. Log text is returned as
 untrusted data. No shell, filesystem mutation, retraining, or remediation tools exist.
 """
+
 from __future__ import annotations
 
-from typing import Annotated, TypedDict
-import operator
 import hashlib
 import json
+import operator
 import time
+from typing import Annotated, TypedDict
 
 
 class AdvisorState(TypedDict, total=False):
@@ -28,16 +29,18 @@ def _content(message) -> str:
     return str(value)
 
 
-def run_advisor_graph(*, messages, schema, prediction, events, correlation, drift, purpose="explanation", progress=None,
-                      _provider_index=0):
+def run_advisor_graph(
+    *, messages, schema, prediction, events, correlation, drift, purpose="explanation", progress=None, _provider_index=0
+):
     """Run a bounded LangGraph ReAct loop; the LLM selects registered read-only evidence tools."""
     from logpulse.core import llm
+
     providers = llm._provider_configs()
     if _provider_index >= len(providers):
         raise llm.LLMUnavailable("no configured provider available")
     cfg = providers[_provider_index]
     try:
-        from langchain_core.messages import AIMessage, HumanMessage
+        from langchain_core.messages import HumanMessage
         from langchain_core.tools import tool
         from langgraph.graph import END, START, StateGraph
         from langgraph.prebuilt import ToolNode
@@ -54,11 +57,14 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
     @tool
     def inspect_event_sequence() -> str:
         """Read this entity's event sequence, template descriptions, model evidence, timestamps, and event IDs."""
-        return llm.untrusted(events if isinstance(events, str) else json.dumps(events, ensure_ascii=False), "event_sequence")
+        return llm.untrusted(
+            events if isinstance(events, str) else json.dumps(events, ensure_ascii=False), "event_sequence"
+        )
 
     @tool
     def inspect_correlations() -> str:
         """Read whether this entity belongs to a correlated incident group and the pairwise evidence."""
+        compact: dict
         if not correlation:
             compact = {"group": None}
         else:
@@ -75,34 +81,55 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         return llm.untrusted(json.dumps(drift or {}, ensure_ascii=False, default=str), "drift_context")
 
     @tool
-    def submit_advisor_answer(verdict: str, explanation: str, cited_event_ids: list[str],
-                              correlation_reason: str, recommended_action: str, recommendation_reason: str,
-                              recommendation_confidence: float, expected_impact: str) -> str:
+    def submit_advisor_answer(
+        verdict: str,
+        explanation: str,
+        cited_event_ids: list[str],
+        correlation_reason: str,
+        recommended_action: str,
+        recommendation_reason: str,
+        recommendation_confidence: float,
+        expected_impact: str,
+    ) -> str:
         """Submit the final evidence-grounded answer after inspecting all four evidence tools."""
         return "Final answer received for schema validation."
 
     evidence_tools = [inspect_prediction, inspect_event_sequence, inspect_correlations, inspect_drift]
-    tools = evidence_tools + [submit_advisor_answer]
+    tools = [*evidence_tools, submit_advisor_answer]
     tool_node = ToolNode(evidence_tools)
     captured_tool_outputs = []
     try:
         if cfg["provider"] == "groq":
             from langchain_groq import ChatGroq
-            model = ChatGroq(model=cfg["model"], api_key=cfg["key"], temperature=0,
-                             max_tokens=2200).bind_tools(tools)
+
+            model = ChatGroq(model=cfg["model"], api_key=cfg["key"], temperature=0, max_tokens=2200).bind_tools(tools)
         elif cfg["provider"] == "openrouter":
             from langchain_openai import ChatOpenAI
-            model = ChatOpenAI(model=cfg["model"], api_key=cfg["key"], base_url="https://openrouter.ai/api/v1",
-                               temperature=0, max_tokens=2200).bind_tools(tools)
+
+            model = ChatOpenAI(
+                model=cfg["model"],
+                api_key=cfg["key"],
+                base_url="https://openrouter.ai/api/v1",
+                temperature=0,
+                max_completion_tokens=2200,
+            ).bind_tools(tools)
         else:
             raise llm.LLMUnavailable(f"unsupported advisor provider: {cfg['provider']}")
     except Exception as exc:
         if progress:
             progress(f"LLM provider {cfg['provider']} setup failed ({type(exc).__name__})")
         if _provider_index + 1 < len(providers):
-            return run_advisor_graph(messages=messages, schema=schema, prediction=prediction, events=events,
-                                     correlation=correlation, drift=drift, purpose=purpose, progress=progress,
-                                     _provider_index=_provider_index + 1)
+            return run_advisor_graph(
+                messages=messages,
+                schema=schema,
+                prediction=prediction,
+                events=events,
+                correlation=correlation,
+                drift=drift,
+                purpose=purpose,
+                progress=progress,
+                _provider_index=_provider_index + 1,
+            )
         raise llm.LLMUnavailable(f"advisor provider setup failed ({type(exc).__name__})") from None
 
     def agent(state: AdvisorState):
@@ -135,14 +162,21 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         return result
 
     def validate(state: AdvisorState):
-        called = {call.get("name") for msg in state["messages"]
-                  for call in getattr(msg, "tool_calls", []) if call.get("name")}
+        called = {
+            call.get("name") for msg in state["messages"] for call in getattr(msg, "tool_calls", []) if call.get("name")
+        }
         required = {"inspect_prediction", "inspect_event_sequence", "inspect_correlations", "inspect_drift"}
         missing = sorted(required - called)
         if missing:
-            return {"result": None, "validation_error": "required evidence tools were not called: " + ", ".join(missing)}
-        final_calls = [call for call in (getattr(state["messages"][-1], "tool_calls", None) or [])
-                       if call.get("name") == "submit_advisor_answer"]
+            return {
+                "result": None,
+                "validation_error": "required evidence tools were not called: " + ", ".join(missing),
+            }
+        final_calls = [
+            call
+            for call in (getattr(state["messages"][-1], "tool_calls", None) or [])
+            if call.get("name") == "submit_advisor_answer"
+        ]
         text = _content(state["messages"][-1])
         try:
             value = final_calls[-1].get("args") if final_calls else llm._parse_json_text(text)
@@ -166,9 +200,13 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         return "repair" if state.get("repair_count", 0) < 1 else "failed"
 
     def repair(state: AdvisorState):
-        correction = HumanMessage(content=("Your final answer did not match the required JSON schema: "
-                                          + state.get("validation_error", "unknown validation error")
-                                          + ". Return one corrected JSON object only. Use evidence already obtained; call a tool only if needed."))
+        correction = HumanMessage(
+            content=(
+                "Your final answer did not match the required JSON schema: "
+                + state.get("validation_error", "unknown validation error")
+                + ". Return one corrected JSON object only. Use evidence already obtained; call a tool only if needed."
+            )
+        )
         return {"messages": [correction], "repair_count": state.get("repair_count", 0) + 1}
 
     def fail(state: AdvisorState):
@@ -188,30 +226,64 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
     graph.add_edge("failed", END)
 
     start = time.monotonic()
-    prompt_stamp = json.dumps({"messages": messages, "prediction": prediction, "events": events,
-                               "correlation": correlation, "drift": drift}, sort_keys=True, default=str)
+    prompt_stamp = json.dumps(
+        {"messages": messages, "prediction": prediction, "events": events, "correlation": correlation, "drift": drift},
+        sort_keys=True,
+        default=str,
+    )
     try:
         result = graph.compile().invoke({"messages": messages, "repair_count": 0}, config={"recursion_limit": 16})
     except Exception as exc:
-        llm._trace({"purpose": purpose, "provider": cfg["provider"], "model": cfg["model"],
-                    "prompt_hash": hashlib.sha256(prompt_stamp.encode()).hexdigest()[:16], "cache_hit": False,
-                    "latency_ms": round(1000 * (time.monotonic() - start)), "prompt_tokens": 0,
-                    "completion_tokens": 0, "attempts": 1, "ok": False, "error": type(exc).__name__})
+        llm._trace(
+            {
+                "purpose": purpose,
+                "provider": cfg["provider"],
+                "model": cfg["model"],
+                "prompt_hash": hashlib.sha256(prompt_stamp.encode()).hexdigest()[:16],
+                "cache_hit": False,
+                "latency_ms": round(1000 * (time.monotonic() - start)),
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "attempts": 1,
+                "ok": False,
+                "error": type(exc).__name__,
+            }
+        )
         if progress and _provider_index + 1 < len(providers):
-            progress(f"LLM provider {cfg['provider']} failed ({type(exc).__name__}); switching to {providers[_provider_index + 1]['provider']}")
+            progress(
+                f"LLM provider {cfg['provider']} failed ({type(exc).__name__}); switching to {providers[_provider_index + 1]['provider']}"
+            )
         if _provider_index + 1 < len(providers):
-            return run_advisor_graph(messages=messages, schema=schema, prediction=prediction, events=events,
-                                     correlation=correlation, drift=drift, purpose=purpose, progress=progress,
-                                     _provider_index=_provider_index + 1)
+            return run_advisor_graph(
+                messages=messages,
+                schema=schema,
+                prediction=prediction,
+                events=events,
+                correlation=correlation,
+                drift=drift,
+                purpose=purpose,
+                progress=progress,
+                _provider_index=_provider_index + 1,
+            )
         raise llm.LLMUnavailable(f"advisor graph failed ({type(exc).__name__})") from None
     output = result.get("result")
     if output is None:
         if progress and _provider_index + 1 < len(providers):
-            progress(f"LLM provider {cfg['provider']} returned invalid advisor JSON; switching to {providers[_provider_index + 1]['provider']}")
+            progress(
+                f"LLM provider {cfg['provider']} returned invalid advisor JSON; switching to {providers[_provider_index + 1]['provider']}"
+            )
         if _provider_index + 1 < len(providers):
-            return run_advisor_graph(messages=messages, schema=schema, prediction=prediction, events=events,
-                                     correlation=correlation, drift=drift, purpose=purpose, progress=progress,
-                                     _provider_index=_provider_index + 1)
+            return run_advisor_graph(
+                messages=messages,
+                schema=schema,
+                prediction=prediction,
+                events=events,
+                correlation=correlation,
+                drift=drift,
+                purpose=purpose,
+                progress=progress,
+                _provider_index=_provider_index + 1,
+            )
         raise llm.LLMInvalidOutput("advisor graph did not produce schema-valid JSON")
     used = []
     prompt_tokens = completion_tokens = 0
@@ -222,9 +294,19 @@ def run_advisor_graph(*, messages, schema, prediction, events, correlation, drif
         completion_tokens += int(usage.get("output_tokens", 0) or 0)
     output["tools_used"] = list(dict.fromkeys(used))
     output["tool_outputs"] = captured_tool_outputs
-    llm._trace({"purpose": purpose, "provider": cfg["provider"], "model": cfg["model"],
-                "prompt_hash": hashlib.sha256(prompt_stamp.encode()).hexdigest()[:16], "cache_hit": False,
-                "latency_ms": round(1000 * (time.monotonic() - start)), "prompt_tokens": prompt_tokens,
-                "completion_tokens": completion_tokens, "attempts": 1 + int(result.get("repair_count", 0)),
-                "ok": True, "error": None})
+    llm._trace(
+        {
+            "purpose": purpose,
+            "provider": cfg["provider"],
+            "model": cfg["model"],
+            "prompt_hash": hashlib.sha256(prompt_stamp.encode()).hexdigest()[:16],
+            "cache_hit": False,
+            "latency_ms": round(1000 * (time.monotonic() - start)),
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "attempts": 1 + int(result.get("repair_count", 0)),
+            "ok": True,
+            "error": None,
+        }
+    )
     return output

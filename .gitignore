@@ -10,6 +10,15 @@ traces/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+*.egg-info/
+build/
+dist/
 # large binary outputs
 *.parquet
 *.joblib
@@ -19,4 +28,3 @@ __pycache__/
 *.zip
 *.tar.gz
 *.zip?download=*
-*.egg-info/

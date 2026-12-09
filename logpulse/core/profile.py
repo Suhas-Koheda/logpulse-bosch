@@ -20,6 +20,7 @@ Optional
   min_positives      default 50
   max_vocab          default 300; first_occurrence_top_k default 60
 """
+
 from __future__ import annotations
 
 import calendar
@@ -28,10 +29,20 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-DEFAULTS = {"lead_margin_s": 300, "exclude_labelled_lines": False, "validation_periods": 3,
-            "risk_thresholds": {"high": 0.5, "medium": 0.1}, "min_positives": 50, "masks": [],
-            "max_vocab": 300, "first_occurrence_top_k": 60, "drain_sim_th": 0.9, "n_chunks": 48, "n_workers": 12,
-            "drift_thresholds": {"unseen_share": 0.05, "js_divergence": 0.2}}
+DEFAULTS = {
+    "lead_margin_s": 300,
+    "exclude_labelled_lines": False,
+    "validation_periods": 3,
+    "risk_thresholds": {"high": 0.5, "medium": 0.1},
+    "min_positives": 50,
+    "masks": [],
+    "max_vocab": 300,
+    "first_occurrence_top_k": 60,
+    "drain_sim_th": 0.9,
+    "n_chunks": 48,
+    "n_workers": 12,
+    "drift_thresholds": {"unseen_share": 0.05, "js_divergence": 0.2},
+}
 REQUIRED = ["dataset", "line_format", "grouping", "label_source", "split", "horizons_s"]
 
 
@@ -56,7 +67,10 @@ def load(path) -> dict:
         raise ProfileError("window mode needs grouping.window_s")
     if prof["label_source"].get("type") not in ("file", "line_field"):
         raise ProfileError("label_source.type must be 'file' or 'line_field'")
-    prof["split_epoch"] = {"train_end": to_epoch(prof["split"]["train_end"]), "valid_end": to_epoch(prof["split"]["valid_end"])}
+    prof["split_epoch"] = {
+        "train_end": to_epoch(prof["split"]["train_end"]),
+        "valid_end": to_epoch(prof["split"]["valid_end"]),
+    }
     prof["_path"] = str(Path(path).resolve())
     return prof
 

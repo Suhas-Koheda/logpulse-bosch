@@ -50,11 +50,11 @@ Other dataset-specific properties:
 | Property | HDFS_v1 | BGL | OpenStack |
 |---|---|---|---|
 | Rare-template score (unsupervised AUC) | 0.866 | 0.644 | 0.505 |
-| Vocabulary | **closed**: unseen templates in 0.5% of anomalous and 0% of normal test units | **open**: unseen templates in 79% of anomalous *and 56% of normal* windows (a machine-wide diagnostic dump, E12/E22, on 65,534 nodes, 1–3 Dec 2005) | closed: none |
+| Vocabulary | **closed**: unseen templates in 0.5% of anomalous and 0% of normal test units | **open**: unseen templates in 79% of anomalous *and 56% of normal* windows (a machine-wide diagnostic dump, E12/E22, on 65,534 nodes, 1-3 Dec 2005) | closed: none |
 | Normal template sets in train | 15, so set-novelty gives P 0.58 / R 0.87 | 345, so P 0.16 / R 1.0 | 8, so R 0 (anomalies look normal) |
 | Session key | block id | none (entity × window) | instance and request id |
 | Labels | hand-written rules over the same events (circular) | rules over message text (circular) | injected faults, only 4 (2 incidents) |
-| Lead time of real precursors | seconds (write failures); ~30–40 min (one node) | hours, node-level (memory errors) | seconds (in-flight boot overrun) |
+| Lead time of real precursors | seconds (write failures); ~30-40 min (one node) | hours, node-level (memory errors) | seconds (in-flight boot overrun) |
 
 ## 3. What this means for the new detector
 
@@ -77,8 +77,4 @@ Other dataset-specific properties:
 
 ## Re-run
 
-```bash
-cd "$(git rev-parse --show-toplevel)"
-.venv/bin/python -c "from logpulse.research import patterns as P; print(P.run_all())"     # T1–T11, about 15 s
-.venv/bin/python -c "from logpulse.research import patterns as P; ds = P.build_bgl(); print(P.family_ablation(ds))"   # T12, BGL about 3 min
-```
+This report is retained research output from the removed legacy `logpulse.research` runtime. It is not a reproducible Day 2 check. Use `docs/architecture/onboarding-and-eda.md` for current onboarding and EDA commands.

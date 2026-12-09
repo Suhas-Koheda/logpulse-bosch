@@ -69,7 +69,8 @@ def main():
     lr = d[d.component_base == "logrotate"]
     print(f"logrotate lines: {len(lr)} ({lr.content.value_counts().head(2).to_dict()}); hour {lr.ts.dt.hour.value_counts().head(3).to_dict()}")
     su = d[d.component_base == "su(pam_unix)"]
-    print(f"su sessions: {len(su)}; users {su.content.str.extract(r'user (\w+)')[0].value_counts().head(4).to_dict()}; "
+    user_pattern = r"user (\w+)"
+    print(f"su sessions: {len(su)}; users {su.content.str.extract(user_pattern)[0].value_counts().head(4).to_dict()}; "
           f"hour {su.ts.dt.hour.value_counts().head(3).to_dict()}")
     boots = d[d.content.str.startswith("Linux version")]
     print(f"reboots (kernel 'Linux version' banner): {len(boots)} at {boots.ts.dt.strftime('%Y-%m-%d %H:%M').tolist()}")
@@ -155,7 +156,8 @@ def main():
     smart = d[d.component_base == "smartd"].template.value_counts().head(4).to_dict()
     print("smartd (disk health) templates:", smart)
     to = d[d.content.str.contains(r"timed out after \d+ seconds", regex=True)]
-    print(f"'timed out after N seconds' lines: {len(to)}; values {to.content.str.extract(r'after (\d+) seconds')[0].value_counts().to_dict()}")
+    timeout_pattern = r"after (\d+) seconds"
+    print(f"'timed out after N seconds' lines: {len(to)}; values {to.content.str.extract(timeout_pattern)[0].value_counts().to_dict()}")
     print("order of page allocation failures:", pf.content.str.extract(r"order:(\d+)")[0].value_counts().to_dict())
 
     # ------------------------------------------------------------------ figure

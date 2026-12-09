@@ -1,244 +1,75 @@
-# Onboarding and EDA: actual execution order
+# Onboarding and EDA
 
-## What the fingerprint means
+## Inputs
 
-A fingerprint is a short hash of the
-resolved raw-file path, file size, modification time, parser version, feature
-version, and profile content hash. It says which input/configuration version is
-being onboarded. It does **not** mean the input has already been parsed, EDA has
-run, or a model bundle exists.
+A profile JSON defines source format, not a dataset-specific code path:
 
-The onboarding action routes directly to the training node. That node validates
-the raw file and profile, then invokes the onboarding pipeline. Onboarding
-builds or reuses the contract tables first, checks labels next, and only then
-builds model features. In the current implementation, the EDA feature-selection
-tool runs after each candidate feature matrix is built. Therefore EDA should not
-be expected before `building contract tables`; for a failing input or label
-check, the feature-selection EDA is never reached.
+- `dataset`, `line_format`, `grouping`, `label_source`, `split`, `horizons_s`, optional `masks`, `lead_margin_s`, `exclude_labelled_lines`, `validation_periods`, `risk_thresholds`, `min_positives`, `max_vocab`, `first_occurrence_top_k`, `drain_sim_th`, `n_chunks`, `n_workers`, drift settings, and other accepted `core.profile` options.
+- `grouping.mode` is `session` or `window`. Session keys come from a body regex or captured field. Window mode uses entity key + `window_s`.
+- `label_source.type` is `file` or `line_field`. Labels are separate from event features.
+- Timestamps are naive log time treated as UTC. Splits are chronological.
 
-## Contract tables
+`core.profile_draft.draft_profile` can sample raw logs or a bounded directory, ask an LLM for a declarative profile, validate sampled lines, revise once if parse/timestamp checks fail, write `profiles/drafts/`, write `reports/profile_drafts/`, and require human approval. LLM drafting needs a configured provider. Untrusted log content is data, never instructions.
 
-Contract tables are the normalized, dataset-independent representation that
-downstream features, models, and queries consume:
+## Canonical contract
 
-| File | One row represents | Main purpose |
-| --- | --- | --- |
-| `events.parquet` | One parsed log event | Timestamp, stable event ID/order, template ID, severity/component fields, parameters, and message body |
-| `entities.parquet` | One session or configured time window | Entity ID/type, start/end times, and chronological split |
-| `event_entity.parquet` | One event-to-entity link | Connects events to one or more entities |
-| `templates.json` | One mined message template | Template text and associated metadata |
+`core.contract.build` creates:
 
-Labels are stored separately from canonical events. The generic parser and
-contract builder use the selected profile for line format, timestamps, entity
-keys, grouping, masks, and split settings. Template mining uses the configured
-training period. These tables are written as Parquet so DuckDB and the feature
-pipeline can read them efficiently.
-
-## Onboarding sequence in code
-
-```mermaid
-flowchart TD
-    A[UI: Onboard] --> B[LangGraph routes to Training node]
-    B --> C[Validate profile and raw file]
-    C --> D[Build or reuse contract tables]
-    D --> E[Build labels and check positive counts]
-    E -->|check passes| F[Build candidate point-in-time feature matrix]
-    F --> G[EDA tool selects columns from train rows only]
-    G --> H[Fit and calibrate models; evaluate test once]
-    H --> I[Freeze fingerprinted bundle]
-    E -->|check fails| X[Stop onboarding; no feature EDA/model fit]
-```
-
-The dedicated LangGraph `eda` node is a separate `action="eda"` route for
-descriptive summaries on already-built canonical tables. The onboarding route
-does **not** run that node first. During onboarding, feature selection is instead
-called directly through the EDA agent's Python tool registry from
-`core/onboard.py`:
-
-1. `FeatureSpec` builds candidate features.
-2. Only `X[train]` and feature names are passed to
-   `training_feature_recommendations`.
-3. The deterministic selector removes constant and highly correlated columns.
-4. The chosen column indices are stored and reused for validation, test, and
-   later queries.
-
-So there are two different EDA operations: descriptive EDA over canonical
-training events, and train-only feature selection during model onboarding.
-
-## Tool names and responsibility
-
-| Stage | Tool | What it does |
-| --- | --- | --- |
-| EDA | `describe_numeric_columns` | Pandas-style numeric summary statistics over a bounded training-event sample |
-| EDA | `numeric_mode` | Most frequent observed numeric value per column |
-| EDA | `numeric_correlation_matrix` | `df.corr()`-style correlation matrix over numeric columns |
-| EDA | `categorical_column_profile` | Category cardinality and common values |
-| EDA | `missingness_report` | Null counts for sampled canonical columns |
-| EDA / onboarding | `training_feature_recommendations` | Deterministic selection of nonconstant, low-redundancy features using training rows only |
-| Training | `validate_onboarding_inputs` | Check profile and raw-file existence before onboarding |
-| Training | `train_and_freeze_bundle` | Build contracts, validate labels, fit/calibrate, score test once, and freeze a bundle |
-| Prediction | `score_frozen_query` | Query already-trained models without training |
-| Correlation | `inspect_correlation_candidates` | Read computed groups and their measured pairwise timing/template evidence |
-| Recommendation | `inspect_recommendation_context` | Read model, correlation, and drift evidence for a recommendation |
-| Agent output | `submit_agent_output` | Submit role output for schema validation |
-
-The folder-selection tools are a separate profile-drafting workflow:
-`shell_ls_directory` (list names/types/sizes),
-`shell_read_context_file` (read bounded companion metadata files), and
-`submit_file_choice` (submit a chosen log/context selection). They do not
-read the raw log during directory listing; the profile sampler separately
-selects bounded log examples after file choice.
-
-## Dataset-agnostic boundary and current limitation
-
-The generic pipeline consumes a profile rather than selecting a parser by
-dataset name. Profiles describe the input schema and grouping; common ingestion,
-templating, contract, feature, and training code processes them. The HDFS Day 1
-adapter/catalog remains a separate legacy implementation.
-
-The feature selection logic is generic and statistical, but the end-to-end
-workflow is not a single LLM that autonomously chooses arbitrary operations.
-`@tool` calls expose bounded computations to role models; parsers, table builds,
-correlation calculations, feature selection, and model fitting remain explicit
-Python tools. The LLM can interpret tool results; it does not rewrite or execute
-generated parser code.
-
-An onboarding activity log reaches contract-table construction before label
-validation and feature-selection EDA. That log stage alone does not establish
-whether labels pass or whether feature-selection EDA will run for the dataset.
-
-Onboarding activity is appended to `.cache/job_logs/<job-id>.jsonl` (ignored by
-Git), including agent messages, tool calls, build progress, errors, and captured
-pipeline stdout. `GET /api/job-logs/<job-id>` retrieves a trace after a page
-refresh or app restart; the Onboard panel links to it. Tool previews are bounded
-in the live activity UI. These traces can contain dataset-derived output, but
-provider credentials are not written to them.
-
-## Full product flow
-
-There are two user journeys: preparing a new source and analyzing a source that
-already has a frozen bundle. They share profiles and canonical tables, but
-analysis never silently starts onboarding.
-
-### A. New source: directory to approved profile
-
-1. The user gives a file or directory in **New log format**.
-2. If given a directory, the file-inspector agent can call
-   `shell_ls_directory` to list child names/types/sizes and
-   `shell_read_context_file` to inspect bounded companion metadata (for example
-   CSV headers or documentation). Raw `.log` and `.txt` contents are blocked
-   from these file-selection tools. It submits a choice via
-   `submit_file_choice`.
-3. The profile-drafting LLM receives bounded samples from the chosen log and
-   relevant companion context as untrusted data. It drafts declarative parsing
-   fields: line regex, named groups, timestamp format, entity grouping/key,
-   masks, and optional label source.
-4. Deterministic validation parses a bounded sample and checks timestamps,
-   entity keys, ordering, and template coverage. The draft remains a draft for
-   human review; it is not executable model-written parser code.
-5. The user approves/edits the profile and starts **Onboard / bundle**.
-
-### B. Onboard: approved profile to frozen bundle
-
-```mermaid
-flowchart TD
-  A[Approved profile + raw log] --> B[Training node: validate inputs]
-  B --> C[Fingerprint input/profile versions]
-  C -->|matching frozen bundle| R[Reuse bundle; no training]
-  C -->|new/forced onboarding| D[Parse lines using profile]
-  D --> E[Mask variable values; mine templates from training period]
-  E --> F[Write canonical Parquet tables and quality/reject report]
-  F --> G[Load labels separately; check positive counts by split]
-  G -->|too few positives or parse guard fails| X[Stop and report reason]
-  G -->|passes| H[Build point-in-time candidate feature matrices]
-  H --> I[EDA selects columns from training rows only]
-  I --> J[Fit horizon and full-trace models]
-  J --> K[Calibrate, choose validation threshold, build readable tree]
-  K --> L[Score test once; save metrics and drift reference]
-  L --> M[Freeze bundle with manifest and hashes]
-```
-
-The fingerprint is a cache/version key (raw path, size, modification time,
-parser version, feature version, profile hash). It is not a successful-ingestion
-or model-ready flag. Contract building has a parse-rate guard; labels have a
-minimum-positive-count guard. Either may stop before feature EDA. A successful
-bundle is stored under `bundles/<dataset>/<fingerprint>/` and includes the
-profile, templates, feature specifications, selected feature columns, models,
-calibrators, trees, metrics, and manifest. Query-time prediction only loads this
-bundle.
-
-### C. Analyze: request to evidence-backed result
-
-1. **Input.** The UI sends either entity IDs/time range or a pasted group of
-   lines. Pasted lines are parsed with the selected approved profile to find
-   entity IDs. The existing query path scores entities that are present in the
-   canonical dataset; pasted text is not appended to canonical tables and does
-   not by itself create a newly trained model.
-2. **Prediction.** The Prediction Agent loads the frozen bundle, builds the
-   applicable point-in-time feature rows, scores each configured horizon and
-   full trace, applies calibration/risk thresholds, and attaches feature
-   contributions and a readable tree branch. It also runs a drift check. It
-   never trains.
-3. **Correlation.** The Correlation Agent receives scored entities plus nearby
-   canonical entity/event evidence. Deterministic pair matching uses the
-   configured time window and shared uncommon templates to produce candidate
-   groups, links, and a confidence heuristic. This is association evidence,
-   not causal proof. It does not alter model probabilities.
-4. **Optional LLM explanation.** If enabled, the advisor graph receives bounded
-   snapshots from the prediction, event-sequence, correlation, and drift
-   context tools. The model calls required tools and submits structured output.
-   The UI shows tool names, bounded tool output previews, and whether output
-   passed schema validation.
-5. **Recommendation.** The Recommendation Agent uses the model evidence,
-   correlation evidence, and drift to produce a cautious action, reason,
-   confidence, and qualitative expected impact. The UI labels LLM output versus
-   deterministic fallback. The advisor has no write, training, remediation, or
-   arbitrary shell tools.
-6. **Display.** The analysis page shows risk-count summaries, ranked entities,
-   plain-language explanation, correlation rationale, recommendation, raw
-   evidence/citations, and expandable technical details (features/tree path).
-   Disabling the LLM leaves numeric scores unchanged and shows the tree and
-   deterministic correlation/recommendation reasons.
-
-### Graph routing and agent boundaries
-
-`logpulse/agents/workflow_graph.py` compiles the top-level LangGraph. It routes
-`action="eda"` to the descriptive EDA node, `action="onboard"` directly to the
-training node, and `action="analysis"` to prediction → correlation →
-recommendation. The EDA node does not precede onboarding in this implementation.
-Training runs the EDA feature-selection tool internally after candidate
-features are built. Role-scoped LangChain `@tool`s expose calculations/context
-to the LLM; `ToolRegistry` Python tools implement deterministic operations.
-They are two connected but distinct tool layers.
-
-In the interactive analysis path, `run_query` performs model scoring, evidence
-attachment, drift, and deterministic correlation/recommendation setup. The
-LangGraph workflow then provides the specialist LLM interpretation over those
-results. Exact tool registration and routing can be inspected in
-`logpulse/agents/workflow_graph.py`, `logpulse/agents/day2.py`, and
-`logpulse/agents/tool_registry.py`.
-
-## Failure and fallback behavior
-
-| Failure point | Expected result |
+| Table | Contents |
 | --- | --- |
-| Raw path missing or points to a directory | Input validation stops before contract building; fix the profile path. |
-| Profile regex does not match enough lines | Contract build writes a bounded rejects report and stops at the parse-rate guard. |
-| Contract tables absent for standalone EDA | EDA reports that the dataset must be onboarded first. |
-| Label source missing/invalid or positives below minimum | Onboarding stops before model feature creation and records the label check. |
-| New/changed fingerprint | Rebuild canonical tables and proceed through onboarding; existing bundle may not be reused. |
-| No LLM key/provider or invalid LLM response | Deterministic pipeline result remains; analysis uses tree/rules fallback. |
-| Query asks for an entity not present in canonical data | It cannot be scored from the frozen dataset; onboard the source or query known entities. |
+| `events.parquet` | `event_id`, `seq`, `ts`, `template_id`, `severity_raw`, `component`, `params`, `body`; event identity + ordering |
+| `entities.parquet` | `entity_id`, `entity_type`, `start_ts`, `end_ts`, `split`, `entity_key`; session/window start and end |
+| `event_entity.parquet` | event-to-entity links, many-to-many |
+| `templates.json` | mined template id, text, description, train cluster size |
+| rejects + build quality | rejected lines + counts + reasons, not labels in events |
+| separate labels | `labels.parquet`, optional `label_times.parquet`, never read by `core.features` |
 
-## Quick explanation for a milestone demo
+Templates are mined from the configured training period, in frequency order with deterministic tie breaking. `UNSEEN`, `OTHER`, `__start__`, `__end__`, `__unseen__`, and related sentinels are internal markers. Generic masks plus profile masks protect template stability. `templater.pkl` is trusted local output only; pickle/joblib artifacts must not come from untrusted sources.
 
-“A profile describes how a log line is parsed and how events are grouped. The
-parser turns the source into canonical event, entity, and link tables. The
-training action then checks labels, builds point-in-time features, uses
-train-only EDA to remove constant/redundant columns, trains and calibrates
-horizon models, evaluates the held-out test split once, and freezes a
-fingerprinted bundle. For analysis, the prediction agent loads that bundle,
-correlation finds nearby entities with matching event patterns, and the
-optional LangGraph advisor calls evidence tools to explain the result and
-recommend a next step. Scores stay from the frozen model; the LLM supplies
-grounded prose and never executes remediation.”
+Current canonical storage is DuckDB + Parquet through `core.storage`. Canonical Parquet output is written with fixed row groups + zstd where implemented.
+
+## Onboarding sequence
+
+1. Load + validate profile; resolve raw file. Raw source format comes from profile, not source name.
+2. Fingerprint raw path, size, mtime, parser version, feature version, profile hash. Reuse matching `bundles/<dataset>/<fingerprint>/` unless force. Changed fingerprint rebuilds; query-time fingerprint mismatch raises `BundleMissing`.
+3. Build or reuse canonical tables. Contract parse-rate guard stops invalid profiles. `min_positives`, label completeness, chronological split, horizon, and other validation checks stop invalid training. `ONBOARDING_STOPPED.json` or logs + raised errors retain reason when applicable.
+4. Build point-in-time candidate features for each model plan spec. `FeatureSpec.fit` learns statistics only from training entities; known-anomalous training entities are excluded from normal reference statistics according to `known_by_cutoff`. No labels reach `FeatureSpec`. Events after `as_of` are filtered in SQL. Validation/test features do not cap event time to training boundary.
+5. Select nonconstant, low-redundancy columns using training rows only. `core.eda.select_training_features` uses deterministic variance + bounded correlation analysis; no labels, validation, or test. Reuse selected indices for validation/test/query.
+6. Train per horizon + full model according to `core.train.model_plan`. LightGBM + isotonic calibration; choose validation threshold; build readable depth-3 tree. LLM template descriptions are optional.
+7. Save drift reference from training windows. Save profile, templates, specs, selected features, models, calibrators, trees, metrics, `feature_stats`, `feature_selection`, `drift_reference`, manifest + hashes. `metrics_test` scores test once after freezing. Nothing below manifest creation may alter frozen artifacts; `metrics_test` is the explicit post-freeze test output created once.
+8. Analysis loads matching bundle, never trains. Scoring uses full or horizon `FeatureSpec`; calibrated risk thresholds `High`/`Medium`/`Low`; feature contributions + tree path. Point-in-time `now` caps visible events. Batch drift checks unseen share + template-mix divergence; no automatic retraining.
+
+### Feature families
+
+- `count:<template>`, `first_s:<template>`
+- `n_events`, `duration_s`, `last_event_s`, `max_gap_s`, `mean_gap_s`
+- out-of-range counts/gaps/event totals learned from normal training
+- `oor_*`
+- first-order Markov transition surprise `markov_*`, including unseen/end when configured
+- nearest-normal count-vector `nn_*`, excluding workload templates when supported
+- workload clipping + template novelty handling
+
+## Separate EDA operation
+
+`EDAAgent` gives descriptive statistics over canonical event tables: numeric `describe`, modes, correlations, categorical profiles, missingness. It reads no labels + rereads no raw log. Its samples and reports are bounded. It runs separately from onboarding; onboarding uses `training_feature_recommendations` after candidate feature construction.
+
+## Query + explanation
+
+`core.query.run_query` returns dataset + fingerprint + selected/missing IDs + models + summary + per-entity evidence + correlation + drift + recommendation + optional LLM usage. `print_result`, JSON CLI output, web API output, citations, fallbacks, ordering, limits, and numeric probabilities come from existing code; explanation cannot override scores.
+
+Correlation uses nearby entity starts + shared uncommon templates + pairwise timing; outputs are investigation leads, not root-cause proof. Recommendation uses calibrated score + feature evidence + correlation + drift; LLM suggestion remains cautious + evidence-linked + reversible. No action is executed.
+
+## Failures
+
+- invalid profile / raw path / regex / timestamps / insufficient lines / label source: stop with clear error.
+- parse-rate or minimum-positive checks: stop before feature/model creation.
+- no matching bundle or canonical tables: `BundleMissing` / `FileNotFoundError`; onboard explicitly.
+- no entities: return empty query result when profile + bundle + canonical tables match.
+- unknown entity ids: `missing_ids`, no score invented.
+- unknown model: list available models.
+- LLM disabled / provider failure / invalid output / bad citations: retain numeric output + tree/rules fallback.
+- contract/LLM failure: no silent output claiming success.
+
+## Job logs
+
+App jobs record progress + tool outputs + errors. Persistent JSON lines are `.cache/job_logs/<id>.jsonl`; in-memory `JOBS` is process-local. Logs may contain dataset-derived content; credentials are not intentionally written. No background training occurs from query.

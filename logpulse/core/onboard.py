@@ -10,24 +10,26 @@ bundles/<dataset>/<fingerprint>/
   metrics.json           train + validation (+ three consecutive validation periods)
   metrics_test.json      written once, after the bundle is frozen
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
 import shutil
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import joblib
 import numpy as np
 import pandas as pd
 
-from . import contract, labels, profile as P, train as T
-from . import drift
+from . import contract, drift, labels
+from . import profile as P
+from . import train as T
 from .features import FeatureSpec
-from .templating import UNSEEN
 from .fingerprint import fingerprint
 from .paths import bundles_root, canonical_dir
+from .templating import UNSEEN
 
 
 class OnboardingError(RuntimeError):
@@ -51,10 +53,13 @@ def vocab_breakdown(X, names, y, p, thr) -> dict:
         return {}
     nov = np.asarray(X[:, col].toarray()).ravel() > 0
     y = np.asarray(y).astype(int)
-    return {"novel_vocabulary_entities": int(nov.sum()), "novel_vocabulary_share": round(float(nov.mean()), 4),
-            "novel_vocabulary_positives": int(y[nov].sum()),
-            "novel_vocabulary_flagged_by_model": int((p[nov] >= thr).sum()),
-            "known_vocabulary": T.scores(y[~nov], p[~nov], thr) if (~nov).any() else {}}
+    return {
+        "novel_vocabulary_entities": int(nov.sum()),
+        "novel_vocabulary_share": round(float(nov.mean()), 4),
+        "novel_vocabulary_positives": int(y[nov].sum()),
+        "novel_vocabulary_flagged_by_model": int((p[nov] >= thr).sum()),
+        "known_vocabulary": T.scores(y[~nov], p[~nov], thr) if (~nov).any() else {},
+    }
 
 
 def find_bundle(dataset, raw_path, prof):
@@ -74,8 +79,14 @@ def label_check(prof, ents, plan) -> pd.DataFrame:
         seen.add(key)
         t = labels.targets(prof, ents, key)
         ytr = labels.train_target(t[tr], prof["split_epoch"]["train_end"])
-        rows.append({"target": "within entity" if key is None else f"next {key} s (lead {prof['lead_margin_s']} s)",
-                     "train_known_by_cutoff": int(ytr.sum()), "validation": int(t.y[va].sum()), "test": int(t.y[te].sum())})
+        rows.append(
+            {
+                "target": "within entity" if key is None else f"next {key} s (lead {prof['lead_margin_s']} s)",
+                "train_known_by_cutoff": int(ytr.sum()),
+                "validation": int(t.y[va].sum()),
+                "test": int(t.y[te].sum()),
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -109,7 +120,8 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
             raise OnboardingError(
                 f"cached contract parsed only {parsed:,}/{n_read:,} lines ({parse_rate:.1%}); "
                 f"minimum is {min_parse_rate:.1%}. The raw file does not match this profile or is corrupted. "
-                f"Replace the raw log and force re-onboard; inspect {cdir / 'rejects.tsv'} for examples.")
+                f"Replace the raw log and force re-onboard; inspect {cdir / 'rejects.tsv'} for examples."
+            )
         log("contract tables up to date")
     # 2. labels and label check
     lab_info = labels.build_labels(prof)
@@ -119,17 +131,27 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
     log("label check (positive entities per split):\n" + chk.to_string(index=False))
     low = chk[["train_known_by_cutoff", "validation", "test"]].min(axis=1) < int(prof["min_positives"])
     if low.any():
-        (bdir / "ONBOARDING_STOPPED.json").write_text(json.dumps({"reason": f"fewer than {prof['min_positives']} positives in a split",
-                                                                  "label_check": chk.to_dict("records")}, indent=1))
-        raise OnboardingError(f"label check failed: fewer than {prof['min_positives']} positive entities in a split:\n{chk.to_string(index=False)}")
+        (bdir / "ONBOARDING_STOPPED.json").write_text(
+            json.dumps(
+                {
+                    "reason": f"fewer than {prof['min_positives']} positives in a split",
+                    "label_check": chk.to_dict("records"),
+                },
+                indent=1,
+            )
+        )
+        raise OnboardingError(
+            f"label check failed: fewer than {prof['min_positives']} positive entities in a split:\n{chk.to_string(index=False)}"
+        )
 
     # 3. templates (+ LLM descriptions if available)
     shutil.copy(cdir / "templates.json", bdir / "templates.json")
     shutil.copy(cdir / "templater.pkl", bdir / "templater.pkl")
     try:
         from .describe import describe_templates
+
         dinfo = describe_templates(bdir / "templates.json", log=log)
-    except Exception as e:          # the LLM is optional at onboarding
+    except Exception as e:  # the LLM is optional at onboarding
         dinfo = {"described": 0, "note": f"descriptions skipped: {type(e).__name__}"}
     (bdir / "profile.json").write_text(json.dumps({k: v for k, v in prof.items() if not k.startswith("_")}, indent=1))
 
@@ -140,6 +162,7 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
     t_full = labels.targets(prof, ents, None)
     normal_ids = ents.entity_id[tr & (labels.train_target(t_full, prof["split_epoch"]["train_end"]) == 0)]
     from logpulse.agents.day2 import EDAAgent
+
     eda_agent = EDAAgent()
     feats, specs, fstats, feature_selection = {}, {}, {}, {}
     for m in plan:
@@ -147,15 +170,27 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
             continue
         t0 = time.time()
         cut = prof["split_epoch"]["train_end"]
-        spec = FeatureSpec.fit(ds, ents, ents.entity_id[tr], normal_ids, m["offset"], m["add_end"],
-                               max_vocab=int(prof["max_vocab"]), first_k=int(prof["first_occurrence_top_k"]), now_ts=cut)
+        spec = FeatureSpec.fit(
+            ds,
+            ents,
+            ents.entity_id[tr],
+            normal_ids,
+            m["offset"],
+            m["add_end"],
+            max_vocab=int(prof["max_vocab"]),
+            first_k=int(prof["first_occurrence_top_k"]),
+            now_ts=cut,
+        )
         # training rows see only what had happened by the training boundary (matches the known-by-cut-off labels);
         # validation and test rows are built without that cap
         X_tr, names, info_tr = spec.build(ds, ents[tr], now_ts=cut)
         X_rest, _, info = spec.build(ds, ents[~tr])
-        if info_tr["max_event_ts_minus_as_of"] > 0 or (m["offset"] is not None and info["max_event_ts_minus_as_of"] > 0):
-            raise OnboardingError("point-in-time guard violated")       # cannot happen; checked anyway
+        if info_tr["max_event_ts_minus_as_of"] > 0 or (
+            m["offset"] is not None and info["max_event_ts_minus_as_of"] > 0
+        ):
+            raise OnboardingError("point-in-time guard violated")  # cannot happen; checked anyway
         import scipy.sparse as sp
+
         order = np.r_[np.where(tr)[0], np.where(~tr)[0]]
         X = sp.vstack([X_tr, X_rest], format="csr")[np.argsort(order)]
         specs[m["spec"]], feats[m["spec"]] = spec, (X, names)
@@ -166,12 +201,21 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
         feature_selection[m["spec"]] = selection
         joblib.dump(spec, bdir / "features" / f"{m['spec']}.pkl")
         spec.markov.to_parquet(bdir / "features" / f"{m['spec']}.markov.parquet", index=False)
-        fstats[m["spec"]] = {"offset_s": m["offset"], "n_features": len(names), "vocab_size": len(spec.vocab),
-                             "n_features_selected_by_eda": selection["selected_count"],
-                             "clipped_workload_templates": spec.caps, "gap_p999_s": spec.gap_p999,
-                             "n_events_p999": spec.n_events_p999, "normal_reference_vectors": int(len(spec.normal_ref)),
-                             "markov_transitions": int(len(spec.markov)), "template_freq_train": spec.template_freq}
-        log(f"EDA[{m['spec']}]: kept {selection['selected_count']}/{selection['candidate_count']} training-varying, low-redundancy features")
+        fstats[m["spec"]] = {
+            "offset_s": m["offset"],
+            "n_features": len(names),
+            "vocab_size": len(spec.vocab),
+            "n_features_selected_by_eda": selection["selected_count"],
+            "clipped_workload_templates": spec.caps,
+            "gap_p999_s": spec.gap_p999,
+            "n_events_p999": spec.n_events_p999,
+            "normal_reference_vectors": len(spec.normal_ref),
+            "markov_transitions": len(spec.markov),
+            "template_freq_train": spec.template_freq,
+        }
+        log(
+            f"EDA[{m['spec']}]: kept {selection['selected_count']}/{selection['candidate_count']} training-varying, low-redundancy features"
+        )
         log(f"features[{m['spec']}]: {X.shape[1]} candidates for {X.shape[0]:,} entities in {time.time() - t0:.0f}s")
     (bdir / "feature_stats.json").write_text(json.dumps(fstats, indent=1))
     (bdir / "feature_selection.json").write_text(json.dumps(feature_selection, indent=1, default=float))
@@ -184,15 +228,24 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
     log(f"drift reference: {len(dref['rows'])} window sizes in {time.time() - t0:.0f}s")
 
     # 5. train, calibrate, tree, validation metrics
-    metrics = {"dataset": ds, "fingerprint": fp, "label_info": lab_info, "label_check": chk.to_dict("records"),
-               "template_descriptions": dinfo,
-               "eda_feature_selection": {spec: {"candidate_count": report["candidate_count"],
-                                                   "selected_count": report["selected_count"],
-                                                   "selected_features": report["selected_features"],
-                                                   "constant_features_dropped": report["constant_features_dropped"],
-                                                   "high_correlation_pairs_dropped": report["high_correlation_pairs_dropped"]}
-                                           for spec, report in feature_selection.items()},
-               "models": {}}
+    metrics = {
+        "dataset": ds,
+        "fingerprint": fp,
+        "label_info": lab_info,
+        "label_check": chk.to_dict("records"),
+        "template_descriptions": dinfo,
+        "eda_feature_selection": {
+            spec: {
+                "candidate_count": report["candidate_count"],
+                "selected_count": report["selected_count"],
+                "selected_features": report["selected_features"],
+                "constant_features_dropped": report["constant_features_dropped"],
+                "high_correlation_pairs_dropped": report["high_correlation_pairs_dropped"],
+            }
+            for spec, report in feature_selection.items()
+        },
+        "models": {},
+    }
     thr_risk = prof["risk_thresholds"]
     for m in plan:
         t0 = time.time()
@@ -209,36 +262,66 @@ def onboard(raw_path, profile_path, force=False, log=print) -> dict:
         joblib.dump(mod["calibrator"], bdir / "models" / f"{m['name']}.calibrator.pkl")
         joblib.dump(mod["tree"], bdir / "trees" / f"{m['name']}.pkl")
         (bdir / "trees" / f"{m['name']}.txt").write_text(T.tree_text(mod["tree"], selected_names))
-        meta = {**m, "threshold": mod["threshold"], "risk_thresholds": thr_risk, "best_iteration": mod["best_iteration"],
-                "train_rows_used": mod["train_rows"], "train_positives_known_by_cutoff": mod["train_positives"],
-                "feature_names": selected_names, "feature_indices": selected_indices,
-                "feature_selection_source": "training-split EDA (variance/correlation; no labels)"}
+        meta = {
+            **m,
+            "threshold": mod["threshold"],
+            "risk_thresholds": thr_risk,
+            "best_iteration": mod["best_iteration"],
+            "train_rows_used": mod["train_rows"],
+            "train_positives_known_by_cutoff": mod["train_positives"],
+            "feature_names": selected_names,
+            "feature_indices": selected_indices,
+            "feature_selection_source": "training-split EDA (variance/correlation; no labels)",
+        }
         (bdir / "models" / f"{m['name']}.meta.json").write_text(json.dumps(meta, indent=1))
         metrics["models"][m["name"]] = {
-            "meaning": m["meaning"], "threshold": mod["threshold"], "best_iteration": mod["best_iteration"],
-            "train": {"entities": int(tr.sum()), "positives_known_by_cutoff": int(y_tr.sum()), "rows_used": mod["train_rows"]},
+            "meaning": m["meaning"],
+            "threshold": mod["threshold"],
+            "best_iteration": mod["best_iteration"],
+            "train": {
+                "entities": int(tr.sum()),
+                "positives_known_by_cutoff": int(y_tr.sum()),
+                "rows_used": mod["train_rows"],
+            },
             "validation": T.scores(y_va, p_va, mod["threshold"]),
-            "validation_periods": T.period_spread(y_va, p_va, mod["threshold"], ents.start_ts.values[va], int(prof["validation_periods"])),
+            "validation_periods": T.period_spread(
+                y_va, p_va, mod["threshold"], ents.start_ts.values[va], int(prof["validation_periods"])
+            ),
             "validation_risk_levels": pd.Series(T.risk_level(p_va, thr_risk)).value_counts().to_dict(),
             "validation_vocabulary": vocab_breakdown(X[va], names, y_va, p_va, mod["threshold"]),
             "features_selected": len(selected_names),
         }
         v = metrics["models"][m["name"]]["validation"]
-        log(f"model {m['name']}: validation P {v['precision']:.3f} R {v['recall']:.3f} F1 {v['f1']:.3f} PR-AUC {v['pr_auc']:.3f} ({time.time() - t0:.0f}s)")
+        log(
+            f"model {m['name']}: validation P {v['precision']:.3f} R {v['recall']:.3f} F1 {v['f1']:.3f} PR-AUC {v['pr_auc']:.3f} ({time.time() - t0:.0f}s)"
+        )
     (bdir / "metrics.json").write_text(json.dumps(metrics, indent=1, default=float))
 
     # 6. freeze: manifest with file hashes. Nothing below may change the bundle.
     files = sorted(p for p in bdir.rglob("*") if p.is_file())
-    manifest = {"dataset": ds, "fingerprint": fp, "fingerprint_parts": parts, "created_utc": datetime.now(timezone.utc).isoformat(),
-                "plan": plan, "entity_type": prof["grouping"]["entity_type"], "grouping_mode": prof["grouping"]["mode"],
-                "files": {str(p.relative_to(bdir)): _sha(p) for p in files}}
+    manifest = {
+        "dataset": ds,
+        "fingerprint": fp,
+        "fingerprint_parts": parts,
+        "created_utc": datetime.now(UTC).isoformat(),
+        "plan": plan,
+        "entity_type": prof["grouping"]["entity_type"],
+        "grouping_mode": prof["grouping"]["mode"],
+        "files": {str(p.relative_to(bdir)): _sha(p) for p in files},
+    }
     (bdir / "manifest.json").write_text(json.dumps(manifest, indent=1))
     log(f"bundle frozen: {bdir}")
 
     # 7. test, scored once with the frozen artifacts
     test = score_test(bdir, prof, ents, feats, te, log=log)
-    return {"status": "onboarded", "bundle": str(bdir), "fingerprint": fp, "seconds": round(time.time() - t_start),
-            "test": test, "eda_feature_selection": metrics["eda_feature_selection"]}
+    return {
+        "status": "onboarded",
+        "bundle": str(bdir),
+        "fingerprint": fp,
+        "seconds": round(time.time() - t_start),
+        "test": test,
+        "eda_feature_selection": metrics["eda_feature_selection"],
+    }
 
 
 def score_test(bdir, prof, ents, feats, te, log=print):
@@ -246,9 +329,10 @@ def score_test(bdir, prof, ents, feats, te, log=print):
     if out_path.exists():
         raise OnboardingError("test already scored for this bundle; test data is scored once")
     man = json.loads((bdir / "manifest.json").read_text())
-    res = {"scored_utc": datetime.now(timezone.utc).isoformat(), "models": {}}
+    res = {"scored_utc": datetime.now(UTC).isoformat(), "models": {}}
     for m in man["plan"]:
         import lightgbm as lgb
+
         booster = lgb.Booster(model_file=str(bdir / "models" / f"{m['name']}.lgb.txt"))
         cal = joblib.load(bdir / "models" / f"{m['name']}.calibrator.pkl")
         meta = json.loads((bdir / "models" / f"{m['name']}.meta.json").read_text())
@@ -260,7 +344,9 @@ def score_test(bdir, prof, ents, feats, te, log=print):
         res["models"][m["name"]]["vocabulary"] = vocab_breakdown(X[te], names, y, p, meta["threshold"])
         r = res["models"][m["name"]]
         kv = r["vocabulary"].get("known_vocabulary", {})
-        log(f"TEST {m['name']}: P {r['precision']:.3f} R {r['recall']:.3f} F1 {r['f1']:.3f} PR-AUC {r['pr_auc']:.3f} | "
-            f"known vocabulary F1 {kv.get('f1', float('nan')):.3f}; novel-vocabulary entities {r['vocabulary'].get('novel_vocabulary_entities', 0):,}")
+        log(
+            f"TEST {m['name']}: P {r['precision']:.3f} R {r['recall']:.3f} F1 {r['f1']:.3f} PR-AUC {r['pr_auc']:.3f} | "
+            f"known vocabulary F1 {kv.get('f1', float('nan')):.3f}; novel-vocabulary entities {r['vocabulary'].get('novel_vocabulary_entities', 0):,}"
+        )
     out_path.write_text(json.dumps(res, indent=1, default=float))
     return res

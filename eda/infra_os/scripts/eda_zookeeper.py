@@ -78,7 +78,8 @@ def main():
     m = w.set_index("ts").resample("min").size()
     print("lines per minute:", {k.strftime("%H:%M"): int(v) for k, v in m[m > 0].items()})
     cb = w[w.template.str.startswith("Connection broken")]
-    print(f"'Connection broken' lines in the hour: {len(cb)}; peer ids named: {cb.content.str.extract(r'id (\d+),')[0].value_counts().to_dict()}")
+    peer_pattern = r"id (\d+),"
+    print(f"'Connection broken' lines in the hour: {len(cb)}; peer ids named: {cb.content.str.extract(peer_pattern)[0].value_counts().to_dict()}")
     print("per-server counts of the 5-line reconnect cycle:", cb.server_myid.value_counts().to_dict())
     req = w[w.template.str.startswith("Received connection request")]
     print("connection requests by source IP:", req.content.str.extract(r"/(10\.10\.34\.\d+)")[0].value_counts().to_dict())

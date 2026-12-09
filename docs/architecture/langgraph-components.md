@@ -1,110 +1,79 @@
 # LangGraph agents and tools
 
-The workflow graph is `logpulse/agents/workflow_graph.py`; the per-entity
-evidence advisor graph is `logpulse/agents/graph.py`. Deterministic Python
-operations are registered in `logpulse/agents/day2.py` and
-`logpulse/agents/tool_registry.py`. LLM-callable tools are scoped to the
-specialist that needs them.
+## Graphs
+
+- `agents/workflow_graph.py`: `run_workflow`, action routing for `eda`, `onboard`, `analysis`; specialist nodes for EDA, training, prediction, correlation, recommendation. Optional LLM interpretation never repeats scoring or training.
+- `agents/graph.py`: `run_advisor_graph`, per-entity evidence advisor with bounded read-only tools and schema validation, one repair attempt, provider fallback.
+- `agents/day2.py`: `EDAAgent`, `ModelTrainingAgent`, `PredictionAgent`, `CorrelationAgent`, `RecommendationAgent`, `DatasetAdvisorAgent`, and per-agent `ToolRegistry` wiring.
+- `agents/dataset_advisor.py`: read-only dataset profile, template, canonical event, timeline, frozen-prediction tools.
+- `agents/file_inspector.py`: bounded file/directory inspection for profile drafting; raw logs are sampled separately; no arbitrary shell or arbitrary path reads.
+- `agents/tool_registry.py`: small named `AgentTool` + `ToolRegistry`, not a general plugin framework.
 
 ## Main workflow routes
 
-| User action | Graph route | Result |
+| Action | Route | Result |
 | --- | --- | --- |
-| Model Card EDA | `START → eda → END` | Descriptive statistics over canonical training-split events |
-| Onboard / bundle | `START → training → END` | Validates then invokes onboarding once; contract build, label check, train-only feature selection, training, calibration, test score, frozen bundle |
-| Analyze logs | `START → prediction → correlation → recommendation → END` | Frozen-bundle scores, nearby-entity correlation, optional evidence-grounded explanation/advice |
+| `eda` | `START → eda → END` | Canonical event summaries + train-only feature analysis on an onboarded dataset |
+| `onboard` | `START → training → END` | Validate, contract build, labels, features, train-only selection, calibration, test score, freeze |
+| `analysis` | `START → prediction → correlation → recommendation → END` | Frozen scores + event/correlation/drift evidence + recommendation + optional explanation |
 
-Onboarding intentionally does not enter the descriptive EDA route first. Its
-feature-selection statistics are computed inside `core/onboard.py` after the
-candidate feature matrices are created. The training operation is an explicit
-Python tool call outside LLM provider retries, so a provider failure cannot
-repeat a resource-heavy write operation.
+## EDA tools
 
-## Tool inventory
+Registered in `EDAAgent`:
 
-### EDA agent
+- `describe_numeric_columns`
+- `numeric_mode`
+- `numeric_correlation_matrix`
+- `categorical_column_profile`
+- `missingness_report`
+- `training_feature_recommendations`
 
-Registered in `EDAAgent` (`logpulse/agents/day2.py`):
+Standalone EDA reads canonical events. Feature selection receives only training rows from each candidate matrix and no labels.
 
-| Tool | Description |
-| --- | --- |
-| `describe_numeric_columns` | Pandas-style count, mean, standard deviation, quartiles, minimum, and maximum for numeric columns |
-| `numeric_mode` | Most frequent observed numeric value per column |
-| `numeric_correlation_matrix` | `DataFrame.corr()`-style numeric correlation matrix |
-| `categorical_column_profile` | Cardinality, category mode, and common values |
-| `missingness_report` | Missing-value counts by column |
-| `training_feature_recommendations` | Train-only mean/variance/correlation analysis; removes constant and redundant columns |
+## Training tools
 
-Descriptive EDA reads canonical training events. Feature selection receives
-only training rows from each candidate model matrix and receives no labels.
+- `validate_onboarding_inputs`: selected profile and raw file exist and profile loads.
+- `train_and_freeze_bundle`: run `core.onboard.onboard`, reusing a matching frozen bundle unless forced.
 
-### Training agent
+Training is one explicit deterministic tool call outside provider retries. Provider failures cannot repeat writing or resource-heavy onboarding.
 
-| Tool | Description |
-| --- | --- |
-| `validate_onboarding_inputs` | Check selected profile and raw-file paths before starting work |
-| `train_and_freeze_bundle` | Build/reuse canonical data, validate labels, train/calibrate, score test once, save frozen bundle |
+## Prediction, correlation, recommendation
 
-Both are registered Python tools. The app invokes validation and training in a
-single controlled onboarding route; the LLM cannot repeat training during a
-provider retry.
+- `PredictionAgent.score_frozen_query`: score known entities or time range with frozen models; no query-time training.
+- `CorrelationAgent.group_related_entities`: time proximity + shared uncommon-template evidence.
+- `RecommendationAgent.recommend_next_step`: cautious recommendation from score, correlation, drift, optional advisor output.
 
-### Prediction, correlation, recommendation agents
+Scoring runs once. Provider retries apply to explanation generation only.
 
-| Agent | Python tool | Description |
-| --- | --- | --- |
-| Prediction | `score_frozen_query` | Score selected known entities or a time range with a frozen bundle; never trains |
-| Correlation | `group_related_entities` | Group candidate entities by time proximity and shared uncommon-template evidence |
-| Recommendation | `recommend_next_step` | Build a cautious next step from score, correlation, and drift evidence |
+## Per-entity advisor tools
 
-When LLM explanations are enabled, `run_query` invokes the per-entity advisor
-graph with read-only context tools below. Scoring occurs once before any LLM
-provider retry.
+- `inspect_prediction`: frozen probability/risk, top features, readable tree branch.
+- `inspect_event_sequence`: selected entity events, template descriptions, timestamps, IDs, nearest context passed to the advisor.
+- `inspect_correlations`: bounded correlation group + pair evidence.
+- `inspect_drift`: batch drift + reasons + thresholds.
+- `submit_advisor_answer`: structured verdict, explanation, cited event IDs, correlation reason, recommended action, reason, confidence, expected impact.
 
-### Per-entity advisor tools
+Cited event IDs must exist in the entity's events. Required evidence tools must be called before final submission. No shell, arbitrary file access, model writes, training, score changes, remediation, or arbitrary tools are exposed.
 
-Defined in `logpulse/agents/graph.py`; they read only the current query context.
+## Profile-drafting tools
 
-| Tool | Context returned |
-| --- | --- |
-| `inspect_prediction` | Frozen probabilities/risk, top feature evidence, and readable tree branch |
-| `inspect_event_sequence` | Selected entity's event sequence, template descriptions, timestamps, and IDs |
-| `inspect_correlations` | Bounded correlation groups, pairwise timing, and shared-template evidence |
-| `inspect_drift` | Query-batch drift values, thresholds, and recommendation status |
-| `submit_advisor_answer` | Structured explanation, cited IDs, correlation reason, and recommendation for schema validation |
+- `shell_ls_directory`: bounded names/types/sizes under supplied directory.
+- `shell_read_context_file`: bounded companion CSV/README/JSON/YAML/XML reads; raw logs blocked.
+- `submit_file_choice`: selected log + companion paths, checked against actual listing and allowed types.
 
-The advisor cannot train, write files, execute shell commands, alter a model
-score, or perform remediation. Groq is attempted first when configured;
-OpenRouter can be the fallback. If providers fail or the output is invalid, the
-UI labels and shows deterministic tree/rules fallback text.
+Names retain `shell_` prefixes for LangChain tooling; no shell execution exists.
 
-### Profile-drafting file tools
+## Dataset advisor
 
-`logpulse/agents/file_inspector.py` implements the bounded directory workflow:
-
-| Tool | Description |
-| --- | --- |
-| `shell_ls_directory` | List entry names, types, and sizes beneath the user-supplied directory |
-| `shell_read_context_file` | Read bounded companion metadata files; blocks raw `.log` and `.txt` files |
-| `submit_file_choice` | Submit a selected log and companion paths for deterministic validation |
-
-Raw log examples are sampled separately by the profile-drafting flow. These
-tools do not expose arbitrary shell execution.
+`DatasetAdvisorAgent` accepts one approved dataset name, searches generated templates and canonical events, inspects exact entity timelines, reads profile/model context, and requests frozen prediction. It returns evidence + uncertainty + used tool outputs; deterministic evidence search is the fallback. It does not read labels or invent root causes.
 
 ## Runtime trace
 
-The analysis UI's **Agent activity** panel displays selected tool names, bounded
-tool-result previews, provider switches, schema validation, and whether the
-LLM or fallback produced the displayed text. Onboarding jobs persist their
-progress and tool calls as JSON Lines under `.cache/job_logs/`; the API exposes
-the trace by job ID. Credentials are not written to the job trace.
+Jobs are in-memory per process; persistent JSON-lines logs are under `.cache/job_logs/`. `GET /api/job-logs/<id>` returns them. LLM calls use `core.llm` cache + trace when provider calls occur. Provider credentials are not written to job traces.
 
 ## Code map
 
-- `logpulse/agents/workflow_graph.py` — top-level StateGraph and action routing
-- `logpulse/agents/graph.py` — per-entity advisor and evidence-tool graph
-- `logpulse/agents/day2.py` — specialist classes and Python tool registrations
-- `logpulse/agents/tool_registry.py` — small inspectable Python registry
-- `logpulse/core/query.py` — frozen scoring, context gathering, explanation call
-- `logpulse/core/onboard.py` — contract, labels, feature EDA, training, freeze
-- `logpulse/app/server.py` and `logpulse/app/static/index.html` — API, job logs, UI
+- `core/query.py`: frozen scoring, context gathering, evidence, correlation, recommendation, output.
+- `core/onboard.py`: contracts, labels, feature EDA, training, freezing, test scoring.
+- `core/profile_draft.py`: LLM draft + deterministic validation + one revision; draft requires human approval.
+- `app/server.py` + `app/static/index.html`: local HTTP API + console.
